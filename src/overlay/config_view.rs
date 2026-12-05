@@ -30,20 +30,20 @@ use crate::skin::palette as pal;
 
 /// Width of the Browse button.
 const BROWSE_WIDTH: f32 = 120.0;
-const SWITCH_TIP: &str = "On: shown. Off: hidden (Alt reveals).";
-const RENAME_TIP: &str = "Built-in names are fixed. Rename a custom style in its table row.";
+const SWITCH_TIP: &str = "开启：显示。关闭：隐藏（按住 Alt 可临时显示）。";
+const RENAME_TIP: &str = "内置样式名称不可更改。请在自定义样式所在行修改名称。";
 const INVALID_RED: egui::Color32 = egui::Color32::from_rgb(0xFF, 0x55, 0x55);
-const UNIT_TIP: &str = "Set in tiers.json; not editable here.";
+const UNIT_TIP: &str = "在 tiers.json 中设置，无法在此处编辑。";
 /// Label of the FILTER section toggle that sends `/reloaditemfilter` after an Apply.
-pub const RELOAD_TOGGLE_LABEL: &str = "Reload filter in game after Apply";
+pub const RELOAD_TOGGLE_LABEL: &str = "应用后在游戏中重新载入过滤器";
 /// Caveats shown under the toggle: the game reloads whichever filter is selected in game, and text
 /// left in an open chat box is sent first (nothing outside the game can see whether chat is open).
-pub const RELOAD_TOGGLE_CAPTION: &str = "Sends /reloaditemfilter to the game after Apply. It reloads the filter selected in game, so select this filter there too. Close the chat box before pressing Apply: text left in an open chat box is sent as a message instead of the command.";
+pub const RELOAD_TOGGLE_CAPTION: &str = "点击“应用”后向游戏发送 /reloaditemfilter 命令。游戏会重新载入当前选中的过滤器，因此请先在游戏中选中此过滤器。点击“应用”前请关闭聊天框，否则聊天框中的文字会作为消息发送，而不是作为命令执行。";
 /// The toggle's hover text: what "已在游戏中重新载入" does and does not certify (review WR-01).
 pub const RELOAD_TOGGLE_TIP: &str = "\"Reloaded in game\" means the command was sent to the game window; ff cannot see whether the game ran it. A game running as administrator ignores the keys unless ff runs as administrator too. If the game did not reload, use Options > Game > Item Filter > Refresh.";
-pub(crate) const APPLY_NOTHING_TIP: &str = "Nothing to apply.";
+pub(crate) const APPLY_NOTHING_TIP: &str = "没有需要应用的更改。";
 pub(crate) const APPLY_LOAD_ERROR_TIP: &str =
-    "styles.json or tiers.json failed to load. Revert to reload them.";
+    "styles.json 或 tiers.json 加载失败。请点击“还原”重新载入。";
 
 /// Everything the CONFIG view asks the app to do. Applied after the frame.
 #[derive(Debug, Clone, PartialEq)]
@@ -395,7 +395,7 @@ pub fn show_sections(
     ctx: &ConfigViewCtx,
 ) -> Vec<ConfigAction> {
     let mut actions = Vec::new();
-    section_title(ui, ctx, "Filter");
+    section_title(ui, ctx, "过滤器");
     show_filter(ui, cfg, ctx, &mut actions);
     if ctx.hotkey.is_some() {
         ui.add_space(16.0);
@@ -428,7 +428,7 @@ fn heading_reset_button(
     let r = crate::skin::widgets::ff_button_ex(
         &mut right,
         &skin,
-        "Reset to defaults",
+        "恢复默认设置",
         150.0,
         enabled,
         false,
@@ -462,7 +462,7 @@ fn show_overlay(
         .inner_margin(egui::Margin::same(8))
         .show(ui, |ui| {
             ui.set_width(ui.available_width());
-            crate::skin::widgets::ff_row(ui, 0, "Show / hide overlay", |ui| {
+            crate::skin::widgets::ff_row(ui, 0, "显示/隐藏覆盖层", |ui| {
                 ui.spacing_mut().item_spacing.x = crate::skin::widgets::FIELD_GAP;
                 let colour = match view.caption_kind {
                     HotkeyCaption::Rest => pal::VALUE,
@@ -522,7 +522,7 @@ fn show_filter(
             let missing = ctx.game_dir_missing;
 
             // Row 1: the game folder and its Browse button.
-            crate::skin::widgets::ff_field_row(ui, 0, "Game folder", None, |ui| {
+            crate::skin::widgets::ff_field_row(ui, 0, "游戏目录", None, |ui| {
                 ui.spacing_mut().item_spacing.x = gap;
                 let path_w = (ui.available_width() - BROWSE_WIDTH - gap).max(24.0);
                 let (text, color) = match ctx.game_dir {
@@ -554,12 +554,12 @@ fn show_filter(
                     Some(skin) => crate::skin::widgets::ff_button_ex(
                         ui,
                         skin,
-                        "Browse",
+                        "浏览",
                         BROWSE_WIDTH,
                         enabled,
                         false,
                     ),
-                    None => ui.add_enabled(enabled, small_button("Browse")),
+                    None => ui.add_enabled(enabled, small_button("浏览")),
                 };
                 let tip = if ctx.game_dir_pinned {
                     Some("由 FERRISFILTER_GAME_DIR 环境变量设置".to_string())
@@ -584,7 +584,7 @@ fn show_filter(
                 "（未找到游戏目录）".to_string()
             };
             let mut open_draft = false;
-            crate::skin::widgets::ff_field_row(ui, 1, "Filter", None, |ui| {
+            crate::skin::widgets::ff_field_row(ui, 1, "过滤器", None, |ui| {
                 ui.spacing_mut().item_spacing.x = gap;
                 let combo_w = (ui.available_width() - row_h - gap).max(24.0);
                 let enabled = ctx.filters.is_some() && !missing;
@@ -606,7 +606,7 @@ fn show_filter(
                                 }
                                 ui.separator();
                                 if ui
-                                    .selectable_label(false, "New empty filter\u{2026}")
+                                    .selectable_label(false, "新建空白过滤器\u{2026}")
                                     .clicked()
                                 {
                                     open_draft = true;
@@ -624,11 +624,11 @@ fn show_filter(
                 let refresh_on = ctx.game_dir.is_some();
                 let refresh = match ctx.skin {
                     Some(skin) => {
-                        crate::skin::widgets::ff_reload_button(ui, skin, "Refresh", refresh_on)
+                        crate::skin::widgets::ff_reload_button(ui, skin, "刷新", refresh_on)
                     }
-                    None => ui.add_enabled(refresh_on, small_button("Refresh")),
+                    None => ui.add_enabled(refresh_on, small_button("刷新")),
                 };
-                let tip = "Refresh the file lists";
+                let tip = "刷新文件列表";
                 let refresh = refresh.on_hover_text(tip).on_disabled_hover_text(tip);
                 if refresh_on && refresh.clicked() {
                     actions.push(ConfigAction::RefreshLists);
@@ -700,12 +700,12 @@ fn filter_draft_row(
     }
     ui.horizontal(|ui| {
         if ui
-            .add_enabled(hint.is_none(), small_button("Create filter"))
+            .add_enabled(hint.is_none(), small_button("创建过滤器"))
             .clicked()
         {
             commit = true;
         }
-        if ui.add(small_button("Discard new filter")).clicked() {
+        if ui.add(small_button("放弃新建过滤器")).clicked() {
             discard = true;
         }
     });
@@ -1072,7 +1072,7 @@ fn show_styles(
         let heading = group_heading(ui, "Custom");
         probe("custom-heading", heading.rect);
         ui.with_layout(Layout::right_to_left(Align::Center), |ui| {
-            let add = crate::skin::widgets::ff_button(ui, &skin, "+ Add style", 124.0);
+            let add = crate::skin::widgets::ff_button(ui, &skin, "+ 添加样式", 124.0);
             probe("add-style", add.rect);
             if add.clicked() && cfg.style_draft.is_none() {
                 cfg.style_draft = Some(String::new());
@@ -1083,7 +1083,7 @@ fn show_styles(
             let mut detect = crate::skin::widgets::ff_button_ex(
                 ui,
                 &skin,
-                "Auto Detect",
+                "自动检测",
                 112.0,
                 enabled,
                 false,
@@ -1240,7 +1240,7 @@ fn rename_field(
         ui,
         ui.id().with("rename"),
         &mut text,
-        "Style name",
+        "样式名称",
         width,
     );
     if hint.is_some() {
@@ -1490,15 +1490,15 @@ fn style_draft_row(
             .max_rect(rect.shrink2(vec2(ROW_PAD, 0.0)))
             .layout(Layout::right_to_left(Align::Center)),
     );
-    if ff_button(&mut row, &skin, "Discard new style", 168.0).clicked() {
+    if ff_button(&mut row, &skin, "放弃新建样式", 168.0).clicked() {
         discard = true;
     }
-    if ff_button_ex(&mut row, &skin, "Add style", 112.0, hint.is_none(), false).clicked() {
+    if ff_button_ex(&mut row, &skin, "添加样式", 112.0, hint.is_none(), false).clicked() {
         commit = true;
     }
     let width = (row.available_width() - 8.0).max(80.0);
     let id = row.id().with("cfg-style-draft");
-    let mut edit = ff_text_field_id(&mut row, id, &mut draft, "Style name", width);
+    let mut edit = ff_text_field_id(&mut row, id, &mut draft, "样式名称", width);
     if draft.trim().is_empty()
         && let Some(msg) = &hint
     {
@@ -1584,7 +1584,7 @@ fn style_editor(
         ui.horizontal(|ui| {
             ui.add_space(crate::skin::widgets::ROW_PAD);
             let r =
-                crate::skin::widgets::ff_button_ex(ui, &skin, "Delete style", 128.0, true, true);
+                crate::skin::widgets::ff_button_ex(ui, &skin, "删除样式", 128.0, true, true);
             probe("delete-style", r.rect);
             if r.clicked() {
                 cfg.arm_delete(name);
@@ -1933,7 +1933,7 @@ mod tests {
 
     #[test]
     fn reload_toggle_text_is_fixed_ascii_and_renders_quietly() {
-        assert_eq!(RELOAD_TOGGLE_LABEL, "Reload filter in game after Apply");
+        assert_eq!(RELOAD_TOGGLE_LABEL, "应用后在游戏中重新载入过滤器");
         assert!(RELOAD_TOGGLE_CAPTION.contains("/reloaditemfilter"));
         assert!(RELOAD_TOGGLE_CAPTION.contains("已在游戏中选择"));
         assert!(RELOAD_TOGGLE_CAPTION.contains("关闭聊天框"));
