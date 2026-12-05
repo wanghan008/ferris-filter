@@ -445,7 +445,7 @@ pub fn chip_list(
 
     let count = items.len();
     ui.label(
-        egui::RichText::new(format!("{count} 件物品", if count == 1 { "" } else { "s" }))
+        egui::RichText::new(format!("{count} 件物品"))
             .size(crate::skin::fonts::SUMMARY_SIZE)
             .color(pal::LABEL),
     );
