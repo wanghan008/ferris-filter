@@ -17,9 +17,9 @@ use tray_icon::{Icon, TrayIcon, TrayIconBuilder};
 pub enum OverlayCommand {
     /// Toggle the overlay's visibility (left-click on the icon, D-17).
     Toggle,
-    /// Show the window (tray menu "Show").
+    /// Show the window (tray menu "显示窗口").
     Show,
-    /// End the process (tray menu "Quit" -- D-14: the only exit).
+    /// End the process (tray menu "退出程序" -- D-14: the only exit).
     Quit,
 }
 
@@ -75,8 +75,8 @@ fn load_icon() -> Icon {
 /// module docs.
 pub fn build(tooltip: &str, status_line: Option<&str>) -> Result<TrayHandles, tray_icon::Error> {
     let menu = Menu::new();
-    let show_item = MenuItem::new("Show", true, None);
-    let quit_item = MenuItem::new("Quit", true, None);
+    let show_item = MenuItem::new("显示窗口", true, None);
+    let quit_item = MenuItem::new("退出程序", true, None);
     let show_id = show_item.id().clone();
     let quit_id = quit_item.id().clone();
     menu.append(&show_item)

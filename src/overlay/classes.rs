@@ -16,10 +16,10 @@ pub struct ClassCatalog {
 impl ClassCatalog {
     pub fn from_config(c: &Config) -> Self {
         let groups = [
-            ("WEAPONS", &c.weapon_classes),
-            ("ARMOUR", &c.armour_classes),
-            ("JEWELLERY", &c.jewellery_classes),
-            ("FLASKS & CHARMS", &c.flask_charm_classes),
+            ("武器", &c.weapon_classes),
+            ("护甲", &c.armour_classes),
+            ("饰品", &c.jewellery_classes),
+            ("药剂与护符", &c.flask_charm_classes),
         ]
         .into_iter()
         .filter(|(_, v)| !v.is_empty())
@@ -59,7 +59,7 @@ mod tests {
         let labels: Vec<_> = cat.groups().iter().map(|g| g.0).collect();
         assert_eq!(
             labels,
-            ["WEAPONS", "ARMOUR", "JEWELLERY", "FLASKS & CHARMS"]
+            ["武器", "护甲", "饰品", "药剂与护符"]
         );
         assert_eq!(cat.groups()[0].1, cfg.weapon_classes);
         assert_eq!(cat.groups()[1].1, cfg.armour_classes);
@@ -72,7 +72,7 @@ mod tests {
         let mut cfg = committed();
         cfg.jewellery_classes = vec!["Zzz Test Class".to_string()];
         let cat = ClassCatalog::from_config(&cfg);
-        let j = cat.groups().iter().find(|g| g.0 == "JEWELLERY").unwrap();
+        let j = cat.groups().iter().find(|g| g.0 == "饰品").unwrap();
         assert_eq!(j.1, vec!["Zzz Test Class".to_string()]);
     }
 
@@ -81,7 +81,7 @@ mod tests {
         let mut cfg = committed();
         cfg.jewellery_classes.clear();
         let cat = ClassCatalog::from_config(&cfg);
-        assert!(cat.groups().iter().all(|g| g.0 != "JEWELLERY"));
+        assert!(cat.groups().iter().all(|g| g.0 != "饰品"));
         assert_eq!(cat.groups().len(), 3);
     }
 

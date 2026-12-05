@@ -51,7 +51,7 @@ impl Strictness {
     /// Caption lines of the button (two words are stacked).
     pub fn caption_lines(self) -> &'static [&'static str] {
         match self {
-            Strictness::Custom => &["Custom"],
+            Strictness::Custom => &["自定义"],
             Strictness::FlatBroke => &["Flat", "Broke"],
             Strictness::Scrounging => &["Scrounging"],
             Strictness::GettingBy => &["Getting", "By"],
@@ -64,15 +64,15 @@ impl Strictness {
     pub fn tooltip(self) -> String {
         let first = match self {
             Strictness::Custom => {
-                return "Your own mix of shown and hidden tiers. Pick a level to replace it."
+                return "当前为自定义等级组合。选择一个预设等级即可替换。"
                     .to_string();
             }
-            Strictness::FlatBroke => "Hides nothing. Every tier shows.",
-            Strictness::Scrounging => "Hides tier F.",
-            Strictness::GettingBy => "Hides tiers E and F.",
-            Strictness::Comfy => "Hides tiers D to F.",
-            Strictness::Loaded => "Hides tiers C to F.",
-            Strictness::DivFarmer => "Hides tiers B to F.",
+            Strictness::FlatBroke => "不隐藏任何等级，显示全部物品。",
+            Strictness::Scrounging => "隐藏 F 级物品。",
+            Strictness::GettingBy => "隐藏 E 级和 F 级物品。",
+            Strictness::Comfy => "隐藏 D 级至 F 级物品。",
+            Strictness::Loaded => "隐藏 C 级至 F 级物品。",
+            Strictness::DivFarmer => "隐藏 B 级至 F 级物品。",
         };
         format!("{first}\n\n{AFFECTS_NOTE}")
     }
@@ -156,7 +156,7 @@ mod tests {
         assert!(Strictness::Custom.hidden().is_empty());
         assert_eq!(
             Strictness::Custom.tooltip(),
-            "Your own mix of shown and hidden tiers. Pick a level to replace it."
+            "当前为自定义等级组合。选择一个预设等级即可替换。"
         );
         assert_eq!(
             Strictness::GettingBy.tooltip(),
