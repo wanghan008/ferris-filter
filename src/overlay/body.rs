@@ -3255,7 +3255,7 @@ fn style_picker(ui: &mut egui::Ui, ctx: &BodyCtx) -> Option<StylePick> {
         StyleState::Unchecked(_) => (Some(pal::WARN), Some(STYLE_UNCHECKED_TIP)),
     };
     let names = ctx.working.style_names();
-    let mut labels: Vec<&str> = vec!["Custom"];
+    let mut labels: Vec<&str> = vec!["自定义"];
     labels.extend(names.iter().map(String::as_str));
     let start = match tag {
         None => 0,
@@ -5859,7 +5859,7 @@ mod tests {
             };
             assert_eq!(style_picker(ui, &bctx), None);
         });
-        let mut want = vec!["Custom".to_string()];
+        let mut want = vec!["自定义".to_string()];
         want.extend(names);
         assert_eq!(texts, want);
     }
