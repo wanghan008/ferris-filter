@@ -900,7 +900,7 @@ pub fn delete_confirm_text(name: &str, users: usize) -> String {
         n => format!("{n} 条规则使用此样式。 "),
     };
     format!(
-        "{prefix}使用样式 \"{name}\" 将保留当前动作，但会在下次点击“应用”时解除样式关联。"
+        "{prefix}使用样式“{name}”的规则将保留当前动作，但会在下次点击“应用”时解除样式关联。"
     )
 }
 
@@ -1718,7 +1718,7 @@ mod tests {
         );
         assert_eq!(
             not_applied_message("x"),
-            "Config not applied: x. Nothing was changed on disk."
+            "配置未应用：x。磁盘文件未发生任何更改。"
         );
     }
 
