@@ -53,7 +53,7 @@ pub struct ListUi {
     /// Refusal of a raw edit, shown under the line it targeted: (block, doc line, message).
     pub line_error: Option<(BlockId, usize, String)>,
     /// Salt of every row's egui id scope. Card state that lives in egui temp memory (bad-text and
-    /// bad-int flags, the `名称d` toggle, raw drafts) is keyed by `BlockId` and keyword ordinal,
+    /// bad-int flags, the `Named` toggle, raw drafts) is keyed by `BlockId` and keyword ordinal,
     /// both of which can be reused by a different line after a re-parse or a removal; bumping the
     /// epoch orphans that state so it never shows up on another card (WR-07).
     pub epoch: u64,
@@ -273,11 +273,11 @@ const FLAG_GAP: f32 = 4.0;
 enum FlagKind {
     /// A painted icon with a tooltip.
     Icon(FlagIcon),
-    /// The word `继续`, kept as text.
-    继续Word,
-    /// The style chip: the 小地图图标 (shape, colour indices into `skin::minimap`), drawn
+    /// The word `Continue`, kept as text.
+    ContinueWord,
+    /// The style chip: the minimap icon (shape, colour indices into `skin::minimap`), drawn
     /// from the game atlas in its colour, then the (truncated) style name. A known style without
-    /// a 小地图图标 has a name only; an untagged rule with a `MinimapIcon` has an icon only.
+    /// a minimap icon has a name only; an untagged rule with a `MinimapIcon` has an icon only.
     Styled {
         name: Option<String>,
         icon: Option<(usize, usize)>,
@@ -295,7 +295,7 @@ struct Flag {
 fn diag_tip(diags: &[FilterDiagnostic]) -> String {
     diags
         .iter()
-        .map(|d| format!("第 {} 行：{}", d.line, d.message))
+        .map(|d| format!("Line {}: {}", d.line, d.message))
         .collect::<Vec<_>>()
         .join("\n")
 }
@@ -356,16 +356,16 @@ fn flags_for(row: &RuleRow) -> Vec<Flag> {
     let mut out = Vec::new();
     if !row.enabled && row.cannot_enable {
         out.push(Flag {
-            text: "无法启用".to_string(),
+            text: "can't enable".to_string(),
             kind: FlagKind::Icon(FlagIcon::Padlock),
             color: pal::WARN,
-            tip: "无法启用：这些行不符合过滤器语法，但仍可移动或删除。".to_string(),
+            tip: "Can't enable: these lines are not valid filter grammar. You can still move or delete it.".to_string(),
         });
         return out;
     }
     if !row.errors.is_empty() {
         out.push(Flag {
-            text: "语法错误".to_string(),
+            text: "grammar error".to_string(),
             kind: FlagKind::Icon(FlagIcon::GrammarError),
             color: pal::ERROR,
             tip: diag_tip(&row.errors),
@@ -373,7 +373,7 @@ fn flags_for(row: &RuleRow) -> Vec<Flag> {
     }
     if !row.warnings.is_empty() {
         out.push(Flag {
-            text: "语法警告".to_string(),
+            text: "grammar warning".to_string(),
             kind: FlagKind::Icon(FlagIcon::GrammarWarning),
             color: pal::WARN,
             tip: diag_tip(&row.warnings),
@@ -381,26 +381,26 @@ fn flags_for(row: &RuleRow) -> Vec<Flag> {
     }
     if matches!(row.style, StyleState::Unknown(_)) {
         out.push(Flag {
-            text: "未知样式".to_string(),
+            text: "unknown style".to_string(),
             kind: FlagKind::Icon(FlagIcon::UnknownStyle),
             color: pal::WARN,
-            tip: "不存在此名称的样式。此规则将保留当前动作，并在下次点击“应用”时移除样式关联。".to_string(),
+            tip: "No style with this name exists. This rule keeps its current actions, and its style link is removed on the next Apply.".to_string(),
         });
     }
     if row.group_broken {
         out.push(Flag {
-            text: "分组损坏".to_string(),
+            text: "group broken".to_string(),
             kind: FlagKind::Icon(FlagIcon::GroupBroken),
             color: pal::WARN,
-            tip: "分组已损坏：这些区块原本属于同一条规则（# ff:group），但现在无法匹配，因此分别显示。编辑前将保持文件中的原样。".to_string(),
+            tip: "Group broken: these blocks were one rule (# ff:group) but no longer match, so each is shown on its own. Left as written until you edit it.".to_string(),
         });
     }
     if row.has_continue {
         out.push(Flag {
-            text: "继续".to_string(),
-            kind: FlagKind::继续Word,
+            text: "Continue".to_string(),
+            kind: FlagKind::ContinueWord,
             color: pal::GOLD,
-            tip: "继续匹配下方规则".to_string(),
+            tip: "Matching goes on to the rules below".to_string(),
         });
     }
     if let StyleState::Known(tag) = &row.style {
@@ -417,13 +417,13 @@ fn flags_for(row: &RuleRow) -> Vec<Flag> {
                 icon: row.chip_icon,
             },
             color: pal::LABEL,
-            tip: format!("应用时，样式“{tag}”将设置此规则的动作"),
+            tip: format!("Style \"{tag}\" sets this rule's actions on Apply"),
         });
     } else if matches!(row.style, StyleState::None)
         && let Some(icon) = row.chip_icon
     {
         out.push(Flag {
-            text: "小地图图标".to_string(),
+            text: "minimap icon".to_string(),
             kind: FlagKind::Styled {
                 name: None,
                 icon: Some(icon),
@@ -442,7 +442,7 @@ fn flags_for(row: &RuleRow) -> Vec<Flag> {
 pub const SECTION_HEADER_HEIGHT: f32 = 36.0;
 
 /// Tooltip of the Economy padlock and of the economy rows.
-const ECONOMY_TIP: &str = "由 FerrisFilter 自动生成。此处为只读内容，点击规则可查看详情。点击“应用”时更新；请在“经济”页添加或移除此区块。";
+const ECONOMY_TIP: &str = "Generated by FerrisFilter. Read-only: click a rule to inspect it. Refreshed by Apply; add or remove it in the ECONOMY tab.";
 /// Tooltip of the WR-02 marker.
 const MATCHES_EVERYTHING_TIP: &str =
     "此规则没有条件，因此会匹配所有物品，下方规则将不会生效。";
@@ -1015,7 +1015,7 @@ fn draw_section_header(
     };
     slice::paint_image(ui.painter(), &plates[state], lay.plate, Color32::WHITE);
     let chev_clicked = chev.clicked();
-    chev.on_hover_text(if collapsed { "展开" } else { "折叠" });
+    chev.on_hover_text(if collapsed { "Expand" } else { "Collapse" });
 
     let name_x = lay.title_x;
     let count = section_count_text(sec.rules, matches);
@@ -1132,7 +1132,7 @@ fn draw_economy_row(
                 flag_icon(&mut right, *icon, f.color, &f.text, &f.tip);
                 flagged = true;
             }
-            // The style chip (小地图图标 and/or style name), muted and non-interactive.
+            // The style chip (minimap icon and/or style name), muted and non-interactive.
             FlagKind::Styled { name, icon } => {
                 let w = chip_width(
                     icon.is_some(),
@@ -1243,8 +1243,8 @@ const ECONOMY_BODY_ALPHA: f32 = 0.6;
 
 /// The body of an expanded economy rule: the same NAME (only when it has one), CONDITIONS and
 /// STYLE lines as a user rule, every control drawn in a disabled `Ui` (egui gives a disabled
-/// widget no clicks, drags, focus or keys, so no picker or popup can open), and no 上方添加分组 /
-/// 复制 / 删除 row. The editor functions run against a throwaway copy of the list state
+/// widget no clicks, drags, focus or keys, so no picker or popup can open), and no Section above /
+/// Duplicate / Delete row. The editor functions run against a throwaway copy of the list state
 /// and a throwaway action list, both dropped, so nothing they could record reaches the filter or
 /// the view (and the model refuses any action aimed at an economy block anyway, T-32-13).
 /// Returns the discarded actions (always empty; the tests hold that).
@@ -1262,10 +1262,10 @@ fn economy_body(
         ui.disable();
         if let Some(name) = &row.name {
             let mut text = name.clone();
-            crate::skin::widgets::ff_field_row(ui, 0, "名称", None, |ui| {
+            crate::skin::widgets::ff_field_row(ui, 0, "Name", None, |ui| {
                 let w = ui.available_width();
                 let id = ui.id().with(("economy-name", row.id));
-                crate::skin::widgets::ff_text_field_id(ui, id, &mut text, "名称", w)
+                crate::skin::widgets::ff_text_field_id(ui, id, &mut text, "Name", w)
             });
         }
         let entries = working.body_view(row.id);
@@ -1387,7 +1387,7 @@ fn draw_row(
         .iter()
         .map(|f| match &f.kind {
             FlagKind::Icon(_) => FLAG_ICON_SIZE,
-            FlagKind::继续Word => text_width(ui, &f.text, small_caps(17.0)) + 4.0,
+            FlagKind::ContinueWord => text_width(ui, &f.text, small_caps(17.0)) + 4.0,
             FlagKind::Styled { name, icon } => chip_width(
                 icon.is_some(),
                 name.as_ref().map(|n| text_width(ui, n, regular(15.0))),
@@ -1410,7 +1410,7 @@ fn draw_row(
             FlagKind::Icon(icon) => {
                 flag_icon(&mut right, *icon, flag.color, &flag.text, &flag.tip);
             }
-            FlagKind::继续Word => {
+            FlagKind::ContinueWord => {
                 let (r, resp) =
                     right.allocate_exact_size(vec2(widths[i], FLAG_ICON_SIZE), Sense::hover());
                 right.painter().text(
@@ -1478,14 +1478,14 @@ fn draw_row(
             .layout(Layout::left_to_right(Align::Center)),
     );
     let mut enabled = row.enabled;
-    let toggle = ff_check(&mut left, skin, &mut enabled, "已启用");
+    let toggle = ff_check(&mut left, skin, &mut enabled, "Enabled");
     if toggle.changed() {
-        actions.push(RowAction::Set已启用(row.id, enabled));
+        actions.push(RowAction::SetEnabled(row.id, enabled));
     }
     if !row.enabled && row.cannot_enable {
-        toggle.on_hover_text("无法启用：注释行不符合过滤器语法。");
+        toggle.on_hover_text("Can't enable: the commented lines are not valid filter grammar.");
     } else {
-        toggle.on_hover_text(if row.enabled { "已启用" } else { "已禁用" });
+        toggle.on_hover_text(if row.enabled { "Enabled" } else { "Disabled" });
     }
 
     // Text: index, Show/Hide and name on line 1, the summary on line 2.
@@ -1581,9 +1581,9 @@ fn draw_row(
 /// What the name box emits for its current text: an empty box removes the `# ff:name` line.
 fn name_action(id: BlockId, draft: &str) -> RowAction {
     if draft.trim().is_empty() {
-        RowAction::Clear名称(id)
+        RowAction::ClearName(id)
     } else {
-        RowAction::Set名称(id, draft.to_string())
+        RowAction::SetName(id, draft.to_string())
     }
 }
 
@@ -1606,9 +1606,9 @@ fn expanded_body(
         .entry(id)
         .or_insert_with(|| row.name.clone().unwrap_or_default());
     let name_id = ui.id().with(("name-box", id));
-    let resp = crate::skin::widgets::ff_field_row(ui, 0, "名称", None, |ui| {
+    let resp = crate::skin::widgets::ff_field_row(ui, 0, "Name", None, |ui| {
         let w = ui.available_width();
-        crate::skin::widgets::ff_text_field_id(ui, name_id, draft, "名称", w)
+        crate::skin::widgets::ff_text_field_id(ui, name_id, draft, "Name", w)
     })
     .inner;
     if resp.changed() {
@@ -1632,7 +1632,7 @@ fn expanded_body(
     body::conditions_group(ui, &bctx, list, actions);
     if row.cannot_enable {
         ui.add(egui::Label::new(
-            RichText::new("无法启用")
+            RichText::new("Can't enable")
                 .font(regular(15.0))
                 .color(pal::WARN),
         ))
@@ -1641,33 +1641,33 @@ fn expanded_body(
     for d in &row.errors {
         ui.add(
             egui::Label::new(
-                RichText::new(format!("第 {} 行：{}", d.line, d.message)).color(pal::WARN),
+                RichText::new(format!("Line {}: {}", d.line, d.message)).color(pal::WARN),
             )
             .wrap(),
         );
     }
     ui.add_space(16.0);
 
-    // STYLE (Custom or preset, with its actions), last before 复制/删除
+    // STYLE (Custom or preset, with its actions), last before Duplicate/Delete
     body::style_section(ui, &bctx, list, actions);
     ui.add_space(8.0);
 
-    // 复制 / 删除
+    // Duplicate / Delete
     ui.add_space(4.0);
     ui.horizontal(|ui| {
         // Explicit 8pt gaps between the three buttons.
         ui.spacing_mut().item_spacing.x = 8.0;
         ui.add_space(crate::skin::widgets::ROW_PAD - 8.0);
-        if ff_button_ex(ui, &skin, "上方添加分组", 128.0, true, false)
-            .on_hover_text("在此规则上方插入分组分隔线。")
+        if ff_button_ex(ui, &skin, "Section above", 128.0, true, false)
+            .on_hover_text("Inserts a section divider directly above this rule.")
             .clicked()
         {
             actions.push(RowAction::AddSectionAbove(id));
         }
-        if crate::skin::widgets::ff_button(ui, &skin, "复制", 112.0).clicked() {
-            actions.push(RowAction::复制(id));
+        if crate::skin::widgets::ff_button(ui, &skin, "Duplicate", 112.0).clicked() {
+            actions.push(RowAction::Duplicate(id));
         }
-        if crate::skin::widgets::ff_button_ex(ui, &skin, "删除", 112.0, true, true).clicked() {
+        if crate::skin::widgets::ff_button_ex(ui, &skin, "Delete", 112.0, true, true).clicked() {
             list.confirm_delete = Some(id);
         }
     });
@@ -1816,7 +1816,7 @@ pub(crate) mod economy_browse {
             "  PlayEffect Pink".into(),
             "  PlayAlertSound 2 200".into(),
             "  DisableDropSound".into(),
-            "  继续".into(),
+            "  Continue".into(),
         ]
         .join("\n");
         let second = [
@@ -1839,9 +1839,9 @@ pub(crate) mod economy_browse {
     pub(crate) struct Report {
         /// Every action any frame recorded, including the ones the body discards.
         pub actions: Vec<RowAction>,
-        /// 已启用 interactive widgets found inside an expanded body (must be none).
+        /// Enabled interactive widgets found inside an expanded body (must be none).
         pub enabled_in_body: Vec<Rect>,
-        /// 已禁用 interactive widgets found inside the bodies (the drawn controls).
+        /// Disabled interactive widgets found inside the bodies (the drawn controls).
         pub disabled_in_body: usize,
         /// Frames that ended with a popup open or a widget focused.
         pub popups_or_focus: usize,
@@ -1989,7 +1989,7 @@ pub(crate) mod economy_browse {
                 egui::Key::Tab,
                 egui::Key::Enter,
                 egui::Key::Space,
-                egui::Key::删除,
+                egui::Key::Delete,
             ] {
                 run(key(k), &mut list, &mut actions);
             }
@@ -1997,8 +1997,8 @@ pub(crate) mod economy_browse {
         (actions, clicked)
     }
 
-    /// 展开 each economy rule of `wf`, click the centre of every interactive widget of its body
-    /// and press keys at it (type, Enter, Space, 删除, arrows, Escape, Tab through it).
+    /// Expand each economy rule of `wf`, click the centre of every interactive widget of its body
+    /// and press keys at it (type, Enter, Space, Delete, arrows, Escape, Tab through it).
     pub(crate) fn browse(wf: &WorkingFilter) -> Report {
         let mut report = Report::default();
         for row in wf.economy_rows() {
@@ -2037,7 +2037,7 @@ pub(crate) mod economy_browse {
             for k in [
                 egui::Key::Enter,
                 egui::Key::Space,
-                egui::Key::删除,
+                egui::Key::Delete,
                 egui::Key::Backspace,
                 egui::Key::ArrowDown,
                 egui::Key::ArrowUp,
@@ -2138,7 +2138,7 @@ mod tests {
             "#ff:style {tag}
 Show # x
     Class \"Rings\"
-    继续
+    Continue
 
 Show
     Class \"Belts\"
@@ -2162,14 +2162,14 @@ Show
         assert_eq!(wf.rows().len(), 3);
         for r in &wf.rows()[..2] {
             let f = flags_for(r);
-            let g = f.iter().find(|f| f.text == "分组损坏").expect("flag");
+            let g = f.iter().find(|f| f.text == "group broken").expect("flag");
             assert_eq!(g.color, pal::WARN);
             assert!(g.tip.contains("# ff:group"));
         }
         assert!(
             !flags_for(&wf.rows()[2])
                 .iter()
-                .any(|f| f.text == "分组损坏")
+                .any(|f| f.text == "group broken")
         );
     }
 
@@ -2180,7 +2180,7 @@ Show
         assert!(f.iter().any(|f| f.text == "styled: S"));
         let wf = styled_filter("Nope");
         let f = flags_for(&wf.rows()[0]);
-        let u = f.iter().find(|f| f.text == "未知样式").unwrap();
+        let u = f.iter().find(|f| f.text == "unknown style").unwrap();
         assert_eq!(u.color, pal::WARN);
         assert!(u.tip.starts_with("不存在此名称的样式"));
         assert!(
@@ -2253,7 +2253,7 @@ Show
              Show\n  MinimapIcon 1 Blue Star\n  MinimapIcon -1\n",
         );
         let f = chip_flag(&wf.rows()[0]).expect("chip");
-        assert_eq!(f.text, "小地图图标");
+        assert_eq!(f.text, "minimap icon");
         assert_eq!(f.tip, "Minimap icon: Medium Blue Star");
         // Star is shape 4, Blue colour 2; the last line wins, as it does in game.
         assert_eq!(
@@ -2284,7 +2284,7 @@ Show
         ))
         .unwrap()));
         let f = flags_for(&wf.rows()[0]);
-        assert!(f.iter().any(|f| f.text == "未知样式"));
+        assert!(f.iter().any(|f| f.text == "unknown style"));
         assert!(chip_flag(&wf.rows()[0]).is_none());
     }
 
@@ -2349,10 +2349,10 @@ Show
         assert_eq!(
             texts,
             [
-                "语法错误",
-                "语法警告",
-                "分组损坏",
-                "继续",
+                "grammar error",
+                "grammar warning",
+                "group broken",
+                "Continue",
                 "styled: S"
             ]
         );
@@ -2362,7 +2362,7 @@ Show
             f[2].tip
                 .starts_with("Group broken: these blocks were one rule (# ff:group)")
         );
-        assert_eq!(f[3].kind, FlagKind::继续Word);
+        assert_eq!(f[3].kind, FlagKind::ContinueWord);
         // S: Pink Circle (shape 0, colour 9).
         assert_eq!(
             f[4].kind,
@@ -2380,7 +2380,7 @@ Show
         assert_eq!(f[0].kind, FlagKind::Icon(FlagIcon::Padlock));
         assert_eq!(
             f[0].tip,
-            "无法启用：这些行不符合过滤器语法，但仍可移动或删除。"
+            "Can't enable: these lines are not valid filter grammar. You can still move or delete it."
         );
     }
 
@@ -2412,11 +2412,11 @@ Show
                 show_list(&mut child, &wf, &visible, &mut list, true, None);
             });
             let texts = text_rects(full);
-            let cont = texts.iter().find(|(t, _)| t == "继续").map(|(_, r)| *r);
+            let cont = texts.iter().find(|(t, _)| t == "Continue").map(|(_, r)| *r);
             let name = texts.iter().find(|(t, _)| t == "S").map(|(_, r)| *r);
             found = cont.zip(name);
         }
-        let (cont, name) = found.expect("继续 word and style name painted");
+        let (cont, name) = found.expect("Continue word and style name painted");
         assert!(
             cont.min.x - name.max.x >= 8.0 - 0.01,
             "gap {}",
@@ -2480,7 +2480,7 @@ Show
     fn long_summary_stops_before_the_flags() {
         let src = "Show\n  Class \"Body Armours\" \"Helmets\"\n  AreaLevel >= 65\n  \
                    ItemLevel >= 80\n  Quality >= 10\n  Sockets >= 2\n  DropLevel >= 50\n  \
-                   Rarity >= Rare\n  Corrupted False\n  继续\n";
+                   Rarity >= Rare\n  Corrupted False\n  Continue\n";
         let wf = WorkingFilter::from_text(src);
         let ctx = headless_ctx();
         let mut list = ListUi::default();
@@ -2493,14 +2493,14 @@ Show
                 show_list(&mut child, &wf, &visible, &mut list, true, None);
             });
             let texts = text_rects(full);
-            let cont = texts.iter().find(|(t, _)| t == "继续").map(|(_, r)| *r);
+            let cont = texts.iter().find(|(t, _)| t == "Continue").map(|(_, r)| *r);
             let summary = texts
                 .iter()
                 .find(|(t, _)| t.starts_with("Class"))
                 .map(|(_, r)| *r);
             found = cont.zip(summary);
         }
-        let (cont, summary) = found.expect("继续 flag and summary painted");
+        let (cont, summary) = found.expect("Continue flag and summary painted");
         assert!(
             summary.max.x <= cont.min.x - 8.0 + 0.5,
             "summary {summary:?} runs into the flags at {cont:?}"
@@ -2863,7 +2863,7 @@ Show
     }
 
     /// WR-07: collapsing or switching the expanded row orphans the old row's card state, so a
-    /// stale hint or `名称d` mode does not come back when it is reopened.
+    /// stale hint or `Named` mode does not come back when it is reopened.
     #[test]
     fn collapsing_a_row_orphans_card_state() {
         let wf = filter_of(2);
@@ -2988,7 +2988,7 @@ Show
         // `\n}` (not `\n}\n`) so a CRLF checkout (core.autocrlf) still finds the function end.
         let end = start + src[start..].find("\n}").unwrap();
         let f = &src[start..end];
-        let name = f.find("\"名称\", None").unwrap();
+        let name = f.find("\"Name\", None").unwrap();
         let cond = f.find("body::conditions_group").unwrap();
         let style = f.find("body::style_section").unwrap();
         assert!(name < cond && cond < style);
@@ -3014,7 +3014,7 @@ Show
             let (f, _) = run_frame(&ctx, input(events.clone()), wf, &mut list, true);
             if f.actions
                 .iter()
-                .any(|a| matches!(a, RowAction::Set名称(..) | RowAction::Clear名称(..)))
+                .any(|a| matches!(a, RowAction::SetName(..) | RowAction::ClearName(..)))
             {
                 return (f.actions, list);
             }
@@ -3034,9 +3034,9 @@ Show
         }
         assert!(wf.text().contains("# ff:name Boots"), "{}", wf.text());
         // Clearing the box removes it; the draft is kept so the box keeps focus.
-        assert_eq!(name_action(id, ""), RowAction::Clear名称(id));
-        assert_eq!(name_action(id, "  "), RowAction::Clear名称(id));
-        assert_eq!(name_action(id, "x"), RowAction::Set名称(id, "x".into()));
+        assert_eq!(name_action(id, ""), RowAction::ClearName(id));
+        assert_eq!(name_action(id, "  "), RowAction::ClearName(id));
+        assert_eq!(name_action(id, "x"), RowAction::SetName(id, "x".into()));
         wf.apply_action(name_action(id, ""));
         assert!(!wf.text().contains("ff:name"), "{}", wf.text());
         // No toggle any more.
@@ -3111,17 +3111,17 @@ Show
                     true,
                 );
                 assert!(
-                    !f.actions.iter().any(|a| matches!(a, RowAction::删除(_))),
-                    "删除 only asks, the popup deletes"
+                    !f.actions.iter().any(|a| matches!(a, RowAction::Delete(_))),
+                    "Delete only asks, the popup deletes"
                 );
-                dup |= f.actions.contains(&RowAction::复制(id));
+                dup |= f.actions.contains(&RowAction::Duplicate(id));
                 del |= list.confirm_delete == Some(id);
             }
         }
-        assert!(dup, "复制 emits RowAction::复制");
-        assert!(del, "删除 arms confirm_delete");
+        assert!(dup, "Duplicate emits RowAction::Duplicate");
+        assert!(del, "Delete arms confirm_delete");
         let src = include_str!("rule_list.rs");
-        assert!(src.contains("\"复制\", 112.0") && src.contains("\"删除\", 112.0"));
+        assert!(src.contains("\"Duplicate\", 112.0") && src.contains("\"Delete\", 112.0"));
     }
 
     // ---- sections (Phase 32) ----
@@ -3453,13 +3453,13 @@ Show
         let econ = wf.sections().iter().position(|s| s.economy).unwrap();
         assert_eq!(wf.sections().len(), 3);
         let folded = |s: &SectionRow| s.economy;
-        // 折叠d Economy: header only after the user sections' rules.
+        // Collapsed Economy: header only after the user sections' rules.
         let entries = wf.entries("", folded);
         assert!(matches!(
             entries.last(),
             Some(ListEntry::Header { section, collapsed: true, .. }) if *section == econ
         ));
-        // 展开ed: the economy row follows its header.
+        // Expanded: the economy row follows its header.
         let entries = wf.entries("", |_| false);
         assert!(matches!(entries.last(), Some(ListEntry::EconomyRule(0))));
         // y of the economy header: r1 52 + Leveling 36 + r2 52 + Gear 36 + r3 52.
@@ -3599,9 +3599,9 @@ Show
                 got |= f.actions.contains(&RowAction::AddSectionAbove(id));
             }
         }
-        assert!(got, "上方添加分组 emits AddSectionAbove");
+        assert!(got, "Section above emits AddSectionAbove");
         let src = include_str!("rule_list.rs");
-        assert!(src.contains("\"上方添加分组\", 128.0"));
+        assert!(src.contains("\"Section above\", 128.0"));
     }
 
     #[test]
