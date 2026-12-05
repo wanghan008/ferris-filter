@@ -1980,7 +1980,7 @@ mod tests {
         assert_eq!(style_name_hint(&state, "Gold"), None);
         assert_eq!(
             style_name_hint(&state, "hIdDeN").as_deref(),
-            Some("该名称已被内置隐藏样式占用")
+            Some("该名称已被内置样式 hidden 占用")
         );
     }
 
@@ -2776,7 +2776,7 @@ mod tests {
         );
         assert_eq!(
             rename_hint(&state, "k1", "HIDDEN").as_deref(),
-            Some("该名称已被内置隐藏样式占用")
+            Some("该名称已被内置样式 hidden 占用")
         );
         assert!(rename_hint(&state, "k1", "a\tb").is_some());
     }
