@@ -520,7 +520,7 @@ mod tests {
         assert!(v.dropdown_enabled);
         assert_eq!(
             v.dropdown_tip,
-            "Fate of the Vaal is no longer on poe.ninja."
+            "Fate of the Vaal 已不再出现在 poe.ninja。"
         );
         assert_eq!(v.sync_league, None);
         assert_eq!(v.sync_block_tip, Some("请先选择赛季。"));
