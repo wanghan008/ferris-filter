@@ -207,8 +207,8 @@ mod tests {
     #[test]
     fn set_hotkey_state_without_a_live_tray_does_nothing() {
         let mut handles = TrayHandles::for_test(MenuId::new("show"), MenuId::new("quit"));
-        handles.set_hotkey_state("FerrisFilter — Ctrl+Alt+K to toggle", None);
-        handles.set_hotkey_state("x", Some("FerrisFilter — F5 unavailable: in use"));
+        handles.set_hotkey_state("FerrisFilter — Ctrl+Alt+K 显示/隐藏", None);
+        handles.set_hotkey_state("x", Some("FerrisFilter — F5 不可用：快捷键已被占用"));
         assert!(handles.status_item.is_none());
     }
 }

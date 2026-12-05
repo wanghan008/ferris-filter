@@ -142,7 +142,7 @@ pub(crate) struct StatusInputs {
     /// The "Game folder not found" text when the game folder is missing on disk.
     pub game_folder_missing: Option<String>,
     pub syncing: bool,
-    /// The locked "no longer on poe.ninja" warning, built by the app (None unless the saved
+    /// The locked "已不再出现在 poe.ninja" warning, built by the app (None unless the saved
     /// league is missing from a loaded list under Live prices).
     pub ended_league: Option<String>,
     pub unknown: Option<(String, BlockId)>,
@@ -1016,12 +1016,12 @@ pub(crate) fn popup_spec(data: PopupData) -> PopupSpec {
             let body = if overwrite {
                 buttons.push((OVERWRITE, true, Some(apply::OVERWRITE_TOOLTIP)));
                 format!(
-                    "{} changed since ff loaded it. Reload discards your edits. Overwrite replaces the file with them.",
+                    "自 FerrisFilter 加载后，{} 已发生变化。重新载入将放弃你的编辑；覆盖则会用当前编辑替换文件。",
                     files.join(", ")
                 )
             } else {
                 let mut body = format!(
-                    "{} changed since ff loaded it. Reload discards your edits.",
+                    "自 FerrisFilter 加载后，{} 已发生变化。重新载入将放弃你的编辑。",
                     files.join(", ")
                 );
                 if let Some(clause) = block.popup_clause() {
@@ -1035,7 +1035,7 @@ pub(crate) fn popup_spec(data: PopupData) -> PopupSpec {
         }
         PopupData::SwitchFilter { target } => (
             "Switch filter?",
-            format!("Unapplied rule changes will be discarded. Switching to {target}."),
+            format!("尚未应用的规则更改将被放弃。正在切换到 {target}。"),
             vec![(SWITCH_AND_DISCARD, true, None), (STAY, false, None)],
         ),
         PopupData::Quit {
@@ -1072,7 +1072,7 @@ pub(crate) fn popup_spec(data: PopupData) -> PopupSpec {
             label,
             blocks,
         } => {
-            let mut body = format!("Rule {index}: {label}");
+            let mut body = format!("规则 {index}：{label}");
             if blocks > 1 {
                 body.push_str(&format!("\nDeletes all {blocks} blocks of this rule."));
             }

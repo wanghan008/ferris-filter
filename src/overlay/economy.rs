@@ -64,15 +64,15 @@ impl SyncOutcome {
 /// change colour.
 pub fn success_message(league: &str) -> String {
     if league.is_empty() {
-        return "Economy prices refreshed. Press Apply to compile them into the filter."
+        return "经济价格已更新。点击“应用”将其写入过滤器。"
             .to_string();
     }
-    format!("Economy prices refreshed from {league}. Press Apply to compile them into the filter.")
+    format!("已从 {league} 更新经济价格。点击“应用”将其写入过滤器。")
 }
 
 /// What the window says when a sync fails.
 pub fn failure_message(err: &str) -> String {
-    format!("Economy sync failed: {err}")
+    format!("经济数据同步失败：{err}")
 }
 
 /// Owns the running sync and its result channel.

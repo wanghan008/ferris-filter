@@ -1935,9 +1935,9 @@ mod tests {
     fn reload_toggle_text_is_fixed_ascii_and_renders_quietly() {
         assert_eq!(RELOAD_TOGGLE_LABEL, "Reload filter in game after Apply");
         assert!(RELOAD_TOGGLE_CAPTION.contains("/reloaditemfilter"));
-        assert!(RELOAD_TOGGLE_CAPTION.contains("selected in game"));
-        assert!(RELOAD_TOGGLE_CAPTION.contains("Close the chat box"));
-        assert!(RELOAD_TOGGLE_TIP.contains("command was sent"));
+        assert!(RELOAD_TOGGLE_CAPTION.contains("已在游戏中选择"));
+        assert!(RELOAD_TOGGLE_CAPTION.contains("关闭聊天框"));
+        assert!(RELOAD_TOGGLE_TIP.contains("命令已发送"));
         assert!(RELOAD_TOGGLE_TIP.contains("administrator"));
         assert!(RELOAD_TOGGLE_TIP.contains(super::super::apply::RELOAD_INSTRUCTION));
         assert!(RELOAD_TOGGLE_TIP.is_ascii());
