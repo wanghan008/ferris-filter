@@ -166,15 +166,15 @@ pub(crate) const BEAM_OFF_TIP: &str = "关闭：不设置光束效果。勾选�
 pub(crate) const SOUND_ON_TIP: &str = "开启：使用此提示音。取消勾选则不写入提示音行。";
 pub(crate) const SOUND_OFF_TIP: &str = "关闭：不设置提示音。勾选后可选择声音。";
 pub(crate) const DROP_ON_TIP: &str =
-    "On: Silent or Normal drop sound. Untick to write no drop sound line.";
+    "开启：使用静音或普通掉落音效。取消勾选则不写入掉落音效行。";
 pub(crate) const DROP_OFF_TIP: &str =
-    "Off: no drop sound line (the game default). Tick to set Silent or Normal.";
+    "关闭：不设置掉落音效（使用游戏默认值）。勾选后可选择静音或普通音效。";
 /// Hover texts of the `/` tiles (the filter's cancel values).
 pub(crate) const MINIMAP_CANCEL_TIP: &str = "无：隐藏图标（MinimapIcon -1）";
 pub(crate) const BEAM_CANCEL_TIP: &str = "无：不使用光束效果（PlayEffect None）";
 pub(crate) const SOUND_CANCEL_TIP: &str = "无：不使用提示音（PlayAlertSound None）";
 pub(crate) const POSITIONAL_TIP: &str =
-    "Play the alert from the item's position (PlayAlertSoundPositional)";
+    "从物品所在位置播放提示音（PlayAlertSoundPositional）";
 pub(crate) const POSITIONAL_FILE_TIP: &str = "声音文件不支持位置参数";
 /// The Minimap size segments, in `MinimapIcon` size order (0 = Large).
 pub(crate) const MINIMAP_SIZES: [&str; 3] = ["大", "中", "小"];
@@ -1018,7 +1018,7 @@ fn drop_group(
                 DropSound::Normal => 1,
             };
             let width = 192.0f32.min(ui.available_width());
-            let r = ed::ff_segmented(ui, skin, &mut sel, &["Silent", "Normal"], width);
+            let r = ed::ff_segmented(ui, skin, &mut sel, &["静音", "普通"], width);
             probe("ed-drop", r.rect);
             if r.changed() {
                 switched = Some(if sel == 0 {
