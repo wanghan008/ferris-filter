@@ -359,7 +359,7 @@ pub fn delete_prompt(name: &str, ctx: &ConfigViewCtx) -> String {
 /// `Discard N unapplied config changes?`
 pub fn revert_prompt(n: usize) -> String {
     if n == 1 {
-        "Discard 1 unapplied config change?".to_string()
+        "放弃 1 项尚未应用的配置更改？".to_string()
     } else {
         format!("放弃 {n} 项尚未应用的配置更改？")
     }
