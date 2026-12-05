@@ -67,7 +67,7 @@ pub struct BodyEntry {
 }
 
 /// Start of the refusal shown when a style-owned action is edited.
-pub const STYLE_LOCKED_STATUS_PREFIX: &str = "Set by style";
+pub const STYLE_LOCKED_STATUS_PREFIX: &str = "由样式设置";
 
 fn style_locked_status(name: &str) -> String {
     format!("{STYLE_LOCKED_STATUS_PREFIX} \"{name}\". Remove the style to edit it.")
@@ -245,7 +245,7 @@ pub const ECONOMY_LOCKED_STATUS: &str =
 pub const ECONOMY_DISPLAY_NAME: &str = "FF 经济区块";
 const SECTION_ADDED_TOP_STATUS: &str = "已在顶部添加分组。点击“应用”保存。";
 const SECTION_REMOVED_STATUS: &str = "已删除分组，其中的规则已并入上方分组。";
-const SECTION_CANT_MOVE_STATUS: &str = "That section can't move further in that direction.";
+const SECTION_CANT_MOVE_STATUS: &str = "该分组无法继续向此方向移动。";
 pub const DEFAULT_SECTION_NAME: &str = "Section";
 
 /// One section divider as the list shows it.
@@ -497,7 +497,7 @@ fn selection_summary(mask: u8) -> String {
         .filter(|(i, _)| mask & (1 << i) != 0)
         .map(|(_, (label, _, _))| *label)
         .collect();
-    format!("Defences: {}", labels.join(", "))
+    format!("防御属性：{}", labels.join(", "))
 }
 
 /// [`extract`] of a group's leader: its own defence lines are only one part of the rule, so they
@@ -2382,7 +2382,7 @@ Show # Unique A
         let t = "#ff:style S\nShow\n  Class \"Rings\"\n  SetFontSize 37\n";
         let mut wf = styled_wf(t);
         let id = wf.rows()[0].id;
-        let want = "Set by style \"S\". Remove the style to edit it.";
+        let want = "由样式设置 \"S\". Remove the style to edit it.";
         let a = wf.apply_action(RowAction::AddLine {
             id,
             kind: LineKind::Action,
@@ -2411,7 +2411,7 @@ Show # Unique A
         let t = "#ff:style S\nShow\n  Class \"Rings\"\n  SetFontSiz 40\n  SetFontSize 37\n";
         let mut wf = styled_wf(t);
         let id = wf.rows()[0].id;
-        let want = "Set by style \"S\". Remove the style to edit it.";
+        let want = "由样式设置 \"S\". Remove the style to edit it.";
         let o = wf.apply_action(RowAction::AddLine {
             id,
             kind: LineKind::Condition,
