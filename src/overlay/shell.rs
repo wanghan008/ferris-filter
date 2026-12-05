@@ -415,7 +415,7 @@ pub(crate) fn bar_state(
     };
     let apply = if needs_reload {
         ApplySlot {
-            label: "Overwrite",
+            label: "覆盖",
             enabled: actions.overwrite,
             danger: true,
             // A dead Overwrite says why (WR-02, iteration 2).
@@ -498,13 +498,13 @@ pub(crate) fn relative_sync_text(
     };
     let age = now_unix_secs.saturating_sub(mtime);
     if age < 60 {
-        "Just now".to_string()
+        "刚刚".to_string()
     } else if age < 3_600 {
-        format!("{} min ago", age / 60)
+        format!("{} 分钟前", age / 60)
     } else if age < 86_400 {
-        format!("{} h ago", age / 3_600)
+        format!("{} 小时前", age / 3_600)
     } else if age < 14 * 86_400 {
-        format!("{} d ago", age / 86_400)
+        format!("{} 天前", age / 86_400)
     } else {
         let local = (mtime as i64 + i64::from(utc_offset_minutes) * 60).max(0) as u64;
         let (year, month, day) = crate::sync::prices::days_to_ymd(local / 86_400);
@@ -526,7 +526,7 @@ pub(crate) fn thousands(n: usize) -> String {
 }
 
 /// Tooltip of the economy section button when it is unavailable.
-pub(crate) const FIX_FILTER_FIRST: &str = "Fix the filter first.";
+pub(crate) const FIX_FILTER_FIRST: &str = "请先修复过滤器。";
 
 /// The Add / Remove economy section button of the ECONOMY tab.
 #[derive(Debug, Clone, Copy, PartialEq, Eq)]
@@ -539,9 +539,9 @@ pub(crate) struct SectionButton {
 impl SectionButton {
     pub(crate) fn label(&self) -> &'static str {
         if self.add {
-            "Add economy section"
+            "添加经济区块"
         } else {
-            "Remove economy section"
+            "移除经济区块"
         }
     }
 
@@ -595,7 +595,7 @@ pub(crate) struct EconomyClicks {
 }
 
 /// Tooltip of the tiers editor while Fallback prices are in use.
-const FALLBACK_TIERS_TIP: &str = "The fallback tiers are fixed.";
+const FALLBACK_TIERS_TIP: &str = "备用价格模式下的等级阈值固定不变。";
 
 /// The Price source switch's tooltip. `live` is whether prices.json is usable; `problem` why an
 /// existing one is not. The third line shows only under Live with no usable prices.
@@ -770,7 +770,7 @@ pub(crate) fn economy_tab(
                 .color(pal::LABEL),
         )
         .on_hover_text(
-            "The economy blocks FerrisFilter writes at the end of the filter. Added and removed by Apply.",
+            "FerrisFilter 会将经济区块写入过滤器末尾。通过“应用”添加或移除。",
         );
         let mut right = ui.new_child(
             UiBuilder::new()
@@ -799,8 +799,8 @@ pub(crate) fn economy_tab(
         if let Some(n) = section.blocks
             && !section.add
         {
-            value(&mut right, &format!("{n} locked blocks"), pal::MUTED)
-                .on_hover_text("Rules inside the section cannot be edited.");
+            value(&mut right, &format!("{n} 个锁定区块"), pal::MUTED)
+                .on_hover_text("此分组中的规则无法编辑。");
         }
         ui.add_space(16.0);
         let heading = w::ff_section(ui, skin, "Tiers");
@@ -906,8 +906,8 @@ pub(crate) const KEEP_STYLE: &str = "保留样式";
 pub(crate) const REMOVE: &str = "移除";
 pub(crate) const RESET: &str = "恢复默认";
 pub(crate) const DISCARD: &str = "放弃";
-pub(crate) const RELOAD: &str = "Reload";
-pub(crate) const OVERWRITE: &str = "Overwrite";
+pub(crate) const RELOAD: &str = "重新载入";
+pub(crate) const OVERWRITE: &str = "覆盖";
 
 /// One popup button: caption, red caption, tooltip.
 pub(crate) type SpecButton = (&'static str, bool, Option<&'static str>);
@@ -970,13 +970,13 @@ pub(crate) enum PopupData<'a> {
 pub(crate) fn economy_revert_prompt(count: usize, staged: bool) -> String {
     let tiers = match count {
         0 => String::new(),
-        1 => "1 unapplied tier change".to_string(),
-        n => format!("{n} unapplied tier changes"),
+        1 => "1 项尚未应用的等级更改".to_string(),
+        n => format!("{n} 项尚未应用的等级更改"),
     };
     match (tiers.is_empty(), staged) {
-        (true, _) => "Discard the staged economy section change?".to_string(),
-        (false, true) => format!("Discard {tiers} and the staged economy section change?"),
-        (false, false) => format!("Discard {tiers}?"),
+        (true, _) => "放弃暂存的经济区块更改？".to_string(),
+        (false, true) => format!("放弃 {tiers} 以及暂存的经济区块更改？"),
+        (false, false) => format!("放弃 {tiers}？"),
     }
 }
 
@@ -992,7 +992,7 @@ pub(crate) fn changed_on_disk_choice(overwrite: bool, clicked: usize) -> usize {
 
 /// The Quit popup's body when its only pending work is tier edits unused under Fallback.
 pub(crate) const QUIT_TIER_EDITS_ONLY_BODY: &str =
-    "Tier edits apply only with Live prices. Quit and lose them?";
+    "等级调整仅在使用实时价格时生效。退出后将丢失这些更改，是否继续？";
 
 /// The Quit popup's choice as the full-set index (0 Apply & quit, 1 Quit without applying,
 /// 2 Cancel), from the index of the button clicked when Apply & quit was left out.
@@ -1735,8 +1735,8 @@ mod tests {
     fn relative_sync_buckets() {
         let now = 10_000_000u64;
         assert_eq!(relative_sync_text(None, now, 0), "从未同步");
-        assert_eq!(relative_sync_text(Some(now - 30), now, 0), "Just now");
-        assert_eq!(relative_sync_text(Some(now + 500), now, 0), "Just now");
+        assert_eq!(relative_sync_text(Some(now - 30), now, 0), "刚刚");
+        assert_eq!(relative_sync_text(Some(now + 500), now, 0), "刚刚");
         assert_eq!(
             relative_sync_text(Some(now - 59 * 60), now, 0),
             "59 min ago"
@@ -1774,14 +1774,14 @@ mod tests {
     fn section_button_decisions() {
         let b = section_button(None, true, false);
         assert!(b.add && !b.enabled && b.blocks.is_none());
-        assert_eq!(b.label(), "Add economy section");
-        assert_eq!(b.tip(), Some("Fix the filter first."));
+        assert_eq!(b.label(), "添加经济区块");
+        assert_eq!(b.tip(), Some("请先修复过滤器。"));
         let b = section_button(Some(&EconomyView::Absent), true, false);
         assert!(b.add && b.enabled && b.tip().is_none() && !b.danger());
         let b = section_button(Some(&EconomyView::Present { blocks: 12 }), true, false);
         assert!(!b.add && b.enabled && b.danger());
         assert_eq!(b.blocks, Some(12));
-        assert_eq!(b.label(), "Remove economy section");
+        assert_eq!(b.label(), "移除经济区块");
         let b = section_button(Some(&EconomyView::Damaged("x".into())), true, false);
         assert!(!b.enabled);
         for (root_ok, changed) in [(false, false), (true, true)] {
@@ -1917,7 +1917,7 @@ mod tests {
             ConfigBarInputs::default(),
             true,
         );
-        assert_eq!(b.apply.label, "Overwrite");
+        assert_eq!(b.apply.label, "覆盖");
         assert!(b.apply.danger && b.apply.overwrite && b.apply.enabled);
         assert_eq!(b.apply.tip, Some(apply::OVERWRITE_TOOLTIP));
         let b = bar_state(
@@ -2039,8 +2039,8 @@ mod tests {
             overwrite: false,
             block: OverwriteBlock::Nothing,
         });
-        assert_eq!(labels(&s), ["Reload", "继续编辑"]);
-        assert!(!s.body.contains("Overwrite"), "{}", s.body);
+        assert_eq!(labels(&s), ["重新载入", "继续编辑"]);
+        assert!(!s.body.contains("覆盖"), "{}", s.body);
         assert_eq!(changed_on_disk_choice(false, 0), 0);
         assert_eq!(changed_on_disk_choice(false, 1), 2);
         for i in 0..3 {
@@ -2096,7 +2096,7 @@ mod tests {
             "{}",
             s.body
         );
-        assert_eq!(labels(&s), ["Reload", "继续编辑"]);
+        assert_eq!(labels(&s), ["重新载入", "继续编辑"]);
     }
 
     #[test]
@@ -2116,11 +2116,11 @@ mod tests {
             s.body
                 .contains("Reload discards your edits. Overwrite replaces the file with them.")
         );
-        assert_eq!(labels(&s), ["Reload", "Overwrite", "继续编辑"]);
+        assert_eq!(labels(&s), ["重新载入", "覆盖", "继续编辑"]);
         assert_eq!(s.buttons[0].2, Some(apply::RELOAD_TOOLTIP));
         assert_eq!(
             s.buttons[1],
-            ("Overwrite", true, Some(apply::OVERWRITE_TOOLTIP))
+            ("覆盖", true, Some(apply::OVERWRITE_TOOLTIP))
         );
 
         let s = popup_spec(PopupData::SwitchFilter { target: "a.filter" });
@@ -2235,7 +2235,7 @@ mod tests {
             economy: true,
             staged: true,
         });
-        assert_eq!(s.body, "Discard the staged economy section change?");
+        assert_eq!(s.body, "放弃暂存的经济区块更改？");
         let s = popup_spec(PopupData::DiscardConfig {
             count: 1,
             economy: true,
