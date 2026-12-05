@@ -509,7 +509,7 @@ mod tests {
         assert_eq!(rt.shown(), CTRL_ALT_K);
         assert_eq!(
             rt.failure_line().as_deref(),
-            Some("FerrisFilter — Ctrl+Alt+K unavailable: screenshot mode")
+            Some("FerrisFilter — Ctrl+Alt+K 不可用：screenshot mode")
         );
     }
 }

@@ -300,9 +300,9 @@ mod tests {
 
     #[test]
     fn status_texts() {
-        assert_eq!(status_text(3, 41), "Auto Detect: 3 styles, 41 rules tagged");
-        assert_eq!(status_text(1, 1), "Auto Detect: 1 style, 1 rule tagged");
-        assert_eq!(status_text(0, 12), "Auto Detect: 0 styles, 12 rules tagged");
+        assert_eq!(status_text(3, 41), "自动检测：新增 3 个样式，为 41 条规则添加了样式标记");
+        assert_eq!(status_text(1, 1), "自动检测：新增 1 个样式，为 1 条规则添加了样式标记");
+        assert_eq!(status_text(0, 12), "自动检测：新增 0 个样式，为 12 条规则添加了样式标记");
         assert_eq!(NOTHING_NEW, "自动检测：没有发现新内容");
     }
 

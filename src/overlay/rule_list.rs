@@ -2988,7 +2988,7 @@ Show
         // `\n}` (not `\n}\n`) so a CRLF checkout (core.autocrlf) still finds the function end.
         let end = start + src[start..].find("\n}").unwrap();
         let f = &src[start..end];
-        let name = f.find("\"Name\", None").unwrap();
+        let name = f.find("\"名称\", None").unwrap();
         let cond = f.find("body::conditions_group").unwrap();
         let style = f.find("body::style_section").unwrap();
         assert!(name < cond && cond < style);
