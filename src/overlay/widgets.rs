@@ -311,7 +311,7 @@ fn colour_chip(
     let probe_id = egui::Id::new(("ff-colour-chip-open", ui.next_auto_id()));
     let open = ui.data(|d| d.get_temp::<bool>(probe_id)).unwrap_or(false);
     let chip =
-        ff_swatch(ui, Some(colour), open, egui::vec2(34.0, 22.0), "颜色").on_hover_text(caption);
+        ff_swatch(ui, Some(colour), open, egui::vec2(34.0, 22.0), "Colour").on_hover_text(caption);
     let popup_id = egui::Popup::default_response_id(&chip);
     // CR-02: live edits can change the line's form (an alpha edit turns `1 2 3` into
     // `1 2 3 128`), so the form is captured while the picker is closed and kept while it is open.
@@ -445,7 +445,7 @@ pub fn chip_list(
 
     let count = items.len();
     ui.label(
-        egui::RichText::new(format!("{count} 件物品", if count == 1 { "" } else { "s" }))
+        egui::RichText::new(format!("{count} item{}", if count == 1 { "" } else { "s" }))
             .size(crate::skin::fonts::SUMMARY_SIZE)
             .color(pal::LABEL),
     );
@@ -470,7 +470,7 @@ pub fn chip_list(
                                 .font(regular(15.0))
                                 .color(pal::VALUE),
                         );
-                        let label = format!("移除 {item}");
+                        let label = format!("Remove {item}");
                         if remove_x_button_with_id(ui, id.with(("x", index)), &label).clicked() {
                             outcome.removed = Some(index);
                         }
@@ -538,7 +538,7 @@ pub fn string_list(
                     // Also in a disabled Ui (a read-only economy rule), where the full name is the
                     // only way to read a cut entry.
                     row.on_hover_text(item).on_disabled_hover_text(item);
-                    let label = format!("移除 {item}");
+                    let label = format!("Remove {item}");
                     ui.scope_builder(egui::UiBuilder::new().max_rect(x_rect), |ui| {
                         if remove_x_button_with_id(ui, id.with(("x", index)), &label).clicked() {
                             outcome.removed = Some(index);
@@ -572,7 +572,7 @@ fn add_field(ui: &mut egui::Ui, id: egui::Id, hint: &str) -> (Vec<String>, Optio
         // The button is at least 84pt, wider when its caption needs it (see `ff_button_ex`).
         let caption_w = ui.fonts_mut(|f| {
             f.layout_no_wrap(
-                "+ 添加".to_owned(),
+                "+ Add".to_owned(),
                 crate::skin::fonts::small_caps(17.0),
                 egui::Color32::WHITE,
             )
@@ -584,7 +584,7 @@ fn add_field(ui: &mut egui::Ui, id: egui::Id, hint: &str) -> (Vec<String>, Optio
         let response =
             crate::skin::widgets::ff_text_field_id(ui, field_id, &mut draft, hint, width);
         enter = response.lost_focus() && ui.input(|i| i.key_pressed(egui::Key::Enter));
-        if crate::skin::widgets::ff_button(ui, &skin, "+ 添加", button_w).clicked() {
+        if crate::skin::widgets::ff_button(ui, &skin, "+ Add", button_w).clicked() {
             commit = true;
         }
     });
@@ -1146,7 +1146,7 @@ mod tests {
                 ctx.run_ui(RawInput::default(), |ui| {
                     let had = current.is_some_and(|c: [u8; 4]| c[3] != 255);
                     let out =
-                        colour_slot_rgba(ui, "text", "文本", current, had, [1, 2, 3, 255], 100.0);
+                        colour_slot_rgba(ui, "text", "Text", current, had, [1, 2, 3, 255], 100.0);
                     assert_eq!(out, SlotRgba::Unchanged);
                 })
                 .drop_without_applying_deltas();
@@ -1555,7 +1555,7 @@ mod tests {
             out = colour_slot_rgba(
                 ui,
                 "text",
-                "文本",
+                "Text",
                 current,
                 true,
                 [248, 248, 242, 255],
