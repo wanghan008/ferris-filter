@@ -569,14 +569,14 @@ pub enum NameProblem {
 impl fmt::Display for NameProblem {
     fn fmt(&self, f: &mut fmt::Formatter<'_>) -> fmt::Result {
         f.write_str(match self {
-            NameProblem::Empty => "Enter a new file name",
-            NameProblem::NotFilter => "The name must end in .filter",
-            NameProblem::Separator => "Enter a file name, not a folder path",
-            NameProblem::Reserved => "That name is reserved by Windows",
+            NameProblem::Empty => "请输入新的文件名",
+            NameProblem::NotFilter => "文件名必须以 .filter 结尾",
+            NameProblem::Separator => "请输入文件名，而不是文件夹路径",
+            NameProblem::Reserved => "该名称是 Windows 保留名称",
             NameProblem::BadCharacter => {
-                "File names can't contain < > : \" / \\ | ? * or control characters, or end in a dot or space"
+                "文件名不能包含 < > : \" / \\ | ? * 或控制字符，也不能以点或空格结尾"
             }
-            NameProblem::TooLong => "That name is too long",
+            NameProblem::TooLong => "文件名过长",
         })
     }
 }

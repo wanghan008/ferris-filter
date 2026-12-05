@@ -1183,7 +1183,7 @@ mod tests {
     fn rgba_caption_formats_all_four_channels() {
         assert_eq!(
             rgba_caption([255, 121, 198, 128]),
-            "R 255 G 121 B 198 A 128"
+            "红 255 绿 121 蓝 198 透明度 128"
         );
     }
 

@@ -360,17 +360,17 @@ impl Style {
 /// Why a typed style name is refused by [`StyleSet::insert_new`]. The Display strings are UI copy.
 #[derive(Debug, Clone, PartialEq, Eq, Error)]
 pub enum StyleNameError {
-    #[error("Enter a style name")]
+    #[error("请输入样式名称")]
     Empty,
-    #[error("Style names can't start or end with a space or contain control characters")]
+    #[error("样式名称不能以空格开头或结尾，也不能包含控制字符")]
     Invalid,
-    #[error("A style with this name already exists")]
+    #[error("已存在同名样式")]
     Duplicate,
-    #[error("That name is reserved for the built-in style {required}")]
+    #[error("该名称已被内置样式 {required} 占用")]
     ShadowsRequired { required: String },
-    #[error("Built-in styles can't be renamed.")]
+    #[error("内置样式不能重命名。")]
     BuiltIn,
-    #[error("No style with that name exists")]
+    #[error("不存在此名称的样式")]
     Unknown,
 }
 

@@ -4275,7 +4275,7 @@ mod tests {
         );
         for (name, label) in conditions::DEFENCES {
             assert!(
-                ["Armour", "Evasion", "Energy Shield"].contains(&label),
+                ["护甲", "闪避值", "能量护盾"].contains(&label),
                 "{name}"
             );
         }
@@ -4285,7 +4285,7 @@ mod tests {
     fn section_heads_use_skin_buttons() {
         let src = include_str!("body.rs");
         let prod = &src[..src.find("mod tests").unwrap()];
-        assert!(prod.contains("\"+ condition\", 132.0"));
+        assert!(prod.contains("\"+ 添加条件\", 132.0"));
         assert!(!prod.contains("\"+ style\""));
         assert!(!prod.contains("caption(ui, \"CONDITIONS\")"));
         assert!(!prod.contains("caption(ui, \"STYLE\")"));
