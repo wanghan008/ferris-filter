@@ -1198,7 +1198,7 @@ mod tests {
         let ctx = headless_ctx();
         let items = chip_items();
         ctx.run_ui(RawInput::default(), |ui| {
-            let out = chip_list(ui, "chips", &items, "Add a base type", 160.0);
+            let out = chip_list(ui, "chips", &items, "添加基底类型", 160.0);
             assert_eq!(out, ChipListOutcome::default());
         })
         .drop_without_applying_deltas();
@@ -1209,10 +1209,10 @@ mod tests {
     fn add_field_shows_the_callers_hint() {
         let ctx = headless_ctx();
         let items = chip_items();
-        let hint = "Type a whole number, press Enter";
+        let hint = "输入整数并按 Enter";
         let mut full = ctx.run_ui(RawInput::default(), |ui| {
             chip_list(ui, "chips", &items, hint, 160.0);
-            string_list(ui, "list", &items, "Type a mod, press Enter", 7);
+            string_list(ui, "list", &items, "输入词缀并按 Enter", 7);
         });
         full.textures_delta.clear();
         let texts: Vec<String> = full
@@ -1224,8 +1224,8 @@ mod tests {
             })
             .collect();
         assert!(texts.iter().any(|t| t == hint), "{texts:?}");
-        assert!(texts.iter().any(|t| t == "Type a mod, press Enter"));
-        assert!(!texts.iter().any(|t| t == "Type a name, press Enter"));
+        assert!(texts.iter().any(|t| t == "输入词缀并按 Enter"));
+        assert!(!texts.iter().any(|t| t == "输入名称并按 Enter"));
     }
 
     #[test]

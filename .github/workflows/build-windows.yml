@@ -1,0 +1,36 @@
+name: Windows x64 build
+
+on:
+  push:
+    branches:
+      - feature/simplified-chinese
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  build:
+    runs-on: windows-latest
+    timeout-minutes: 90
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v4
+      - name: Install Rust toolchain
+        run: rustup toolchain install
+        shell: bash
+      - name: Cache Cargo
+        uses: Swatinem/rust-cache@v2
+      - name: Run tests
+        run: cargo test --locked
+        shell: bash
+      - name: Build Windows x64
+        run: cargo build --release --locked --bin ff
+        shell: bash
+      - name: Upload portable executable
+        uses: actions/upload-artifact@v4
+        with:
+          name: FerrisFilter-Windows-x64-Chinese
+          path: target/release/ff.exe
+          if-no-files-found: error
+          retention-days: 30

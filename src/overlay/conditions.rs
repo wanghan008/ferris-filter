@@ -25,7 +25,7 @@ use crate::overlay::rules::{BodyEntry, EntryKind};
 pub const DEFENCES: [(&str, &str); 3] = [
     ("BaseArmour", "Armour"),
     ("BaseEvasion", "Evasion"),
-    ("BaseEnergyShield", "Energy Shield"),
+    ("BaseEnergyShield", "能量护盾"),
 ];
 
 /// True for the three defence keywords (case-insensitive).
@@ -319,7 +319,7 @@ pub fn bound_clamps(
     ((i64::MIN, lo_max), (hi_min, i64::MAX))
 }
 
-/// One defence type's requirement: no line, a "has this defence" line, or a "has none of it"
+/// One defence type's requirement: no line, a "具有此防御属性" line, or a "不具有此防御属性"
 /// line (UAT4-03). Shared with the block-level group logic.
 pub use crate::filter::group::DefenceSeg;
 

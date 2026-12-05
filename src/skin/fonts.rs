@@ -6,6 +6,7 @@
 //! needed from egui's rasterizer.
 
 use egui::{FontFamily, FontId};
+use std::fs;
 
 /// Family name of Fontin SmallCaps (headings, row labels, tabs, buttons).
 pub const SMALL_CAPS: &str = "fontin-sc";
@@ -39,6 +40,12 @@ pub fn install(ctx: &egui::Context) {
             &include_bytes!("../../assets/poe2/fonts/Fontin-Regular.ttf")[..],
         ),
     ];
+    // Add a Windows CJK font as a fallback. Keep Fontin first so Latin labels
+    // retain the original Path of Exile 2 visual style.
+    let cjk = fs::read(r"C:\Windows\Fonts\simhei.ttf").ok();
+    if let Some(bytes) = cjk {
+        fonts.font_data.insert("ff-cjk".to_owned(), egui::FontData::from_owned(bytes).into());
+    }
     let default_chain = fonts
         .families
         .get(&FontFamily::Proportional)
@@ -53,12 +60,11 @@ pub fn install(ctx: &egui::Context) {
             .entry(FontFamily::Name(name.into()))
             .or_default();
         family.push(name.to_owned());
+        if fonts.font_data.contains_key("ff-cjk") { family.push("ff-cjk".to_owned()); }
         family.extend(default_chain.iter().cloned());
     }
-    fonts
-        .families
-        .entry(FontFamily::Proportional)
-        .or_default()
-        .insert(0, REGULAR.to_owned());
+    let proportional = fonts.families.entry(FontFamily::Proportional).or_default();
+    proportional.insert(0, REGULAR.to_owned());
+    if fonts.font_data.contains_key("ff-cjk") { proportional.insert(1, "ff-cjk".to_owned()); }
     ctx.set_fonts(fonts);
 }

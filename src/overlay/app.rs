@@ -404,11 +404,11 @@ fn fetch_leagues() -> Result<Vec<crate::sync::models::EconomyLeague>, String> {
 /// styles and tiers when loaded (what `apply_all::prepare` will write), else from disk.
 /// Shown when the priced economy body cannot be previewed as a section (nothing is staged).
 const PREVIEW_FAILED_STATUS: &str =
-    "Could not build the economy section preview. Nothing was staged.";
+    "无法生成经济区块预览，未暂存任何更改。";
 
 /// Why a league pick or price-source switch was not saved: the file exists but cannot be used,
 /// and is never replaced (the choice holds for this session).
-const UNUSABLE_SETTINGS_NOT_SAVED: &str = "the file cannot be used, fix or delete it";
+const UNUSABLE_SETTINGS_NOT_SAVED: &str = "无法使用此文件，请修复或删除它";
 
 /// Apply & quit with tier edits pending under Fallback: the window stays open with them kept.
 const UNWRITABLE_TIERS_QUIT_STATUS: &str = "Not quit: tier edits apply only with Live prices. Switch to Live and Apply, or quit without applying.";
@@ -610,7 +610,7 @@ enum ConfigReload {
     Changed,
 }
 
-/// The load-error view's "Reload from disk" (config failed to load) always retries the config
+/// The load-error view's "从磁盘重新载入" (config failed to load) always retries the config
 /// itself and never touches the filter; the footer RELOAD after a refusal re-reads what changed.
 fn config_reload_plan(config_failed: bool, changed: &[DiskFile]) -> ConfigReload {
     if config_failed || changed.is_empty() {
@@ -672,7 +672,7 @@ fn apply_everything(
     if let Some(c) = config.as_deref_mut()
         && let Err(e) = c.follow_disk()
     {
-        return AllResult::failed(format!("Nothing was applied: {}.", e.trim_end_matches('.')));
+        return AllResult::failed(format!("未应用任何更改：{}。", e.trim_end_matches('.')));
     }
 
     // Styled rules are rewritten on a clone with the pending styles; a failure here happens
@@ -1094,7 +1094,7 @@ impl EconomyInfo {
             match crate::loader::load_prices_optional(&path.to_string_lossy()) {
                 Ok(Some(p)) if p.items.is_empty() => (
                     0,
-                    Some("prices.json has no priced items.".to_string()),
+                    Some("prices.json 中没有已定价物品。".to_string()),
                     None,
                 ),
                 Ok(Some(p)) => {
@@ -1145,7 +1145,7 @@ fn filter_target(
     match game_dir {
         Some(dir) => Ok(dir.join(name)),
         None => Err(
-            "Cannot find the Documents folder; pick the game folder on the Config tab.".to_string(),
+            "找不到 Documents 文件夹，请在“配置”页选择游戏目录。".to_string(),
         ),
     }
 }
@@ -3763,7 +3763,7 @@ impl OverlayApp {
                     )
                 });
                 if entries.is_empty() && !searching {
-                    centered_notice(&mut lui, "No rules yet");
+                    centered_notice(&mut lui, "尚无规则");
                 } else if !has_rules && searching {
                     centered_notice(
                         &mut lui,
@@ -3788,7 +3788,7 @@ impl OverlayApp {
                     row_actions.extend(frame.actions);
                     toggled = frame.toggled;
                     if lui.available_height() > 60.0 {
-                        centered_notice(&mut lui, "No rules yet");
+                        centered_notice(&mut lui, "尚无规则");
                     }
                 } else {
                     let frame = rule_list::show_list(
@@ -3804,7 +3804,7 @@ impl OverlayApp {
                 }
             }
             (None, Err(_)) => {
-                centered_notice(&mut lui, "The filter could not be loaded.");
+                centered_notice(&mut lui, "无法加载过滤器。");
             }
             (None, Ok(_)) => {}
         }
@@ -4697,7 +4697,7 @@ mod tests {
         assert!(filter_target(Some(dir), "notafilter.txt").is_err());
         assert_eq!(
             filter_target(None, "ssf.filter").unwrap_err(),
-            "Cannot find the Documents folder; pick the game folder on the Config tab."
+            "找不到 Documents 文件夹，请在“配置”页选择游戏目录。"
         );
         assert_eq!(
             filter_target(Some(dir), "ssf.filter").unwrap(),
@@ -4765,10 +4765,10 @@ mod tests {
         );
         // The result still lands and still carries the warning, success or failure.
         let landed = landed_reload_message(Some(&text), &p, &Ok(())).unwrap();
-        assert!(landed.contains("Reloaded in game"), "{landed}");
+        assert!(landed.contains("已在游戏中重新载入"), "{landed}");
         assert!(landed.ends_with(UNWRITABLE_TIERS_QUIT_STATUS), "{landed}");
         let failed = landed_reload_message(Some(&text), &p, &Err("x".to_string())).unwrap();
-        assert!(failed.contains("could not reload in game: x"), "{failed}");
+        assert!(failed.contains("无法在游戏中重新载入：x"), "{failed}");
         assert!(failed.ends_with(UNWRITABLE_TIERS_QUIT_STATUS), "{failed}");
 
         // No reload line showing (already replaced, or no reload at all): the warning alone.
@@ -4795,17 +4795,17 @@ mod tests {
         let p = pending("interim");
         let ok = landed_reload_message(Some("interim"), &p, &Ok(())).unwrap();
         assert!(
-            ok.contains("Reloaded in game") && ok.ends_with(" [x]"),
+            ok.contains("已在游戏中重新载入") && ok.ends_with(" [x]"),
             "{ok}"
         );
         let err = landed_reload_message(
             Some("interim"),
             &p,
-            &Err("the game window did not take focus".to_string()),
+            &Err("游戏窗口未能获得焦点".to_string()),
         )
         .unwrap();
         assert!(
-            err.contains("Options > Game > Item Filter > Refresh"),
+            err.contains("选项 > 游戏 > 物品过滤器 > 刷新"),
             "{err}"
         );
         assert!(
@@ -4847,10 +4847,10 @@ mod tests {
     fn a_reload_result_that_lands_while_hidden_is_shown_on_the_next_reveal() {
         use super::{apply_message_after_conceal, landed_reload_message};
         for (result, want) in [
-            (Ok(()), "Reloaded in game"),
+            (Ok(()), "已在游戏中重新载入"),
             (
                 Err("a modifier key (Ctrl, Shift or Alt) was held down".to_string()),
-                "Options > Game > Item Filter > Refresh",
+                "选项 > 游戏 > 物品过滤器 > 刷新",
             ),
         ] {
             let p = pending("interim");
@@ -4877,7 +4877,7 @@ mod tests {
             SkipReason::NoWindow,
         ] {
             let m = skipped_reload_message(path, " [x]", reason);
-            assert!(m.contains("Options > Game > Item Filter > Refresh"), "{m}");
+            assert!(m.contains("选项 > 游戏 > 物品过滤器 > 刷新"), "{m}");
             assert!(m.contains(reason.text()), "{m}");
             assert!(m.ends_with(" [x]"));
         }
@@ -4891,7 +4891,7 @@ mod tests {
         let path = std::path::Path::new("C:/g/dynamic.filter");
         let m = skipped_reload_message(path, " [x]", SkipReason::GameNotRunning);
         assert_eq!(m, format!("{} [x]", apply::written_message(path)));
-        assert!(!m.contains("Options > Game > Item Filter > Refresh"), "{m}");
+        assert!(!m.contains("选项 > 游戏 > 物品过滤器 > 刷新"), "{m}");
         assert!(!m.contains(apply::REASON_GAME_NOT_RUNNING), "{m}");
     }
 
@@ -5533,7 +5533,7 @@ mod tests {
     #[test]
     fn config_load_error_reload_retries_the_config_and_spares_the_filter() {
         use super::{ConfigReload, config_reload_plan};
-        // Config failed to load, the filter was refused as changed on disk: "Reload from disk"
+        // Config failed to load, the filter was refused as changed on disk: "从磁盘重新载入"
         // retries the config and must not reload the filter (which would drop RULES edits).
         assert_eq!(
             config_reload_plan(true, &[DiskFile::Filter]),
@@ -5947,7 +5947,7 @@ mod tests {
         let mut working = working_with_styles(root.path(), loaded.text());
         let (outcome, extras, _) = apply_working(root.path(), &mut loaded, &mut working);
         assert!(matches!(outcome, ApplyOutcome::Written(_)), "{outcome:?}");
-        assert!(extras.contains("Updated 1 styled rule."), "{extras}");
+        assert!(extras.contains("已更新 1 条使用样式的规则。"), "{extras}");
         let written = std::fs::read_to_string(&path).unwrap();
         assert!(written.contains("SetFontSize 37") && !written.contains("SetFontSize 20"));
         assert!(written.contains("\nShow\n"), "{written}");
@@ -5975,7 +5975,7 @@ mod tests {
         assert!(working.style_rewrite_pending());
         let (outcome, extras, _) = apply_working(root.path(), &mut loaded, &mut working);
         assert!(matches!(outcome, ApplyOutcome::Written(_)), "{outcome:?}");
-        assert!(extras.contains("Updated 1 styled rule."), "{extras}");
+        assert!(extras.contains("已更新 1 条使用样式的规则。"), "{extras}");
         assert!(
             std::fs::read_to_string(&path)
                 .unwrap()
@@ -6278,7 +6278,7 @@ Hide
         assert_eq!(list.editing_section, Some(working.sections()[0].ordinal));
         assert_eq!(
             status.as_deref(),
-            Some("Section added at the top. Press Apply to save it.")
+            Some("已在顶部添加分组。点击“应用”保存。")
         );
         // Removing it ends the rename.
         let ord = working.sections()[0].ordinal;
@@ -6578,7 +6578,7 @@ Hide
             app.apply_state,
             crate::overlay::apply::ApplyState::Unapplied
         );
-        let added = "Section added at the top. Press Apply to save it.";
+        let added = "已在顶部添加分组。点击“应用”保存。";
         assert_eq!(app.list_status.as_deref(), Some(added));
         // The name box commits its default name on Enter or a click away.
         app.run_row_actions(vec![RowAction::RenameSection {
@@ -7172,9 +7172,9 @@ Hide
         );
         let names = d.names();
         assert!(names.len() == names_before.len() + 3);
-        assert!(names.contains(&"Custom Style 1".to_string()));
-        assert!(names.contains(&"Custom Style 2".to_string()));
-        assert!(names.contains(&"Custom Style 3".to_string()));
+        assert!(names.contains(&"自定义样式 1".to_string()));
+        assert!(names.contains(&"自定义样式 2".to_string()));
+        assert!(names.contains(&"自定义样式 3".to_string()));
         assert!(d.app.config.as_ref().unwrap().is_dirty());
         assert!(d.rules_dirty());
         assert!(d.app.working.as_mut().unwrap().unknown_styles().is_empty());
@@ -7306,10 +7306,10 @@ Hide
             r.outcome
         );
         let styles = std::fs::read_to_string(d.dir.path().join("styles.json")).unwrap();
-        assert!(styles.contains("Custom Style 1") && styles.contains("Custom Style 2"));
+        assert!(styles.contains("自定义样式 1") && styles.contains("自定义样式 2"));
         let filter = std::fs::read_to_string(&path).unwrap();
-        assert_eq!(filter.matches("Custom Style 1").count(), 2, "{filter}");
-        assert!(filter.contains("Custom Style 2") && filter.contains("Custom Style 3"));
+        assert_eq!(filter.matches("自定义样式 1").count(), 2, "{filter}");
+        assert!(filter.contains("自定义样式 2") && filter.contains("自定义样式 3"));
         assert_eq!(filter.matches("# ff:group g1abc2").count(), 2);
         let again = std::fs::read(&path).unwrap();
         let mut d2 = d;
