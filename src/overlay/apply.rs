@@ -21,7 +21,7 @@ use std::path::{Path, PathBuf};
 /// Deliberately ASCII: a -> arrow is not guaranteed to be in the fonts, and this is the one
 /// string whose job is to tell the player how to make their filter take effect, so it does not
 /// get to depend on glyph coverage (an arrow came out as a tofu box in live use, 2026-09-07).
-pub const RELOAD_INSTRUCTION: &str = "Options > Game > Item Filter > Refresh";
+pub const RELOAD_INSTRUCTION: &str = "选项 > 游戏 > 物品过滤器 > 刷新";
 
 /// Whether the filter on disk matches what the last Apply wrote, as far as this overlay session
 /// knows.
@@ -68,7 +68,7 @@ pub enum ApplyOutcome {
 /// (`PITFALLS.md` §1), so a tool that writes silently reads as broken.
 pub fn success_message(written: &Path) -> String {
     format!(
-        "Wrote {}. Reload it in-game: {RELOAD_INSTRUCTION}",
+        "已写入 {}。请在游戏中重新载入：{RELOAD_INSTRUCTION}",
         written.display()
     )
 }
@@ -76,22 +76,22 @@ pub fn success_message(written: &Path) -> String {
 /// The message when the game is not running: the game reads the filter at start, so there is no
 /// reload text and no reason.
 pub fn written_message(written: &Path) -> String {
-    format!("Wrote {}.", written.display())
+    format!("已写入 {}。", written.display())
 }
 
 /// Reason shown when no reload was sent because no game window was found.
-pub const REASON_GAME_NOT_RUNNING: &str = "game not running";
+pub const REASON_GAME_NOT_RUNNING: &str = "游戏未运行";
 /// Reason shown when no reload was sent because the user turned the setting off.
-pub const REASON_SETTING_OFF: &str = "reload setting is off";
+pub const REASON_SETTING_OFF: &str = "已关闭重新载入选项";
 /// Reason shown when no reload was sent because another one is still in flight.
-pub const REASON_BUSY: &str = "a reload is already in progress";
+pub const REASON_BUSY: &str = "重新载入正在进行";
 /// Reason shown when no reload was sent because the overlay window handle is not available, so
 /// the clipboard could not be used safely.
-pub const REASON_NO_WINDOW: &str = "the overlay window is not ready";
+pub const REASON_NO_WINDOW: &str = "覆盖层窗口尚未就绪";
 
 /// Reason shown when sending the reload to the game failed.
 pub fn reason_send_failed(cause: &str) -> String {
-    format!("could not reload in game: {cause}")
+    format!("无法在游戏中重新载入：{cause}")
 }
 
 /// The message after a reload was sent. The wording "Reloaded in game" is the author's choice
@@ -102,12 +102,12 @@ pub fn reason_send_failed(cause: &str) -> String {
 /// `/reloaditemfilter` reloads the filter selected in game, which is not necessarily the file
 /// just written. The CONFIG tooltip and CLAUDE.md say so, and point to the manual Refresh.
 pub fn reloaded_message(written: &Path) -> String {
-    format!("Wrote {}. Reloaded in game", written.display())
+    format!("已写入 {}。已在游戏中重新载入", written.display())
 }
 
 /// The interim message while the reload worker is still typing into the game.
 pub fn reloading_message(written: &Path) -> String {
-    format!("Wrote {}. Reloading in game...", written.display())
+    format!("已写入 {}。正在游戏中重新载入……", written.display())
 }
 
 /// The success message plus the reason no reload was sent; keeps the manual Refresh reminder.
@@ -162,7 +162,7 @@ pub struct FooterActions {
 /// Refusal copy shown after a changed-on-disk refusal, naming every file that changed; RELOAD and
 /// OVERWRITE recover, and their tooltips carry the explanation.
 pub fn changed_on_disk_message(names: &[String]) -> String {
-    format!("Changed on disk since it was loaded: {}.", names.join(", "))
+    format!("文件自加载后已在磁盘上发生更改：{}。", names.join(", "))
 }
 
 /// The start of the Apply message when `styles.json` / `tiers.json` were written ("" when neither
@@ -170,9 +170,9 @@ pub fn changed_on_disk_message(names: &[String]) -> String {
 pub fn config_saved_prefix(styles_written: bool, tiers_written: bool) -> String {
     match (styles_written, tiers_written) {
         (false, false) => String::new(),
-        (true, false) => "Saved styles.json. ".to_string(),
-        (false, true) => "Saved tiers.json. ".to_string(),
-        (true, true) => "Saved styles.json and tiers.json. ".to_string(),
+        (true, false) => "已保存 styles.json。 ".to_string(),
+        (false, true) => "已保存 tiers.json。 ".to_string(),
+        (true, true) => "已保存 styles.json 和 tiers.json。 ".to_string(),
     }
 }
 
@@ -180,23 +180,23 @@ pub fn config_saved_prefix(styles_written: bool, tiers_written: bool) -> String 
 pub fn config_only_message(styles_written: bool, tiers_written: bool) -> String {
     let prefix = config_saved_prefix(styles_written, tiers_written);
     if prefix.is_empty() {
-        "Config already up to date.".to_string()
+        "配置已是最新状态。".to_string()
     } else {
         prefix.trim_end().to_string()
     }
 }
 
 /// Tooltip on RELOAD.
-pub const RELOAD_TOOLTIP: &str = "Discard your edits and load the file from disk.";
+pub const RELOAD_TOOLTIP: &str = "放弃当前编辑并从磁盘重新载入文件。";
 
 /// Tooltip on OVERWRITE.
-pub const OVERWRITE_TOOLTIP: &str = "Replace the file with your edits.";
+pub const OVERWRITE_TOOLTIP: &str = "使用当前编辑内容替换文件。";
 
 /// Status after REVERT.
-pub const REVERTED_MESSAGE: &str = "Reverted to the last applied filter.";
+pub const REVERTED_MESSAGE: &str = "已还原到上次应用的过滤器。";
 
 /// Tooltip on the disabled APPLY button while an enabled rule has a grammar error.
-pub const APPLY_BLOCKED_TOOLTIP: &str = "Fix or disable the rules marked with the red ! first.";
+pub const APPLY_BLOCKED_TOOLTIP: &str = "请先修复或禁用带红色感叹号标记的规则。";
 
 /// The status shown when Apply is refused by the grammar gate.
 pub fn invalid_blocks_message(count: usize, first_rule: usize, first_line: usize) -> String {
@@ -211,7 +211,7 @@ pub fn invalid_blocks_message(count: usize, first_rule: usize, first_line: usize
 }
 
 /// The status after + Add rule: the new rule is the first block of the file.
-pub const RULE_ADDED_MESSAGE: &str = "Rule added at the top of the file. Press Apply to save it.";
+pub const RULE_ADDED_MESSAGE: &str = "已在文件顶部添加规则。点击“应用”保存。";
 
 /// The footer's button rules. A missing app root disables everything that touches files; after a
 /// changed-on-disk refusal only RELOAD, OVERWRITE (gated like APPLY) and SYNC remain.
@@ -636,7 +636,7 @@ mod tests {
     fn written_message_has_no_reload_text() {
         let p = Path::new("C:/g/dynamic.filter");
         let m = written_message(p);
-        assert_eq!(m, format!("Wrote {}.", p.display()));
+        assert_eq!(m, format!("已写入 {}。", p.display()));
         assert!(!m.contains("Refresh") && !m.contains("Reload"), "{m}");
     }
 
@@ -645,7 +645,7 @@ mod tests {
         let msg = success_message(Path::new(r"C:\Games\PoE2\dynamic.filter"));
         assert!(msg.contains("dynamic.filter"), "got: {msg}");
         assert!(
-            msg.contains("Options > Game > Item Filter > Refresh"),
+            msg.contains("选项 > 游戏 > 物品过滤器 > 刷新"),
             "the reload instruction must appear verbatim, got: {msg}"
         );
     }
@@ -847,7 +847,7 @@ mod tests {
             "Apply refused: 2 enabled rules have grammar errors (first: rule 12, line 3). Fix them or turn them off."
         );
         assert!(invalid_blocks_message(1, 1, 1).contains("1 enabled rule has a grammar error"));
-        assert_eq!(REVERTED_MESSAGE, "Reverted to the last applied filter.");
+        assert_eq!(REVERTED_MESSAGE, "已还原到上次应用的过滤器。");
         assert_eq!(
             changed_on_disk_message(&["styles.json".to_string(), "dynamic.filter".to_string()]),
             "Changed on disk since it was loaded: styles.json, dynamic.filter."
@@ -855,18 +855,18 @@ mod tests {
         assert_eq!(config_saved_prefix(false, false), "");
         assert_eq!(
             config_saved_prefix(true, true),
-            "Saved styles.json and tiers.json. "
+            "已保存 styles.json 和 tiers.json。 "
         );
         assert_eq!(config_only_message(false, true), "Saved tiers.json.");
         assert_eq!(
             config_only_message(false, false),
-            "Config already up to date."
+            "配置已是最新状态。"
         );
         assert!(RELOAD_TOOLTIP.contains("Discard") && OVERWRITE_TOOLTIP.contains("Replace"));
         assert!(APPLY_BLOCKED_TOOLTIP.contains("red !"));
         assert_eq!(
             RULE_ADDED_MESSAGE,
-            "Rule added at the top of the file. Press Apply to save it."
+            "已在文件顶部添加规则。点击“应用”保存。"
         );
     }
 
