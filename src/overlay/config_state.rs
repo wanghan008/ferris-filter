@@ -26,10 +26,10 @@ use crate::overlay::strictness::{Strictness, TIER_LETTERS, strictness_of};
 const DISPLAY_ORDER: [&str; 7] = ["S", "A", "B", "C", "D", "E", "F"];
 
 /// Shown beside a tier row whose text is not a finite number >= 0.
-const ENTER_A_NUMBER: &str = "Enter a number";
+const ENTER_A_NUMBER: &str = "请输入数字";
 
 /// Tooltip on a disabled Apply button while tier errors exist.
-pub const APPLY_BLOCKED_TOOLTIP: &str = "Fix the tier errors first.";
+pub const APPLY_BLOCKED_TOOLTIP: &str = "请先修复等级设置中的错误。";
 
 /// Which of a style's three colour slots an edit targets.
 #[derive(Debug, Clone, Copy, PartialEq, Eq)]
@@ -1533,7 +1533,7 @@ mod tests {
             let (_d, mut s) = loaded();
             s.set_tier_text("D", bad);
             let row = s.tier_rows().into_iter().find(|r| r.tier == "D").unwrap();
-            assert_eq!(row.error.as_deref(), Some("Enter a number"), "{bad:?}");
+            assert_eq!(row.error.as_deref(), Some("请输入数字"), "{bad:?}");
             assert_eq!(s.tiers.iter().find(|e| e.tier == "D").unwrap().min, 2.0);
             assert!(!s.can_apply());
             assert_eq!(s.dirty_count(), 1, "{bad:?}");
