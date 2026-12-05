@@ -123,12 +123,12 @@ pub struct HotkeyRowView {
 }
 
 const HOTKEY_TIP: &str =
-    "Click, then press the new key combination. Works while the game or this window is in front.";
+    "点击后按下新的快捷键组合。游戏窗口或此窗口处于前台时均可使用。";
 const HOTKEY_CAPTURE_TIP: &str =
-    "Hold Ctrl, Shift or Alt and press a key. F1-F24 work alone. Esc cancels.";
-const HOTKEY_RESET_TIP: &str = "Reset to Ctrl+Shift+Z";
+    "按住 Ctrl、Shift 或 Alt，再按一个按键。F1-F24 可单独使用。按 Esc 取消。";
+const HOTKEY_RESET_TIP: &str = "重置为 Ctrl+Shift+Z";
 /// Hover text of a greyed Reset to defaults button on a section heading.
-const AT_DEFAULTS_TIP: &str = "Already at the defaults.";
+const AT_DEFAULTS_TIP: &str = "当前已是默认设置。";
 
 /// View state that is not part of the model. No egui types, so it is unit-testable.
 #[derive(Debug, Clone, Default)]
@@ -735,7 +735,7 @@ pub fn show_tiers_section(
 ) -> Vec<ConfigAction> {
     let _ = skin;
     let mut actions = Vec::new();
-    let tip = "Minimum price for each tier. Items worth at least this much get the tier.";
+    let tip = "每个等级对应的最低价格。物品价值达到此数值后，将归入该等级。";
     for (i, row) in state.tier_rows().iter().enumerate() {
         let inner = crate::skin::widgets::ff_field_row(ui, i, &row.tier, Some(tip), |ui| {
             // The box starts at the value column of the ECONOMY rows above (`ff_row` puts its
