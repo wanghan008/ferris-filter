@@ -2181,7 +2181,7 @@ mod tests {
             label: "Boots",
             blocks: 4,
         });
-        assert!(four.body.contains("Deletes all 4 blocks of this rule."));
+        assert!(four.body.contains("将删除此规则的全部 4 个区块。"));
 
         let s = popup_spec(PopupData::DeleteStyle { prompt: "p".into() });
         assert_eq!((s.title.as_str(), s.body.as_str()), ("删除样式？", "p"));
