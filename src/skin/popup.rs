@@ -229,7 +229,7 @@ mod tests {
         PopupButton {
             label: "退出",
             danger: true,
-            tip: Some("Quit without applying"),
+            tip: Some("不应用更改并退出"),
         },
         PopupButton {
             label: "取消",
@@ -245,8 +245,8 @@ mod tests {
                 ctx,
                 skin,
                 Id::new("t"),
-                "Quit?",
-                "Unapplied changes.",
+                "退出？",
+                "尚未应用的更改。",
                 &BUTTONS,
             );
         })
