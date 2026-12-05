@@ -1708,7 +1708,7 @@ mod tests {
     fn message_copy() {
         assert_eq!(
             delete_confirm_text("kite", 0),
-            "使用样式 \"kite\" keep their current actions but lose their style link on the next Apply."
+            "使用样式“kite”的规则将保留当前动作，但会在下次点击“应用”时解除样式关联。"
         );
         assert!(delete_confirm_text("kite", 3).starts_with("3 条规则使用此样式。"));
         assert!(delete_confirm_text("kite", 1).starts_with("1 条规则使用此样式。"));
