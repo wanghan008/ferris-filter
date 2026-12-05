@@ -67,7 +67,7 @@ pub struct BodyEntry {
 }
 
 /// Start of the refusal shown when a style-owned action is edited.
-pub const STYLE_LOCKED_STATUS_PREFIX: &str = "由样式设置";
+pub const STYLE_LOCKED_STATUS_PREFIX: &str = "Set by style";
 
 fn style_locked_status(name: &str) -> String {
     format!("{STYLE_LOCKED_STATUS_PREFIX} \"{name}\". Remove the style to edit it.")
@@ -245,7 +245,7 @@ pub const ECONOMY_LOCKED_STATUS: &str =
 pub const ECONOMY_DISPLAY_NAME: &str = "FF 经济区块";
 const SECTION_ADDED_TOP_STATUS: &str = "已在顶部添加分组。点击“应用”保存。";
 const SECTION_REMOVED_STATUS: &str = "已删除分组，其中的规则已并入上方分组。";
-const SECTION_CANT_MOVE_STATUS: &str = "该分组无法继续向此方向移动。";
+const SECTION_CANT_MOVE_STATUS: &str = "That section can't move further in that direction.";
 pub const DEFAULT_SECTION_NAME: &str = "Section";
 
 /// One section divider as the list shows it.
@@ -497,7 +497,7 @@ fn selection_summary(mask: u8) -> String {
         .filter(|(i, _)| mask & (1 << i) != 0)
         .map(|(_, (label, _, _))| *label)
         .collect();
-    format!("防御属性：{}", labels.join(", "))
+    format!("Defences: {}", labels.join(", "))
 }
 
 /// [`extract`] of a group's leader: its own defence lines are only one part of the rule, so they
