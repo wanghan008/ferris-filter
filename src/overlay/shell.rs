@@ -2174,7 +2174,7 @@ mod tests {
             blocks: 1,
         });
         assert_eq!(one.title, "删除此规则？");
-        assert_eq!(one.body, "Rule 3: Boots");
+        assert_eq!(one.body, "规则 3：Boots");
         assert_eq!(labels(&one), ["删除", "保留"]);
         let four = popup_spec(PopupData::DeleteRule {
             index: 3,
