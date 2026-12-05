@@ -1608,7 +1608,7 @@ impl WorkingFilter {
                 done_or(r, None)
             }
             RowAction::Duplicate(id) => {
-                let name = self.doc.meta_get(id, "name").map(|n| format!("{n} (copy)"));
+                let name = self.doc.meta_get(id, "name").map(|n| format!("{n}（副本）"));
                 match group::duplicate(&mut self.doc, &members, name.as_deref()) {
                     Ok(copy) => done_or(Ok(()), copy.first().copied()),
                     Err(e) => refused(e.to_string()),
@@ -1815,7 +1815,7 @@ impl WorkingFilter {
                     Some(st) if styled::style_name_ok(&name) => {
                         (st, set.tag_for(&name).unwrap_or_else(|| name.clone()))
                     }
-                    _ => return refused(format!("There is no style named \"{name}\".")),
+                    _ => return refused(format!("不存在名为 \"{name}\".")),
                 };
                 let mut clone = self.doc.clone();
                 let enabled = clone.block(id).is_some_and(Block::is_enabled);
