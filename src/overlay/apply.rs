@@ -850,20 +850,20 @@ mod tests {
         assert_eq!(REVERTED_MESSAGE, "已还原到上次应用的过滤器。");
         assert_eq!(
             changed_on_disk_message(&["styles.json".to_string(), "dynamic.filter".to_string()]),
-            "Changed on disk since it was loaded: styles.json, dynamic.filter."
+            "文件自加载后已在磁盘上发生更改：styles.json, dynamic.filter。"
         );
         assert_eq!(config_saved_prefix(false, false), "");
         assert_eq!(
             config_saved_prefix(true, true),
             "已保存 styles.json 和 tiers.json。 "
         );
-        assert_eq!(config_only_message(false, true), "Saved tiers.json.");
+        assert_eq!(config_only_message(false, true), "已保存 tiers.json。" );
         assert_eq!(
             config_only_message(false, false),
             "配置已是最新状态。"
         );
-        assert!(RELOAD_TOOLTIP.contains("Discard") && OVERWRITE_TOOLTIP.contains("Replace"));
-        assert!(APPLY_BLOCKED_TOOLTIP.contains("red !"));
+        assert!(RELOAD_TOOLTIP.contains("放弃") && OVERWRITE_TOOLTIP.contains("替换"));
+        assert!(APPLY_BLOCKED_TOOLTIP.contains("红色感叹号"));
         assert_eq!(
             RULE_ADDED_MESSAGE,
             "已在文件顶部添加规则。点击“应用”保存。"
@@ -874,28 +874,28 @@ mod tests {
     fn style_messages() {
         assert_eq!(styled_rules_message(0), "");
         assert_eq!(styled_rules_message(1), " 已更新 1 条使用样式的规则。");
-        assert_eq!(styled_rules_message(3), " Updated 3 styled rules.");
+        assert_eq!(styled_rules_message(3), " 已更新 3 条使用样式的规则。" );
         assert_eq!(
             unknown_styles_message(1, 12),
-            "1 rule uses an unknown style (first: rule 12)."
+            "1 条规则使用了未知样式（首条规则：12）。"
         );
         assert_eq!(
             unknown_styles_message(2, 5),
-            "2 rules use unknown styles (first: rule 5)."
+            "2 条规则使用了未知样式（首条规则：5）。"
         );
         assert_eq!(
             dropped_styles_message(1, 3),
-            "Removed the style link from 1 rule whose style no longer exists (first: rule 3)."
+            "已移除 1 条规则的样式关联，因为该样式已不存在（首条规则：3）。"
         );
         assert_eq!(
             dropped_styles_message(2, 5),
-            "Removed the style link from 2 rules whose styles no longer exist (first: rule 5)."
+            "已移除 2 条规则的样式关联，因为这些样式已不存在（首条规则：5）。"
         );
         assert!(styles_unavailable_message("x").ends_with(": x"));
         assert_eq!(
             failed_styles_message(1, 4, "bad header"),
-            "Could not update the style of rule 4 (bad header); it keeps its actions."
+            "无法更新规则 4 的样式（bad header）；该规则将保留当前动作。"
         );
-        assert!(failed_styles_message(2, 3, "e").contains("2 rules (first: rule 3: e)"));
+        assert!(failed_styles_message(2, 3, "e").contains("2 条规则（首条规则 3：e）"));
     }
 }
