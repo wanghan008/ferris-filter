@@ -18,7 +18,7 @@ use std::sync::mpsc::{self, Receiver, TryRecvError};
 use std::time::{Duration, Instant};
 
 /// Title of the native dialog.
-pub(crate) const DIALOG_TITLE: &str = "Select your Path of Exile 2 folder";
+pub(crate) const DIALOG_TITLE: &str = "选择 Path of Exile 2 游戏目录";
 
 /// How long the overlay stays visible after the dialog closes, unless it is focused sooner.
 pub(crate) const CLOSE_GRACE: Duration = Duration::from_millis(500);
