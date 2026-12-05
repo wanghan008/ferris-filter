@@ -362,10 +362,10 @@ impl OverwriteBlock {
     /// The popup's extra sentence: how to get Overwrite back, when there is a way.
     pub(crate) fn popup_clause(self) -> Option<&'static str> {
         match self {
-            Self::TierErrors => Some("请先修复等级错误，再进行覆盖。"),
-            Self::ConfigInvalid => Some("请先修复 styles.json 或 tiers.json，再进行覆盖。"),
-            Self::RulesBlocking => Some("请先修复或禁用带有提示标记的规则，再进行覆盖。"),
-            Self::Damaged => Some("经济区块标记已损坏，暂时无法覆盖。"),
+            Self::TierErrors => Some("Fix the tier errors to overwrite instead."),
+            Self::ConfigInvalid => Some("Fix styles.json or tiers.json to overwrite instead."),
+            Self::RulesBlocking => Some("Fix or disable the flagged rules to overwrite instead."),
+            Self::Damaged => Some("Overwrite is off while the economy markers are damaged."),
             Self::Nothing => None,
         }
     }
@@ -470,11 +470,11 @@ pub(crate) fn header_art(skin: &Skin) -> Option<&TextureHandle> {
     Some(&skin.header)
 }
 
-/// "上次同步" as local `YYYY-MM-DD HH:MM` from the `prices.json` modified time (Unix seconds)
+/// "Last sync" as local `YYYY-MM-DD HH:MM` from the `prices.json` modified time (Unix seconds)
 /// and the local UTC offset in minutes; `Never` when there is no such file.
 pub(crate) fn last_sync_text(mtime_unix_secs: Option<u64>, utc_offset_minutes: i32) -> String {
     let Some(secs) = mtime_unix_secs else {
-        return "从未同步".to_string();
+        return "Never".to_string();
     };
     let local = (secs as i64 + i64::from(utc_offset_minutes) * 60).max(0) as u64;
     let (year, month, day) = crate::sync::prices::days_to_ymd(local / 86_400);
@@ -486,7 +486,7 @@ pub(crate) fn last_sync_text(mtime_unix_secs: Option<u64>, utc_offset_minutes: i
     )
 }
 
-/// "上次同步" as a relative age: `Never`, `Just now`, `N min ago`, `N h ago`, `N d ago`, and the
+/// "Last sync" as a relative age: `Never`, `Just now`, `N min ago`, `N h ago`, `N d ago`, and the
 /// local `YYYY-MM-DD` date from 14 days on. A modified time in the future counts as `Just now`.
 pub(crate) fn relative_sync_text(
     mtime_unix_secs: Option<u64>,
@@ -494,7 +494,7 @@ pub(crate) fn relative_sync_text(
     utc_offset_minutes: i32,
 ) -> String {
     let Some(mtime) = mtime_unix_secs else {
-        return "从未同步".to_string();
+        return "Never".to_string();
     };
     let age = now_unix_secs.saturating_sub(mtime);
     if age < 60 {
@@ -713,7 +713,7 @@ pub(crate) fn economy_tab(
                 clicks.refresh_leagues = true;
             }
         });
-        w::ff_row(ui, 2, "上次同步", |ui| {
+        w::ff_row(ui, 2, "Last sync", |ui| {
             let r = value(
                 ui,
                 &relative_sync_text(
@@ -731,15 +731,15 @@ pub(crate) fn economy_tab(
                 r.on_hover_text(tip);
             }
         });
-        w::ff_row(ui, 3, "已定价物品", |ui| {
+        w::ff_row(ui, 3, "Priced items", |ui| {
             value(ui, &thousands(inputs.priced_items), pal::VALUE);
         });
         ui.add_space(16.0);
         ui.with_layout(Layout::top_down(Align::Center), |ui| {
             let label = if inputs.syncing {
-                "正在同步…"
+                "Syncing…"
             } else {
-                "同步经济数据"
+                "Sync economy"
             };
             let enabled = inputs.sync_enabled && !inputs.syncing;
             let mut r = w::ff_button_ex(ui, skin, label, 180.0, enabled, false);
@@ -897,15 +897,15 @@ pub(crate) fn active_popup(f: PopupFlags) -> Option<Popup> {
 }
 
 pub(crate) const KEEP_EDITING: &str = "继续编辑";
-pub(crate) const SWITCH_AND_DISCARD: &str = "切换并放弃更改";
-pub(crate) const STAY: &str = "留在此页";
-pub(crate) const DELETE: &str = "删除";
-pub(crate) const KEEP: &str = "保留";
-pub(crate) const DELETE_STYLE: &str = "删除样式";
-pub(crate) const KEEP_STYLE: &str = "保留样式";
-pub(crate) const REMOVE: &str = "移除";
-pub(crate) const RESET: &str = "恢复默认";
-pub(crate) const DISCARD: &str = "放弃";
+pub(crate) const SWITCH_AND_DISCARD: &str = "Switch and discard";
+pub(crate) const STAY: &str = "Stay";
+pub(crate) const DELETE: &str = "Delete";
+pub(crate) const KEEP: &str = "Keep";
+pub(crate) const DELETE_STYLE: &str = "Delete style";
+pub(crate) const KEEP_STYLE: &str = "Keep style";
+pub(crate) const REMOVE: &str = "Remove";
+pub(crate) const RESET: &str = "Reset";
+pub(crate) const DISCARD: &str = "Discard";
 pub(crate) const RELOAD: &str = "Reload";
 pub(crate) const OVERWRITE: &str = "Overwrite";
 
@@ -1031,10 +1031,10 @@ pub(crate) fn popup_spec(data: PopupData) -> PopupSpec {
                 body
             };
             buttons.push((KEEP_EDITING, false, None));
-            ("磁盘上的文件已更改", body, buttons)
+            ("File changed on disk", body, buttons)
         }
         PopupData::SwitchFilter { target } => (
-            "切换过滤器？",
+            "Switch filter?",
             format!("尚未应用的规则更改将被放弃。正在切换到 {target}。"),
             vec![(SWITCH_AND_DISCARD, true, None), (STAY, false, None)],
         ),
@@ -1056,7 +1056,7 @@ pub(crate) fn popup_spec(data: PopupData) -> PopupSpec {
             tier_edits_only: false,
         } => (
             apply::QUIT_CONFIRM_TITLE,
-            "退出前应用这些更改？".to_string(),
+            "Apply them before quitting?".to_string(),
             vec![
                 (apply::QUIT_APPLY_LABEL, false, None),
                 (
@@ -1077,29 +1077,29 @@ pub(crate) fn popup_spec(data: PopupData) -> PopupSpec {
                 body.push_str(&format!("\nDeletes all {blocks} blocks of this rule."));
             }
             (
-                "删除此规则？",
+                "Delete this rule?",
                 body,
                 vec![(DELETE, true, None), (KEEP, false, None)],
             )
         }
         PopupData::DeleteStyle { prompt } => (
-            "删除样式？",
+            "Delete style?",
             prompt,
             vec![(DELETE_STYLE, true, None), (KEEP_STYLE, false, None)],
         ),
         PopupData::RemoveEconomy => (
-            "移除经济区块？",
-            "你自己的规则会保留。之后可以随时重新添加此区块。".to_string(),
+            "Remove economy section?",
+            "Your own rules are kept. Add the section back any time.".to_string(),
             vec![(REMOVE, true, None), (KEEP, false, None)],
         ),
         PopupData::ResetStyles => (
-            "将样式恢复为默认设置？",
-            "内置样式将恢复默认外观、名称和顺序。自定义样式会保留。点击“应用”保存，或点击“还原”撤销。".to_string(),
+            "Reset styles to defaults?",
+            "The built-in styles go back to their default look, names and order. Your custom styles are kept. Press Apply to save, or Revert to undo.".to_string(),
             vec![(RESET, true, None), (KEEP, false, None)],
         ),
         PopupData::ResetTiers => (
-            "将等级恢复为默认设置？",
-            "等级阈值将恢复为默认值。点击“应用”保存，或点击“还原”撤销。".to_string(),
+            "Reset tiers to defaults?",
+            "The tier cutoffs go back to their defaults. Press Apply to save, or Revert to undo.".to_string(),
             vec![(RESET, true, None), (KEEP, false, None)],
         ),
         PopupData::DiscardConfig {
@@ -1109,13 +1109,13 @@ pub(crate) fn popup_spec(data: PopupData) -> PopupSpec {
         } => {
             if economy {
                 (
-                    "放弃经济设置更改？",
+                    "Discard economy changes?",
                     economy_revert_prompt(count, staged),
                     vec![(DISCARD, true, None), (KEEP_EDITING, false, None)],
                 )
             } else {
                 (
-                    "放弃配置更改？",
+                    "Discard config changes?",
                     super::config_view::revert_prompt(count),
                     vec![(DISCARD, true, None), (KEEP_EDITING, false, None)],
                 )
@@ -1124,9 +1124,9 @@ pub(crate) fn popup_spec(data: PopupData) -> PopupSpec {
         PopupData::DiscardRules { filter } => (
             "放弃规则更改？",
             if filter.is_empty() {
-                "尚未应用的规则更改将被放弃。".to_string()
+                "Unapplied rule changes will be discarded.".to_string()
             } else {
-                format!("对 {filter} 所做的未应用规则更改将被放弃。")
+                format!("Unapplied rule changes to {filter} will be discarded.")
             },
             vec![(DISCARD, true, None), (KEEP_EDITING, false, None)],
         ),
@@ -1404,7 +1404,7 @@ mod tests {
     #[test]
     fn last_sync_text_formats_local_time() {
         assert_eq!(super::last_sync_text(Some(0), 0), "1970-01-01 00:00");
-        assert_eq!(super::last_sync_text(None, 120), "从未同步");
+        assert_eq!(super::last_sync_text(None, 120), "Never");
         // 2023-11-14 22:13:20 UTC
         assert_eq!(
             super::last_sync_text(Some(1_700_000_000), 0),
@@ -1734,7 +1734,7 @@ mod tests {
     #[test]
     fn relative_sync_buckets() {
         let now = 10_000_000u64;
-        assert_eq!(relative_sync_text(None, now, 0), "从未同步");
+        assert_eq!(relative_sync_text(None, now, 0), "Never");
         assert_eq!(relative_sync_text(Some(now - 30), now, 0), "Just now");
         assert_eq!(relative_sync_text(Some(now + 500), now, 0), "Just now");
         assert_eq!(
@@ -2092,7 +2092,7 @@ mod tests {
         });
         assert!(
             s.body
-                .ends_with("请先修复或禁用带有提示标记的规则，再进行覆盖。"),
+                .ends_with("Fix or disable the flagged rules to overwrite instead."),
             "{}",
             s.body
         );
@@ -2107,7 +2107,7 @@ mod tests {
             overwrite: true,
             block: OverwriteBlock::Nothing,
         });
-        assert_eq!(s.title, "磁盘上的文件已更改");
+        assert_eq!(s.title, "File changed on disk");
         assert!(
             s.body
                 .starts_with("dynamic.filter, styles.json changed since ff loaded it.")
@@ -2124,10 +2124,10 @@ mod tests {
         );
 
         let s = popup_spec(PopupData::SwitchFilter { target: "a.filter" });
-        assert_eq!(s.title, "切换过滤器？");
-        assert!(s.body.contains("尚未应用的规则更改将被放弃。"));
+        assert_eq!(s.title, "Switch filter?");
+        assert!(s.body.contains("Unapplied rule changes will be discarded."));
         assert!(s.body.contains("Switching to a.filter."));
-        assert_eq!(labels(&s), ["切换并放弃更改", "留在此页"]);
+        assert_eq!(labels(&s), ["Switch and discard", "Stay"]);
         assert!(s.buttons[0].1);
 
         // Only tier edits Fallback cannot write: no Apply & quit, which could only stay open.
@@ -2149,7 +2149,7 @@ mod tests {
             tier_edits_only: false,
         });
         assert_eq!(s.title, apply::QUIT_CONFIRM_TITLE);
-        assert_eq!(s.body, "退出前应用这些更改？");
+        assert_eq!(s.body, "Apply them before quitting?");
         assert_eq!(
             labels(&s),
             [
@@ -2172,9 +2172,9 @@ mod tests {
             label: "Boots",
             blocks: 1,
         });
-        assert_eq!(one.title, "删除此规则？");
+        assert_eq!(one.title, "Delete this rule?");
         assert_eq!(one.body, "Rule 3: Boots");
-        assert_eq!(labels(&one), ["删除", "保留"]);
+        assert_eq!(labels(&one), ["Delete", "Keep"]);
         let four = popup_spec(PopupData::DeleteRule {
             index: 3,
             label: "Boots",
@@ -2183,30 +2183,30 @@ mod tests {
         assert!(four.body.contains("Deletes all 4 blocks of this rule."));
 
         let s = popup_spec(PopupData::DeleteStyle { prompt: "p".into() });
-        assert_eq!((s.title.as_str(), s.body.as_str()), ("删除样式？", "p"));
-        assert_eq!(labels(&s), ["删除样式", "保留样式"]);
+        assert_eq!((s.title.as_str(), s.body.as_str()), ("Delete style?", "p"));
+        assert_eq!(labels(&s), ["Delete style", "Keep style"]);
 
         let s = popup_spec(PopupData::RemoveEconomy);
-        assert_eq!(s.title, "移除经济区块？");
+        assert_eq!(s.title, "Remove economy section?");
         assert_eq!(
             s.body,
-            "你自己的规则会保留。之后可以随时重新添加此区块。"
+            "Your own rules are kept. Add the section back any time."
         );
-        assert_eq!(labels(&s), ["移除", "保留"]);
+        assert_eq!(labels(&s), ["Remove", "Keep"]);
 
         let s = popup_spec(PopupData::ResetStyles);
-        assert_eq!(s.title, "将样式恢复为默认设置？");
+        assert_eq!(s.title, "Reset styles to defaults?");
         assert_eq!(
             s.body,
-            "内置样式将恢复默认外观、名称和顺序。自定义样式会保留。点击“应用”保存，或点击“还原”撤销。"
+            "The built-in styles go back to their default look, names and order. Your custom styles are kept. Press Apply to save, or Revert to undo."
         );
         assert_eq!(s.buttons, [(RESET, true, None), (KEEP, false, None)]);
 
         let s = popup_spec(PopupData::ResetTiers);
-        assert_eq!(s.title, "将等级恢复为默认设置？");
+        assert_eq!(s.title, "Reset tiers to defaults?");
         assert_eq!(
             s.body,
-            "等级阈值将恢复为默认值。点击“应用”保存，或点击“还原”撤销。"
+            "The tier cutoffs go back to their defaults. Press Apply to save, or Revert to undo."
         );
         assert_eq!(s.buttons, [(RESET, true, None), (KEEP, false, None)]);
 
@@ -2215,21 +2215,21 @@ mod tests {
             economy: false,
             staged: false,
         });
-        assert_eq!(s.title, "放弃配置更改？");
+        assert_eq!(s.title, "Discard config changes?");
         assert_eq!(s.body, super::super::config_view::revert_prompt(2));
-        assert_eq!(labels(&s), ["放弃", "继续编辑"]);
+        assert_eq!(labels(&s), ["Discard", "继续编辑"]);
 
         let s = popup_spec(PopupData::DiscardConfig {
             count: 2,
             economy: true,
             staged: true,
         });
-        assert_eq!(s.title, "放弃经济设置更改？");
+        assert_eq!(s.title, "Discard economy changes?");
         assert_eq!(
             s.body,
             "Discard 2 unapplied tier changes and the staged economy section change?"
         );
-        assert_eq!(labels(&s), ["放弃", "继续编辑"]);
+        assert_eq!(labels(&s), ["Discard", "继续编辑"]);
         let s = popup_spec(PopupData::DiscardConfig {
             count: 0,
             economy: true,
@@ -2249,10 +2249,10 @@ mod tests {
             s.body,
             "Unapplied rule changes to a.filter will be discarded."
         );
-        assert_eq!(labels(&s), ["放弃", "继续编辑"]);
+        assert_eq!(labels(&s), ["Discard", "继续编辑"]);
         assert!(s.buttons[0].1, "Discard is the destructive button");
         let s = popup_spec(PopupData::DiscardRules { filter: "" });
-        assert_eq!(s.body, "尚未应用的规则更改将被放弃。");
+        assert_eq!(s.body, "Unapplied rule changes will be discarded.");
     }
 
     #[test]
