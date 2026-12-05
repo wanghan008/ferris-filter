@@ -547,9 +547,9 @@ fn extract_skipping(doc: &Document, b: &Block, skip: &[usize]) -> Extracted {
         if kw.name.eq_ignore_ascii_case("Class") || kw.name.eq_ignore_ascii_case("BaseType") {
             let is_class = kw.name.eq_ignore_ascii_case("Class");
             let summary = if values.len() > 4 {
-                format!("{}: {} items", kw.name, values.len())
+                format!("{}：{} 个物品", kw.name, values.len())
             } else {
-                format!("{}: {}", kw.name, values.join(", "))
+                format!("{}：{}", kw.name, values.join(", "))
             };
             out.conditions.push(summary);
             if is_class {
@@ -1668,7 +1668,7 @@ impl WorkingFilter {
                 match self.doc.insert_section_above(id, DEFAULT_SECTION_NAME) {
                     Ok(o) => created(
                         o,
-                        format!("Section added above rule {index}. Press Apply to save it."),
+                        format!("已在规则 {index} 上方添加分组。点击“应用”保存。"),
                     ),
                     Err(e) => refused(section_refusal(&e)),
                 }
@@ -3222,7 +3222,7 @@ Show
     /// Every row's group is valid and its size matches the document.
     fn assert_groups_intact(wf: &WorkingFilter) {
         for r in wf.rows() {
-            assert!(!r.group_broken, "{}: {}", r.label, wf.text());
+            assert!(!r.group_broken, "{}：{}", r.label, wf.text());
             assert_eq!(wf.groups.members(r.id).len(), r.group_size);
         }
     }
