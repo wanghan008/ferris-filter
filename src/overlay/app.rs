@@ -3767,7 +3767,7 @@ impl OverlayApp {
                 } else if !has_rules && searching {
                     centered_notice(
                         &mut lui,
-                        &format!("No rules match \"{}\"", self.query.trim()),
+                        &format!("没有匹配“{}”的规则", self.query.trim()),
                     );
                 } else if working.rows().is_empty() && !searching {
                     // Only dividers (and maybe the economy section): list them, then say so.
