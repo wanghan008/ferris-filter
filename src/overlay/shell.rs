@@ -13,7 +13,7 @@ use crate::skin::fonts;
 use crate::skin::palette as pal;
 use crate::skin::widgets::{self as w, StatusKind};
 
-use super::apply::{self, ApplyState, FooterActions};
+use super::apply::{self, 应用State, FooterActions};
 use super::config_state;
 pub(crate) use super::config_view::{APPLY_LOAD_ERROR_TIP, APPLY_NOTHING_TIP};
 use super::rules::EconomyView;
@@ -76,7 +76,7 @@ impl ShellTab {
 
 /// Which tabs show the ` *` marker: a tab is marked when it holds unapplied edits, the selected
 /// tab included. RULES owns rule edits, CONFIG owns style edits, ECONOMY owns tier edits and a
-/// staged economy add/remove (its button and Revert live there); About is never marked.
+/// staged economy add/remove (its button and 还原 live there); About is never marked.
 /// `rules_dirty` must not include the staged economy op.
 pub(crate) fn tab_markers(
     rules_dirty: bool,
@@ -98,21 +98,21 @@ pub(crate) fn tab_markers(
 
 /// Status for a v0.4 filter.
 pub(crate) const MIGRATED_STATUS: &str =
-    "v0.4 filter: converted on the next Apply (a .ffbak backup is kept).";
+    "v0.4 filter: converted on the next 应用 (a .ffbak backup is kept).";
 
 /// Status for a filter file that does not exist yet.
 pub(crate) const ABSENT_STATUS: &str =
-    "The filter does not exist yet. Apply creates it once it has rules.";
+    "The filter does not exist yet. 应用 creates it once it has rules.";
 
 /// Status while the economy sync runs.
 pub(crate) const SYNC_RUNNING: &str = "Fetching economy prices\u{2026}";
 
-/// Tooltip on the dimmed Reload button.
+/// Tooltip on the dimmed 重新载入 button.
 pub(crate) const NOTHING_TO_RELOAD: &str = "Nothing to reload.";
 
 /// Status for a filter that could not be loaded.
 pub(crate) fn load_failed_status(msg: &str) -> String {
-    format!("The filter could not be loaded: {msg}. Fix the file and press Reload.")
+    format!("The filter could not be loaded: {msg}. Fix the file and press 重新载入.")
 }
 
 // ---------------------------------------------------------------------------------------------
@@ -217,15 +217,15 @@ pub(crate) fn status_for(inputs: StatusInputs) -> StatusLine {
 }
 
 /// The colour class of the default indicator line.
-pub(crate) fn indicator_kind(state: ApplyState) -> StatusKind {
+pub(crate) fn indicator_kind(state: 应用State) -> StatusKind {
     match state {
-        ApplyState::NeverApplied | ApplyState::Unapplied => StatusKind::Warning,
-        ApplyState::Applied => StatusKind::Info,
+        应用State::从未同步Applied | 应用State::Unapplied => StatusKind::Warning,
+        应用State::Applied => StatusKind::Info,
     }
 }
 
-/// The colour class of a successful Apply's message: Ok, or Warning when it carries the in-game
-/// Refresh instruction (the reload did not happen). A failed Apply is always
+/// The colour class of a successful 应用's message: Ok, or Warning when it carries the in-game
+/// Refresh instruction (the reload did not happen). A failed 应用 is always
 /// [`StatusKind::Error`]; the kind is decided when the message is produced, never inferred later
 /// from the apply state (review CR-02).
 pub(crate) fn apply_success_kind(text: &str) -> StatusKind {
@@ -236,15 +236,15 @@ pub(crate) fn apply_success_kind(text: &str) -> StatusKind {
     }
 }
 
-/// The event message, if any: the update message first, then the Apply outcome, a CONFIG
+/// The event message, if any: the update message first, then the 应用 outcome, a CONFIG
 /// message, a finished sync, then the list status.
 ///
 /// The app clears the update message whenever another event action starts, so a message it sets
 /// on a click is the newest. A message the update worker delivers later while another event was
 /// showing comes with `update_behind` set and ranks last, so it never hides the outcome of an
-/// action started during the check (an Apply refusal, a sync result).
+/// action started during the check (an 应用 refusal, a sync result).
 ///
-/// The Apply message carries the kind it was produced with (see [`apply_success_kind`]). A CONFIG
+/// The 应用 message carries the kind it was produced with (see [`apply_success_kind`]). A CONFIG
 /// message is `(text, is_problem)`. A sync outcome is `(text, is_failure)`.
 pub(crate) fn event_from(
     update: Option<(String, StatusKind)>,
@@ -315,17 +315,17 @@ pub(crate) struct ConfigBarInputs {
     pub config_invalid: bool,
 }
 
-/// Overwrite's tooltip when it is unavailable because of the config.
+/// 覆盖's tooltip when it is unavailable because of the config.
 pub(crate) const OVERWRITE_CONFIG_INVALID_TIP: &str =
     "styles.json or tiers.json is invalid. Fix it first.";
-/// Overwrite's tooltip when nothing can be written.
+/// 覆盖's tooltip when nothing can be written.
 pub(crate) const OVERWRITE_NOTHING_TIP: &str = "Nothing to overwrite.";
 
-/// Why Overwrite is unavailable during a changed-on-disk refusal, for the bar slot's tooltip and
-/// a short line in the popup (review WR-02, iteration 2). The order follows the Apply slot's
+/// Why 覆盖 is unavailable during a changed-on-disk refusal, for the bar slot's tooltip and
+/// a short line in the popup (review WR-02, iteration 2). The order follows the 应用 slot's
 /// reason chain.
 #[derive(Debug, Clone, Copy, PartialEq, Eq)]
-pub(crate) enum OverwriteBlock {
+pub(crate) enum 覆盖Block {
     TierErrors,
     ConfigInvalid,
     RulesBlocking,
@@ -333,7 +333,7 @@ pub(crate) enum OverwriteBlock {
     Nothing,
 }
 
-impl OverwriteBlock {
+impl 覆盖Block {
     pub(crate) fn from_inputs(config: ConfigBarInputs) -> Self {
         if config.tier_errors {
             Self::TierErrors
@@ -348,7 +348,7 @@ impl OverwriteBlock {
         }
     }
 
-    /// The disabled Overwrite button's tooltip.
+    /// The disabled 覆盖 button's tooltip.
     pub(crate) fn tip(self) -> &'static str {
         match self {
             Self::TierErrors => config_state::APPLY_BLOCKED_TOOLTIP,
@@ -359,26 +359,26 @@ impl OverwriteBlock {
         }
     }
 
-    /// The popup's extra sentence: how to get Overwrite back, when there is a way.
+    /// The popup's extra sentence: how to get 覆盖 back, when there is a way.
     pub(crate) fn popup_clause(self) -> Option<&'static str> {
         match self {
-            Self::TierErrors => Some("Fix the tier errors to overwrite instead."),
-            Self::ConfigInvalid => Some("Fix styles.json or tiers.json to overwrite instead."),
-            Self::RulesBlocking => Some("Fix or disable the flagged rules to overwrite instead."),
-            Self::Damaged => Some("Overwrite is off while the economy markers are damaged."),
+            Self::TierErrors => Some("请先修复等级错误，再进行覆盖。"),
+            Self::ConfigInvalid => Some("请先修复 styles.json 或 tiers.json，再进行覆盖。"),
+            Self::RulesBlocking => Some("请先修复或禁用带有提示标记的规则，再进行覆盖。"),
+            Self::Damaged => Some("经济区块标记已损坏，暂时无法覆盖。"),
             Self::Nothing => None,
         }
     }
 }
 
-/// The right-most button: Apply, or Overwrite while a file changed on disk.
+/// The right-most button: 应用, or 覆盖 while a file changed on disk.
 #[derive(Debug, Clone, Copy, PartialEq, Eq)]
-pub(crate) struct ApplySlot {
+pub(crate) struct 应用Slot {
     pub label: &'static str,
     pub enabled: bool,
     pub danger: bool,
     pub tip: Option<&'static str>,
-    /// True when the slot is the Overwrite button.
+    /// True when the slot is the 覆盖 button.
     pub overwrite: bool,
 }
 
@@ -388,12 +388,12 @@ pub(crate) struct BarState {
     pub revert: bool,
     pub reload: bool,
     pub reload_tip: &'static str,
-    pub apply: ApplySlot,
+    pub apply: 应用Slot,
 }
 
-/// The bottom bar for this tab. Rules mirrors `footer_actions_combined`; Config's Revert follows
+/// The bottom bar for this tab. Rules mirrors `footer_actions_combined`; Config's 还原 follows
 /// its style edits and Economy's follows tier edits or a staged economy add/remove; both use
-/// `config_apply_enabled` for Apply. About has no Revert and uses the combined Apply decision.
+/// `config_apply_enabled` for 应用. About has no 还原 and uses the combined 应用 decision.
 pub(crate) fn bar_state(
     tab: ShellTab,
     actions: FooterActions,
@@ -407,22 +407,22 @@ pub(crate) fn bar_state(
     };
     let revert = match tab {
         ShellTab::Rules => actions.revert,
-        // As on RULES, no Revert during a changed-on-disk refusal: only Reload or Overwrite
+        // As on RULES, no 还原 during a changed-on-disk refusal: only 重新载入 or 覆盖
         // resolve it (v0.5; review WR-04).
         ShellTab::Config => config.styles_dirty && !needs_reload,
         ShellTab::Economy => (config.tiers_dirty || config.economy_staged) && !needs_reload,
         ShellTab::About => false,
     };
     let apply = if needs_reload {
-        ApplySlot {
-            label: "Overwrite",
+        应用Slot {
+            label: "覆盖",
             enabled: actions.overwrite,
             danger: true,
-            // A dead Overwrite says why (WR-02, iteration 2).
+            // A dead 覆盖 says why (WR-02, iteration 2).
             tip: Some(if actions.overwrite {
                 apply::OVERWRITE_TOOLTIP
             } else {
-                OverwriteBlock::from_inputs(config).tip()
+                覆盖Block::from_inputs(config).tip()
             }),
             overwrite: true,
         }
@@ -444,8 +444,8 @@ pub(crate) fn bar_state(
         } else {
             Some(APPLY_NOTHING_TIP)
         };
-        ApplySlot {
-            label: "Apply",
+        应用Slot {
+            label: "应用",
             enabled,
             danger: false,
             tip,
@@ -470,11 +470,11 @@ pub(crate) fn header_art(skin: &Skin) -> Option<&TextureHandle> {
     Some(&skin.header)
 }
 
-/// "Last sync" as local `YYYY-MM-DD HH:MM` from the `prices.json` modified time (Unix seconds)
-/// and the local UTC offset in minutes; `Never` when there is no such file.
+/// "上次同步" as local `YYYY-MM-DD HH:MM` from the `prices.json` modified time (Unix seconds)
+/// and the local UTC offset in minutes; `从未同步` when there is no such file.
 pub(crate) fn last_sync_text(mtime_unix_secs: Option<u64>, utc_offset_minutes: i32) -> String {
     let Some(secs) = mtime_unix_secs else {
-        return "Never".to_string();
+        return "从未同步".to_string();
     };
     let local = (secs as i64 + i64::from(utc_offset_minutes) * 60).max(0) as u64;
     let (year, month, day) = crate::sync::prices::days_to_ymd(local / 86_400);
@@ -486,7 +486,7 @@ pub(crate) fn last_sync_text(mtime_unix_secs: Option<u64>, utc_offset_minutes: i
     )
 }
 
-/// "Last sync" as a relative age: `Never`, `Just now`, `N min ago`, `N h ago`, `N d ago`, and the
+/// "上次同步" as a relative age: `从未同步`, `Just now`, `N min ago`, `N h ago`, `N d ago`, and the
 /// local `YYYY-MM-DD` date from 14 days on. A modified time in the future counts as `Just now`.
 pub(crate) fn relative_sync_text(
     mtime_unix_secs: Option<u64>,
@@ -494,7 +494,7 @@ pub(crate) fn relative_sync_text(
     utc_offset_minutes: i32,
 ) -> String {
     let Some(mtime) = mtime_unix_secs else {
-        return "Never".to_string();
+        return "从未同步".to_string();
     };
     let age = now_unix_secs.saturating_sub(mtime);
     if age < 60 {
@@ -619,7 +619,7 @@ pub(crate) struct EconomyTabInputs<'a> {
     pub league: &'a crate::overlay::leagues::LeagueView,
     /// The price source is the fallback pair by choice (greys the league, Sync and Tiers).
     pub fallback: bool,
-    /// The league prices.json was synced for, appended to the Last sync hover.
+    /// The league prices.json was synced for, appended to the 上次同步 hover.
     pub prices_league: Option<&'a str>,
     pub mtime_secs: Option<u64>,
     pub now_secs: u64,
@@ -632,11 +632,11 @@ pub(crate) struct EconomyTabInputs<'a> {
     pub sync_enabled: bool,
     pub sync_disabled_tip: Option<&'a str>,
     pub section: SectionButton,
-    /// The Tiers Reset to defaults button is live (the cutoffs differ from the defaults).
+    /// The Tiers 恢复默认设置 button is live (the cutoffs differ from the defaults).
     pub tiers_reset_enabled: bool,
 }
 
-/// The ECONOMY tab: league, last sync, price source, the Sync economy button, the economy
+/// The ECONOMY tab: league, last sync, price source, the 同步经济数据 button, the economy
 /// section button and (through `tiers`) the tier cutoffs editor. Draws only; returns the clicks.
 pub(crate) fn economy_tab(
     ui: &mut egui::Ui,
@@ -713,7 +713,7 @@ pub(crate) fn economy_tab(
                 clicks.refresh_leagues = true;
             }
         });
-        w::ff_row(ui, 2, "Last sync", |ui| {
+        w::ff_row(ui, 2, "上次同步", |ui| {
             let r = value(
                 ui,
                 &relative_sync_text(
@@ -731,15 +731,15 @@ pub(crate) fn economy_tab(
                 r.on_hover_text(tip);
             }
         });
-        w::ff_row(ui, 3, "Priced items", |ui| {
+        w::ff_row(ui, 3, "已定价物品", |ui| {
             value(ui, &thousands(inputs.priced_items), pal::VALUE);
         });
         ui.add_space(16.0);
         ui.with_layout(Layout::top_down(Align::Center), |ui| {
             let label = if inputs.syncing {
-                "Syncing…"
+                "正在同步…"
             } else {
-                "Sync economy"
+                "同步经济数据"
             };
             let enabled = inputs.sync_enabled && !inputs.syncing;
             let mut r = w::ff_button_ex(ui, skin, label, 180.0, enabled, false);
@@ -765,12 +765,12 @@ pub(crate) fn economy_tab(
                 .layout(Layout::left_to_right(Align::Center)),
         );
         left.label(
-            egui::RichText::new("Filter section")
+            egui::RichText::new("过滤器分组")
                 .font(fonts::small_caps(17.0))
                 .color(pal::LABEL),
         )
         .on_hover_text(
-            "The economy blocks FerrisFilter writes at the end of the filter. Added and removed by Apply.",
+            "The economy blocks FerrisFilter writes at the end of the filter. Added and removed by 应用.",
         );
         let mut right = ui.new_child(
             UiBuilder::new()
@@ -799,8 +799,8 @@ pub(crate) fn economy_tab(
         if let Some(n) = section.blocks
             && !section.add
         {
-            value(&mut right, &format!("{n} locked blocks"), pal::MUTED)
-                .on_hover_text("Rules inside the section cannot be edited.");
+            value(&mut right, &format!("{n} 个锁定区块"), pal::MUTED)
+                .on_hover_text("此分组中的规则无法编辑。");
         }
         ui.add_space(16.0);
         let heading = w::ff_section(ui, skin, "Tiers");
@@ -812,15 +812,15 @@ pub(crate) fn economy_tab(
             );
             let enabled = inputs.tiers_reset_enabled && !inputs.fallback;
             let mut r =
-                w::ff_button_ex(&mut right, skin, "Reset to defaults", 150.0, enabled, false);
+                w::ff_button_ex(&mut right, skin, "恢复默认设置", 150.0, enabled, false);
             // `ff_button_ex` greys a disabled button inside an enabled Ui, so the response
             // still counts as enabled: attach the tip both ways.
             let tip = if enabled {
-                "Restore the default cutoffs."
+                "恢复默认阈值。"
             } else if inputs.fallback {
                 FALLBACK_TIERS_TIP
             } else {
-                "Already at the defaults."
+                "当前已是默认设置。"
             };
             r = r.on_hover_text(tip).on_disabled_hover_text(tip);
             crate::overlay::style_lines::probe("reset-tiers", r.rect);
@@ -906,8 +906,8 @@ pub(crate) const KEEP_STYLE: &str = "Keep style";
 pub(crate) const REMOVE: &str = "Remove";
 pub(crate) const RESET: &str = "Reset";
 pub(crate) const DISCARD: &str = "Discard";
-pub(crate) const RELOAD: &str = "Reload";
-pub(crate) const OVERWRITE: &str = "Overwrite";
+pub(crate) const RELOAD: &str = "重新载入";
+pub(crate) const OVERWRITE: &str = "覆盖";
 
 /// One popup button: caption, red caption, tooltip.
 pub(crate) type SpecButton = (&'static str, bool, Option<&'static str>);
@@ -925,18 +925,18 @@ pub(crate) struct PopupSpec {
 pub(crate) enum PopupData<'a> {
     ChangedOnDisk {
         files: &'a [String],
-        /// Whether Overwrite is live; the same decision as the bottom bar's slot (WR-03). When it
-        /// is not, the popup offers no Overwrite button.
+        /// Whether 覆盖 is live; the same decision as the bottom bar's slot (WR-03). When it
+        /// is not, the popup offers no 覆盖 button.
         overwrite: bool,
-        /// Why Overwrite is unavailable; read only when `overwrite` is false.
-        block: OverwriteBlock,
+        /// Why 覆盖 is unavailable; read only when `overwrite` is false.
+        block: 覆盖Block,
     },
     SwitchFilter {
         target: &'a str,
     },
     Quit {
-        /// The only pending work is tier edits the Fallback price source does not use: no Apply
-        /// can write them, so the popup offers no Apply & quit.
+        /// The only pending work is tier edits the Fallback price source does not use: no 应用
+        /// can write them, so the popup offers no 应用 & quit.
         tier_edits_only: bool,
     },
     DeleteRule {
@@ -955,7 +955,7 @@ pub(crate) enum PopupData<'a> {
     DiscardConfig {
         /// Unapplied edits in the reverted scope (styles on CONFIG, tiers on ECONOMY).
         count: usize,
-        /// The ECONOMY Revert (tier cutoffs plus a staged economy add/remove).
+        /// The ECONOMY 还原 (tier cutoffs plus a staged economy add/remove).
         economy: bool,
         /// A staged economy add/remove goes too (ECONOMY only).
         staged: bool,
@@ -980,8 +980,8 @@ pub(crate) fn economy_revert_prompt(count: usize, staged: bool) -> String {
     }
 }
 
-/// The changed-on-disk popup's choice as the full-set index (0 Reload, 1 Overwrite, 2 Keep
-/// editing), from the index of the button clicked when Overwrite may have been left out.
+/// The changed-on-disk popup's choice as the full-set index (0 重新载入, 1 覆盖, 2 Keep
+/// editing), from the index of the button clicked when 覆盖 may have been left out.
 pub(crate) fn changed_on_disk_choice(overwrite: bool, clicked: usize) -> usize {
     if overwrite || clicked == 0 {
         clicked
@@ -994,8 +994,8 @@ pub(crate) fn changed_on_disk_choice(overwrite: bool, clicked: usize) -> usize {
 pub(crate) const QUIT_TIER_EDITS_ONLY_BODY: &str =
     "Tier edits apply only with Live prices. Quit and lose them?";
 
-/// The Quit popup's choice as the full-set index (0 Apply & quit, 1 Quit without applying,
-/// 2 Cancel), from the index of the button clicked when Apply & quit was left out.
+/// The Quit popup's choice as the full-set index (0 应用 & quit, 1 Quit without applying,
+/// 2 Cancel), from the index of the button clicked when 应用 & quit was left out.
 pub(crate) fn quit_popup_choice(tier_edits_only: bool, clicked: usize) -> usize {
     if tier_edits_only {
         clicked + 1
@@ -1031,10 +1031,10 @@ pub(crate) fn popup_spec(data: PopupData) -> PopupSpec {
                 body
             };
             buttons.push((KEEP_EDITING, false, None));
-            ("File changed on disk", body, buttons)
+            ("磁盘上的文件已更改", body, buttons)
         }
         PopupData::SwitchFilter { target } => (
-            "Switch filter?",
+            "切换过滤器？",
             format!("尚未应用的规则更改将被放弃。正在切换到 {target}。"),
             vec![(SWITCH_AND_DISCARD, true, None), (STAY, false, None)],
         ),
@@ -1056,7 +1056,7 @@ pub(crate) fn popup_spec(data: PopupData) -> PopupSpec {
             tier_edits_only: false,
         } => (
             apply::QUIT_CONFIRM_TITLE,
-            "Apply them before quitting?".to_string(),
+            "应用 them before quitting?".to_string(),
             vec![
                 (apply::QUIT_APPLY_LABEL, false, None),
                 (
@@ -1074,32 +1074,32 @@ pub(crate) fn popup_spec(data: PopupData) -> PopupSpec {
         } => {
             let mut body = format!("规则 {index}：{label}");
             if blocks > 1 {
-                body.push_str(&format!("\nDeletes all {blocks} blocks of this rule."));
+                body.push_str(&format!("\n将删除此规则的全部 {blocks} 个区块。"));
             }
             (
-                "Delete this rule?",
+                "删除此规则？",
                 body,
                 vec![(DELETE, true, None), (KEEP, false, None)],
             )
         }
         PopupData::DeleteStyle { prompt } => (
-            "Delete style?",
+            "删除样式？",
             prompt,
             vec![(DELETE_STYLE, true, None), (KEEP_STYLE, false, None)],
         ),
         PopupData::RemoveEconomy => (
-            "Remove economy section?",
-            "Your own rules are kept. Add the section back any time.".to_string(),
+            "移除经济区块？",
+            "你自己的规则会保留。之后可以随时重新添加此区块。".to_string(),
             vec![(REMOVE, true, None), (KEEP, false, None)],
         ),
         PopupData::ResetStyles => (
-            "Reset styles to defaults?",
-            "The built-in styles go back to their default look, names and order. Your custom styles are kept. Press Apply to save, or Revert to undo.".to_string(),
+            "将样式恢复为默认设置？",
+            "The built-in styles go back to their default look, names and order. Your custom styles are kept. Press 应用 to save, or 还原 to undo.".to_string(),
             vec![(RESET, true, None), (KEEP, false, None)],
         ),
         PopupData::ResetTiers => (
-            "Reset tiers to defaults?",
-            "The tier cutoffs go back to their defaults. Press Apply to save, or Revert to undo.".to_string(),
+            "将等级恢复为默认设置？",
+            "The tier cutoffs go back to their defaults. Press 应用 to save, or 还原 to undo.".to_string(),
             vec![(RESET, true, None), (KEEP, false, None)],
         ),
         PopupData::DiscardConfig {
@@ -1109,13 +1109,13 @@ pub(crate) fn popup_spec(data: PopupData) -> PopupSpec {
         } => {
             if economy {
                 (
-                    "Discard economy changes?",
+                    "放弃经济设置更改？",
                     economy_revert_prompt(count, staged),
                     vec![(DISCARD, true, None), (KEEP_EDITING, false, None)],
                 )
             } else {
                 (
-                    "Discard config changes?",
+                    "放弃配置更改？",
                     super::config_view::revert_prompt(count),
                     vec![(DISCARD, true, None), (KEEP_EDITING, false, None)],
                 )
@@ -1124,9 +1124,9 @@ pub(crate) fn popup_spec(data: PopupData) -> PopupSpec {
         PopupData::DiscardRules { filter } => (
             "放弃规则更改？",
             if filter.is_empty() {
-                "Unapplied rule changes will be discarded.".to_string()
+                "尚未应用的规则更改将被放弃。".to_string()
             } else {
-                format!("Unapplied rule changes to {filter} will be discarded.")
+                format!("对 {filter} 所做的未应用规则更改将被放弃。")
             },
             vec![(DISCARD, true, None), (KEEP_EDITING, false, None)],
         ),
@@ -1404,7 +1404,7 @@ mod tests {
     #[test]
     fn last_sync_text_formats_local_time() {
         assert_eq!(super::last_sync_text(Some(0), 0), "1970-01-01 00:00");
-        assert_eq!(super::last_sync_text(None, 120), "Never");
+        assert_eq!(super::last_sync_text(None, 120), "从未同步");
         // 2023-11-14 22:13:20 UTC
         assert_eq!(
             super::last_sync_text(Some(1_700_000_000), 0),
@@ -1595,16 +1595,16 @@ mod tests {
     #[test]
     fn row9_indicator_kinds() {
         for (state, kind) in [
-            (ApplyState::NeverApplied, StatusKind::Warning),
-            (ApplyState::Unapplied, StatusKind::Warning),
-            (ApplyState::Applied, StatusKind::Info),
+            (应用State::从未同步Applied, StatusKind::Warning),
+            (应用State::Unapplied, StatusKind::Warning),
+            (应用State::Applied, StatusKind::Info),
         ] {
             assert_eq!(indicator_kind(state), kind);
             let mut i = empty();
             i.indicator = (apply::indicator(state), indicator_kind(state));
             let s = status_for(i);
             assert_eq!(s.text, apply::indicator(state));
-            assert_eq!(s.tip.is_some(), state != ApplyState::Applied);
+            assert_eq!(s.tip.is_some(), state != 应用State::Applied);
             assert_eq!(s.kind, kind);
         }
     }
@@ -1613,7 +1613,7 @@ mod tests {
     fn load_failed_text() {
         assert_eq!(
             load_failed_status("bad"),
-            "The filter could not be loaded: bad. Fix the file and press Reload."
+            "The filter could not be loaded: bad. Fix the file and press 重新载入."
         );
     }
 
@@ -1734,7 +1734,7 @@ mod tests {
     #[test]
     fn relative_sync_buckets() {
         let now = 10_000_000u64;
-        assert_eq!(relative_sync_text(None, now, 0), "Never");
+        assert_eq!(relative_sync_text(None, now, 0), "从未同步");
         assert_eq!(relative_sync_text(Some(now - 30), now, 0), "Just now");
         assert_eq!(relative_sync_text(Some(now + 500), now, 0), "Just now");
         assert_eq!(
@@ -1822,7 +1822,7 @@ mod tests {
             false,
         );
         assert!(b.revert && !b.reload && b.apply.enabled);
-        assert_eq!(b.apply.label, "Apply");
+        assert_eq!(b.apply.label, "应用");
         assert_eq!(b.apply.tip, None);
         assert_eq!(b.reload_tip, NOTHING_TO_RELOAD);
         let b = bar_state(
@@ -1917,7 +1917,7 @@ mod tests {
             ConfigBarInputs::default(),
             true,
         );
-        assert_eq!(b.apply.label, "Overwrite");
+        assert_eq!(b.apply.label, "覆盖");
         assert!(b.apply.danger && b.apply.overwrite && b.apply.enabled);
         assert_eq!(b.apply.tip, Some(apply::OVERWRITE_TOOLTIP));
         let b = bar_state(
@@ -2037,10 +2037,10 @@ mod tests {
         let s = popup_spec(PopupData::ChangedOnDisk {
             files: &files,
             overwrite: false,
-            block: OverwriteBlock::Nothing,
+            block: 覆盖Block::Nothing,
         });
-        assert_eq!(labels(&s), ["Reload", "继续编辑"]);
-        assert!(!s.body.contains("Overwrite"), "{}", s.body);
+        assert_eq!(labels(&s), ["重新载入", "继续编辑"]);
+        assert!(!s.body.contains("覆盖"), "{}", s.body);
         assert_eq!(changed_on_disk_choice(false, 0), 0);
         assert_eq!(changed_on_disk_choice(false, 1), 2);
         for i in 0..3 {
@@ -2048,7 +2048,7 @@ mod tests {
         }
     }
 
-    /// WR-02 (iteration 2): a dead Overwrite says why, on the bar and in the popup.
+    /// WR-02 (iteration 2): a dead 覆盖 says why, on the bar and in the popup.
     #[test]
     fn a_disabled_overwrite_explains_itself() {
         let dead = FooterActions {
@@ -2074,7 +2074,7 @@ mod tests {
         };
         assert_eq!(tip(damaged), Some(apply::DAMAGED_MARKERS_MESSAGE));
         assert_eq!(tip(ConfigBarInputs::default()), Some(OVERWRITE_NOTHING_TIP));
-        // A live Overwrite keeps its own tooltip.
+        // A live 覆盖 keeps its own tooltip.
         let live = FooterActions {
             overwrite: true,
             ..dead
@@ -2088,15 +2088,15 @@ mod tests {
         let s = popup_spec(PopupData::ChangedOnDisk {
             files: &files,
             overwrite: false,
-            block: OverwriteBlock::RulesBlocking,
+            block: 覆盖Block::RulesBlocking,
         });
         assert!(
             s.body
-                .ends_with("Fix or disable the flagged rules to overwrite instead."),
+                .ends_with("请先修复或禁用带有提示标记的规则，再进行覆盖。"),
             "{}",
             s.body
         );
-        assert_eq!(labels(&s), ["Reload", "继续编辑"]);
+        assert_eq!(labels(&s), ["重新载入", "继续编辑"]);
     }
 
     #[test]
@@ -2105,32 +2105,32 @@ mod tests {
         let s = popup_spec(PopupData::ChangedOnDisk {
             files: &files,
             overwrite: true,
-            block: OverwriteBlock::Nothing,
+            block: 覆盖Block::Nothing,
         });
-        assert_eq!(s.title, "File changed on disk");
+        assert_eq!(s.title, "磁盘上的文件已更改");
         assert!(
             s.body
                 .starts_with("dynamic.filter, styles.json changed since ff loaded it.")
         );
         assert!(
             s.body
-                .contains("Reload discards your edits. Overwrite replaces the file with them.")
+                .contains("重新载入 discards your edits. 覆盖 replaces the file with them.")
         );
-        assert_eq!(labels(&s), ["Reload", "Overwrite", "继续编辑"]);
+        assert_eq!(labels(&s), ["重新载入", "覆盖", "继续编辑"]);
         assert_eq!(s.buttons[0].2, Some(apply::RELOAD_TOOLTIP));
         assert_eq!(
             s.buttons[1],
-            ("Overwrite", true, Some(apply::OVERWRITE_TOOLTIP))
+            ("覆盖", true, Some(apply::OVERWRITE_TOOLTIP))
         );
 
         let s = popup_spec(PopupData::SwitchFilter { target: "a.filter" });
-        assert_eq!(s.title, "Switch filter?");
-        assert!(s.body.contains("Unapplied rule changes will be discarded."));
+        assert_eq!(s.title, "切换过滤器？");
+        assert!(s.body.contains("尚未应用的规则更改将被放弃。"));
         assert!(s.body.contains("Switching to a.filter."));
         assert_eq!(labels(&s), ["Switch and discard", "Stay"]);
         assert!(s.buttons[0].1);
 
-        // Only tier edits Fallback cannot write: no Apply & quit, which could only stay open.
+        // Only tier edits Fallback cannot write: no 应用 & quit, which could only stay open.
         let s = popup_spec(PopupData::Quit {
             tier_edits_only: true,
         });
@@ -2149,7 +2149,7 @@ mod tests {
             tier_edits_only: false,
         });
         assert_eq!(s.title, apply::QUIT_CONFIRM_TITLE);
-        assert_eq!(s.body, "Apply them before quitting?");
+        assert_eq!(s.body, "应用 them before quitting?");
         assert_eq!(
             labels(&s),
             [
@@ -2172,7 +2172,7 @@ mod tests {
             label: "Boots",
             blocks: 1,
         });
-        assert_eq!(one.title, "Delete this rule?");
+        assert_eq!(one.title, "删除此规则？");
         assert_eq!(one.body, "Rule 3: Boots");
         assert_eq!(labels(&one), ["Delete", "Keep"]);
         let four = popup_spec(PopupData::DeleteRule {
@@ -2183,30 +2183,30 @@ mod tests {
         assert!(four.body.contains("Deletes all 4 blocks of this rule."));
 
         let s = popup_spec(PopupData::DeleteStyle { prompt: "p".into() });
-        assert_eq!((s.title.as_str(), s.body.as_str()), ("Delete style?", "p"));
+        assert_eq!((s.title.as_str(), s.body.as_str()), ("删除样式？", "p"));
         assert_eq!(labels(&s), ["Delete style", "Keep style"]);
 
         let s = popup_spec(PopupData::RemoveEconomy);
-        assert_eq!(s.title, "Remove economy section?");
+        assert_eq!(s.title, "移除经济区块？");
         assert_eq!(
             s.body,
-            "Your own rules are kept. Add the section back any time."
+            "你自己的规则会保留。之后可以随时重新添加此区块。"
         );
         assert_eq!(labels(&s), ["Remove", "Keep"]);
 
         let s = popup_spec(PopupData::ResetStyles);
-        assert_eq!(s.title, "Reset styles to defaults?");
+        assert_eq!(s.title, "将样式恢复为默认设置？");
         assert_eq!(
             s.body,
-            "The built-in styles go back to their default look, names and order. Your custom styles are kept. Press Apply to save, or Revert to undo."
+            "The built-in styles go back to their default look, names and order. Your custom styles are kept. Press 应用 to save, or 还原 to undo."
         );
         assert_eq!(s.buttons, [(RESET, true, None), (KEEP, false, None)]);
 
         let s = popup_spec(PopupData::ResetTiers);
-        assert_eq!(s.title, "Reset tiers to defaults?");
+        assert_eq!(s.title, "将等级恢复为默认设置？");
         assert_eq!(
             s.body,
-            "The tier cutoffs go back to their defaults. Press Apply to save, or Revert to undo."
+            "The tier cutoffs go back to their defaults. Press 应用 to save, or 还原 to undo."
         );
         assert_eq!(s.buttons, [(RESET, true, None), (KEEP, false, None)]);
 
@@ -2215,7 +2215,7 @@ mod tests {
             economy: false,
             staged: false,
         });
-        assert_eq!(s.title, "Discard config changes?");
+        assert_eq!(s.title, "放弃配置更改？");
         assert_eq!(s.body, super::super::config_view::revert_prompt(2));
         assert_eq!(labels(&s), ["Discard", "继续编辑"]);
 
@@ -2224,7 +2224,7 @@ mod tests {
             economy: true,
             staged: true,
         });
-        assert_eq!(s.title, "Discard economy changes?");
+        assert_eq!(s.title, "放弃经济设置更改？");
         assert_eq!(
             s.body,
             "Discard 2 unapplied tier changes and the staged economy section change?"
@@ -2252,7 +2252,7 @@ mod tests {
         assert_eq!(labels(&s), ["Discard", "继续编辑"]);
         assert!(s.buttons[0].1, "Discard is the destructive button");
         let s = popup_spec(PopupData::DiscardRules { filter: "" });
-        assert_eq!(s.body, "Unapplied rule changes will be discarded.");
+        assert_eq!(s.body, "尚未应用的规则更改将被放弃。");
     }
 
     #[test]
@@ -2262,12 +2262,12 @@ mod tests {
             PopupData::ChangedOnDisk {
                 files: &files,
                 overwrite: true,
-                block: OverwriteBlock::Nothing,
+                block: 覆盖Block::Nothing,
             },
             PopupData::ChangedOnDisk {
                 files: &files,
                 overwrite: false,
-                block: OverwriteBlock::Nothing,
+                block: 覆盖Block::Nothing,
             },
             PopupData::SwitchFilter { target: "t" },
             PopupData::Quit {
