@@ -50,9 +50,9 @@ impl HotkeyRegistrar for GlobalHotKeyManager {
 }
 
 /// Reason shown when no registrar exists (the manager could not be created).
-const NO_SERVICE: &str = "the hotkey service is unavailable";
+const NO_SERVICE: &str = "快捷键服务不可用";
 /// Reason shown when a chord is owned elsewhere.
-const IN_USE: &str = "in use by another app";
+const IN_USE: &str = "已被其他程序占用";
 
 /// The live show / hide hotkey: which chord is registered (if any), which chord the UI calls the
 /// applied one, and why registration failed. Owns the registrar, so keeping the runtime keeps the
@@ -232,7 +232,7 @@ impl HotkeyRuntime {
     pub fn tooltip(&self) -> String {
         match self.failure_line() {
             Some(line) => line,
-            None => format!("FerrisFilter — {} to toggle", self.shown),
+            None => format!("FerrisFilter — 按 {} 显示/隐藏", self.shown),
         }
     }
 
@@ -381,7 +381,7 @@ mod tests {
         let line = rt.failure_line().unwrap();
         assert_eq!(
             line,
-            format!("FerrisFilter — Ctrl+Shift+Z unavailable: {IN_USE}")
+            format!("FerrisFilter — Ctrl+Shift+Z 不可用：{IN_USE}")
         );
         assert!(line.starts_with("FerrisFilter — Ctrl+Shift+Z unavailable: "));
         assert_eq!(rt.tooltip(), line);
