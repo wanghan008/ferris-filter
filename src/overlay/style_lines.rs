@@ -308,10 +308,10 @@ pub fn show(
             .clamp(60.0, 110.0);
         for (tag, label, slot, seed) in [
             ("text", "文本", ColourSlot::Text, [248, 248, 242]),
-            ("border", "Border", ColourSlot::Border, [248, 248, 242]),
+            ("border", "边框", ColourSlot::Border, [248, 248, 242]),
             (
                 "background",
-                "Background",
+                "背景",
                 ColourSlot::Background,
                 [40, 42, 54],
             ),
@@ -915,16 +915,16 @@ fn sound_group(
                 ui,
                 crate::skin::icons::FlagIcon::GrammarWarning,
                 pal::WARN,
-                "sound file missing",
+                "声音文件缺失",
                 &format!(
-                    "{file} is not in the filter folder {dir}; the game plays no sound until it is there"
+                    "{file} 不在过滤器文件夹 {dir} 中；将其放入该文件夹后游戏才能播放声音"
                 ),
             );
             probe("ed-sound-missing", r.rect);
         }
         if !cancel && let Some(SoundItem::Unlisted(file)) = items.get(selected) {
             pick.response.clone().on_hover_text(format!(
-                "The filter folder could not be listed, so whether {file} is there is unknown"
+                "无法读取过滤器文件夹，因此无法确认其中是否存在 {file}"
             ));
         }
     });
@@ -1006,7 +1006,7 @@ fn drop_group(
         skin,
         g,
         "ed-drop-check",
-        "Drop sound",
+        "掉落音效",
         view.drop_sound.is_some(),
         (DROP_ON_TIP, DROP_OFF_TIP),
         |ui| {
