@@ -404,14 +404,14 @@ fn fetch_leagues() -> Result<Vec<crate::sync::models::EconomyLeague>, String> {
 /// styles and tiers when loaded (what `apply_all::prepare` will write), else from disk.
 /// Shown when the priced economy body cannot be previewed as a section (nothing is staged).
 const PREVIEW_FAILED_STATUS: &str =
-    "Could not build the economy section preview. Nothing was staged.";
+    "无法生成经济区块预览，未暂存任何更改。";
 
 /// Why a league pick or price-source switch was not saved: the file exists but cannot be used,
 /// and is never replaced (the choice holds for this session).
 const UNUSABLE_SETTINGS_NOT_SAVED: &str = "无法使用此文件，请修复或删除它";
 
 /// Apply & quit with tier edits pending under Fallback: the window stays open with them kept.
-const UNWRITABLE_TIERS_QUIT_STATUS: &str = "Not quit: tier edits apply only with Live prices. Switch to Live and Apply, or quit without applying.";
+const UNWRITABLE_TIERS_QUIT_STATUS: &str = "未退出：等级调整仅适用于实时价格。请切换到实时价格后点击“应用”，或选择不应用更改并退出。";
 
 fn staged_economy_body(
     root: &Path,
@@ -1875,7 +1875,7 @@ impl OverlayApp {
         self.refresh_inputs();
         self.refresh_filters();
         if let Some(err) = save_error {
-            self.config_message = Some((format!("Could not save ff-settings.json: {err}"), true));
+            self.config_message = Some((format!("无法保存 ff-settings.json：{err}"), true));
         }
     }
 
@@ -2014,7 +2014,7 @@ impl OverlayApp {
         };
         self.settings = next;
         if let Some(err) = save_error {
-            self.config_message = Some((format!("Could not save ff-settings.json: {err}"), true));
+            self.config_message = Some((format!("无法保存 ff-settings.json：{err}"), true));
         }
     }
 
@@ -2028,7 +2028,7 @@ impl OverlayApp {
         };
         self.settings = next;
         if let Some(err) = save_error {
-            self.config_message = Some((format!("Could not save ff-settings.json: {err}"), true));
+            self.config_message = Some((format!("无法保存 ff-settings.json：{err}"), true));
         }
     }
 
@@ -2069,7 +2069,7 @@ impl OverlayApp {
         };
         self.settings = next;
         if let Some(err) = save_error {
-            self.config_message = Some((format!("Could not save ff-settings.json: {err}"), true));
+            self.config_message = Some((format!("无法保存 ff-settings.json：{err}"), true));
         }
     }
 
@@ -2091,7 +2091,7 @@ impl OverlayApp {
         };
         self.settings = next;
         if let Some(err) = save_error {
-            self.config_message = Some((format!("Could not save ff-settings.json: {err}"), true));
+            self.config_message = Some((format!("无法保存 ff-settings.json：{err}"), true));
         }
     }
 
@@ -3529,7 +3529,7 @@ impl OverlayApp {
                     if let Ok(state) = &mut self.config {
                         state.revert();
                         self.config_ui.reset_for_new_styles();
-                        self.config_message = Some(("Reverted config changes.".to_string(), false));
+                        self.config_message = Some(("已还原配置更改。".to_string(), false));
                     }
                     // Per tab: rule edits survive a CONFIG revert, so the state may stay stale.
                     let rules_dirty = self.working.as_ref().is_some_and(|w| w.is_dirty());
@@ -3544,7 +3544,7 @@ impl OverlayApp {
                         let text = match scope {
                             RevertScope::Styles => {
                                 self.config_ui.reset_for_new_styles();
-                                "Reverted config changes."
+                                "已还原配置更改。"
                             }
                             RevertScope::Tiers => "Reverted tier changes.",
                         };
@@ -6624,13 +6624,13 @@ Hide
     #[test]
     fn conceal_and_rule_edits_clear_stale_event_messages() {
         let (mut app, _ctx) = popup_app(RULES);
-        app.config_message = Some(("Reverted config changes.".to_string(), false));
+        app.config_message = Some(("已还原配置更改。".to_string(), false));
         app.list_status = Some("Class groups unavailable (config.json): x".to_string());
         app.clear_events_on_conceal();
         assert_eq!(app.config_message, None);
         assert_eq!(app.list_status, None);
 
-        app.config_message = Some(("Reverted config changes.".to_string(), false));
+        app.config_message = Some(("已还原配置更改。".to_string(), false));
         app.run_row_actions(vec![RowAction::AddRule]);
         assert_eq!(app.config_message, None);
     }
