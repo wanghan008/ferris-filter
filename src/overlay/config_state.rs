@@ -900,7 +900,7 @@ pub fn delete_confirm_text(name: &str, users: usize) -> String {
         n => format!("{n} 条规则使用此样式。 "),
     };
     format!(
-        "{prefix}Rules using \"{name}\" keep their current actions but lose their style link on the next Apply."
+        "{prefix}Rules using \"{name}\" 将保留当前动作，但会在下次点击“应用”时解除样式关联。"
     )
 }
 
