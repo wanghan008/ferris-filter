@@ -445,7 +445,7 @@ pub(crate) fn bar_state(
             Some(APPLY_NOTHING_TIP)
         };
         ApplySlot {
-            label: "Apply",
+            label: "应用",
             enabled,
             danger: false,
             tip,
@@ -655,7 +655,7 @@ pub(crate) fn economy_tab(
                     .color(color),
             )
         };
-        w::ff_row(ui, 0, "Price source", |ui| {
+        w::ff_row(ui, 0, "价格来源", |ui| {
             let mut idx = usize::from(inputs.fallback);
             let r = crate::skin::editor::ff_segmented(
                 ui,
@@ -674,7 +674,7 @@ pub(crate) fn economy_tab(
                 clicks.source = Some(idx);
             }
         });
-        w::ff_row(ui, 1, "League", |ui| {
+        w::ff_row(ui, 1, "赛季", |ui| {
             use crate::overlay::leagues::CaptionKind;
             let view = inputs.league;
             ui.spacing_mut().item_spacing.x = w::FIELD_GAP;
