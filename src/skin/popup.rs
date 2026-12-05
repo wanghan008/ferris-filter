@@ -222,17 +222,17 @@ mod tests {
 
     const BUTTONS: [PopupButton; 3] = [
         PopupButton {
-            label: "Apply",
+            label: "应用",
             danger: false,
             tip: None,
         },
         PopupButton {
-            label: "Quit",
+            label: "退出",
             danger: true,
             tip: Some("Quit without applying"),
         },
         PopupButton {
-            label: "Cancel",
+            label: "取消",
             danger: false,
             tip: None,
         },
