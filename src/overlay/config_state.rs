@@ -1710,8 +1710,8 @@ mod tests {
             delete_confirm_text("kite", 0),
             "使用样式 \"kite\" keep their current actions but lose their style link on the next Apply."
         );
-        assert!(delete_confirm_text("kite", 3).starts_with("3 rules use this style. 使用样式"));
-        assert!(delete_confirm_text("kite", 1).starts_with("1 rule uses this style. 使用样式"));
+        assert!(delete_confirm_text("kite", 3).starts_with("3 条规则使用此样式。"));
+        assert!(delete_confirm_text("kite", 1).starts_with("1 条规则使用此样式。"));
         assert_eq!(
             config_warning("kite"),
             "config.json uses \"kite\", 因此在重新添加该样式或修改相关规则之前，ferrisfilter generate 将无法运行。"
