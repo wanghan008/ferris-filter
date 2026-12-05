@@ -1433,10 +1433,10 @@ pub fn ff_drag_handle(ui: &mut Ui, skin: &Skin, enabled: bool, dragging: bool) -
         if any_drag {
             resp
         } else {
-            resp.on_hover_text("Drag to reorder")
+            resp.on_hover_text("拖动以调整顺序")
         }
     } else {
-        resp.on_hover_text("Clear the search to reorder")
+        resp.on_hover_text("清除搜索内容后才能调整顺序")
     }
 }
 
@@ -1629,12 +1629,12 @@ pub fn ff_search_field(
             lay.clear_disc,
             Color32::WHITE,
         );
-        x.widget_info(|| WidgetInfo::labeled(WidgetType::Button, true, "Clear search"));
+        x.widget_info(|| WidgetInfo::labeled(WidgetType::Button, true, "清除搜索"));
         if x.clicked() {
             text.clear();
             ui.ctx().memory_mut(|m| m.request_focus(id));
         }
-        x.on_hover_text("Clear search");
+        x.on_hover_text("清除搜索");
     }
     resp
 }
@@ -2064,7 +2064,7 @@ mod tests {
             ui.horizontal(|ui| {
                 let mut text = String::new();
                 field = ff_text_field_ex(ui, None, &mut text, "hint", 200.0, regular(15.0)).rect;
-                button = ff_button(ui, &skin, "Add", 40.0).rect;
+                button = ff_button(ui, &skin, "添加", 40.0).rect;
             });
         })
         .drop_without_applying_deltas();
@@ -2529,7 +2529,7 @@ mod tests {
         out.drop_without_applying_deltas();
     }
 
-    const KEYBIND_LABEL: &str = "Show / hide overlay: Ctrl+Shift+Z";
+    const KEYBIND_LABEL: &str = "显示/隐藏覆盖层：Ctrl+Shift+Z";
 
     #[test]
     fn keybind_button_is_full_size_and_clickable() {
