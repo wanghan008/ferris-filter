@@ -417,7 +417,7 @@ fn flags_for(row: &RuleRow) -> Vec<Flag> {
                 icon: row.chip_icon,
             },
             color: pal::LABEL,
-            tip: format!("Style \"{tag}\" sets this rule's actions on Apply"),
+            tip: format!("应用时，样式“{tag}”将设置此规则的动作"),
         });
     } else if matches!(row.style, StyleState::None)
         && let Some(icon) = row.chip_icon
