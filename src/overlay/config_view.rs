@@ -399,7 +399,7 @@ pub fn show_sections(
     show_filter(ui, cfg, ctx, &mut actions);
     if ctx.hotkey.is_some() {
         ui.add_space(16.0);
-        let heading = section_title(ui, ctx, "Overlay");
+        let heading = section_title(ui, ctx, "覆盖层");
         show_overlay(ui, cfg, ctx, heading.rect, &mut actions);
     }
     ui.add_space(16.0);
@@ -956,7 +956,7 @@ fn show_styles(
     ctx: &ConfigViewCtx,
     actions: &mut Vec<ConfigAction>,
 ) {
-    let heading = section_title(ui, ctx, "Styles");
+    let heading = section_title(ui, ctx, "样式");
 
     let (builtin, custom) = style_groups(state);
     if builtin.is_empty() && custom.is_empty() {
