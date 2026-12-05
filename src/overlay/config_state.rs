@@ -1714,7 +1714,7 @@ mod tests {
         assert!(delete_confirm_text("kite", 1).starts_with("1 条规则使用此样式。"));
         assert_eq!(
             config_warning("kite"),
-            "config.json uses \"kite\", 因此在重新添加该样式或修改相关规则之前，ferrisfilter generate 将无法运行。"
+            "config.json 使用了样式“kite”，因此在重新添加该样式或修改相关规则之前，ferrisfilter generate 将无法运行。"
         );
         assert_eq!(
             not_applied_message("x"),
