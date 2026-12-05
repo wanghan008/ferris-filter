@@ -1613,7 +1613,7 @@ mod tests {
     fn load_failed_text() {
         assert_eq!(
             load_failed_status("bad"),
-            "The filter could not be loaded: bad. Fix the file and press Reload."
+            "无法加载过滤器：bad。请修复文件后点击“重新载入”。"
         );
     }
 
