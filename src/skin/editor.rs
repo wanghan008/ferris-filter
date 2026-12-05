@@ -369,7 +369,7 @@ pub fn ff_colour_card_tip(
         }
         None => {
             painter.rect_filled(rect, CornerRadius::same(1), pal::INPUT_FILL);
-            (format!("{label} (none)"), pal::DISABLED, true)
+            (format!("{label}（无）"), pal::DISABLED, true)
         }
     };
     let stroke = if open {
@@ -972,7 +972,7 @@ mod tests {
         hover_first_segment(|ui, skin| {
             let mut sel = 0;
             ff_segmented(ui, skin, &mut sel, &["Live", "Fallback"], 200.0)
-                .on_hover_text("Price source")
+                .on_hover_text("价格来源")
                 .rect
         });
     }
@@ -984,7 +984,7 @@ mod tests {
             ui.set_max_width(517.0);
             ff_levels(ui, skin, 1, &levels)
                 .0
-                .on_hover_text("Strictness")
+                .on_hover_text("严格程度")
                 .rect
         });
     }
