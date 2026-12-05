@@ -198,7 +198,7 @@ mod tests {
     #[test]
     fn version_text_names_the_build_version() {
         let v = version_text();
-        assert!(v.starts_with("Version "));
+        assert!(v.starts_with("版本 "));
         assert!(v.ends_with(env!("FF_VERSION")));
     }
 
@@ -245,8 +245,8 @@ mod tests {
             tips,
             [
                 "在 GitHub 上检查是否有新版本。",
-                "正在查询 GitHub……",
-                "正在下载并验证安装程序……",
+                "正在查询 GitHub。",
+                "正在下载并验证安装程序。",
                 "关闭 FerrisFilter 并启动安装程序。"
             ]
         );
