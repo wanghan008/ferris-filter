@@ -201,12 +201,12 @@ pub const APPLY_BLOCKED_TOOLTIP: &str = "请先修复或禁用带红色感叹号
 /// The status shown when Apply is refused by the grammar gate.
 pub fn invalid_blocks_message(count: usize, first_rule: usize, first_line: usize) -> String {
     let noun = if count == 1 {
-        "1 enabled rule has a grammar error".to_string()
+        "1 条已启用规则存在语法错误".to_string()
     } else {
-        format!("{count} enabled rules have grammar errors")
+        format!("{count} 条已启用规则存在语法错误")
     };
     format!(
-        "Apply refused: {noun} (first: rule {first_rule}, line {first_line}). Fix them or turn them off."
+        "应用被拒绝：{noun}（首个问题位于规则 {first_rule}，第 {first_line} 行）。请修复这些规则或将其关闭。"
     )
 }
 
@@ -249,7 +249,7 @@ pub fn footer_actions(
 
 /// The status line for damaged economy markers; also the disabled CONFIG Apply tooltip.
 pub const DAMAGED_MARKERS_MESSAGE: &str =
-    "The economy section markers are damaged. Fix them by hand, then Reload.";
+    "经济区块标记已损坏。请手动修复，然后重新载入。";
 
 /// The overlay's status text for the filter file.
 pub fn filter_state_message(state: FilterState, migrated: bool) -> String {
@@ -257,10 +257,10 @@ pub fn filter_state_message(state: FilterState, migrated: bool) -> String {
         FilterState::Absent => "The filter does not exist yet. Apply creates it once it has rules \
              or an economy section."
             .to_string(),
-        FilterState::NoSection => "The filter has no economy section.".to_string(),
+        FilterState::NoSection => "过滤器中没有经济区块。".to_string(),
         FilterState::Damaged => DAMAGED_MARKERS_MESSAGE.to_string(),
-        FilterState::HasSection => "Economy section found.".to_string(),
-        FilterState::LoadFailed => "The filter could not be loaded.".to_string(),
+        FilterState::HasSection => "已找到经济区块。".to_string(),
+        FilterState::LoadFailed => "无法加载过滤器。".to_string(),
     };
     if migrated {
         text.push_str(
@@ -279,12 +279,12 @@ pub fn filter_state_message(state: FilterState, migrated: bool) -> String {
 pub fn indicator(state: ApplyState) -> &'static str {
     match state {
         ApplyState::NeverApplied | ApplyState::Unapplied => UNAPPLIED_INDICATOR,
-        ApplyState::Applied => "Filter matches saved rules",
+        ApplyState::Applied => "过滤器与已保存的规则一致",
     }
 }
 
 /// The unapplied indicator's text.
-pub const UNAPPLIED_INDICATOR: &str = "Unapplied changes";
+pub const UNAPPLIED_INDICATOR: &str = "尚未应用的更改";
 
 /// Hover text of the unapplied indicator: what the short message means and what to do.
 pub const UNAPPLIED_INDICATOR_TIP: &str = "The filter on disk does not match these edits yet. \
@@ -297,23 +297,23 @@ pub fn indicator_tip(text: &str) -> Option<&'static str> {
 }
 
 /// Status after REMOVE STYLE: the rule keeps its actions.
-pub const STYLE_REMOVED_STATUS: &str = "Style removed. The actions are now yours to edit.";
+pub const STYLE_REMOVED_STATUS: &str = "样式已移除。现在可以自行编辑这些动作。";
 
 /// Appended to the Apply outcome when styled rules were rewritten (leading space; empty for 0).
 pub fn styled_rules_message(n: usize) -> String {
     match n {
         0 => String::new(),
-        1 => " Updated 1 styled rule.".to_string(),
-        n => format!(" Updated {n} styled rules."),
+        1 => " 已更新 1 条使用样式的规则。".to_string(),
+        n => format!(" 已更新 {n} 条使用样式的规则。"),
     }
 }
 
 /// Footer line for rules whose `# ff:style` names a style that does not exist.
 pub fn unknown_styles_message(count: usize, first_rule: usize) -> String {
     if count == 1 {
-        format!("1 rule uses an unknown style (first: rule {first_rule}).")
+        format!("1 条规则使用了未知样式（首条规则：{first_rule}）。")
     } else {
-        format!("{count} rules use unknown styles (first: rule {first_rule}).")
+        format!("{count} 条规则使用了未知样式（首条规则：{first_rule}）。")
     }
 }
 
@@ -333,10 +333,10 @@ pub fn dropped_styles_message(count: usize, first_rule: usize) -> String {
 /// Apply-message tail for styled rules whose rewrite was refused; they keep their current actions.
 pub fn failed_styles_message(count: usize, first_rule: usize, err: &str) -> String {
     if count == 1 {
-        format!("Could not update the style of rule {first_rule} ({err}); it keeps its actions.")
+        format!("无法更新规则 {first_rule} 的样式（{err}）；该规则将保留当前动作。")
     } else {
         format!(
-            "Could not update the style of {count} rules (first: rule {first_rule}: {err}); they keep their actions."
+            "无法更新 {count} 条规则的样式（首条规则 {first_rule}：{err}）；这些规则将保留当前动作。"
         )
     }
 }
@@ -344,7 +344,7 @@ pub fn failed_styles_message(count: usize, first_rule: usize, err: &str) -> Stri
 /// Apply refusal when styled rules depend on styles that cannot be read (`styles.json`, or
 /// `styles-default.json` when it is absent; `err` names the file).
 pub fn styles_unavailable_message(err: &str) -> String {
-    format!("The styles could not be read, so styled rules cannot be updated: {err}")
+    format!("无法读取样式文件，因此无法更新使用样式的规则：{err}")
 }
 
 /// Whether anything is waiting for the next Apply: rule edits (or a staged economy op), a style
@@ -406,11 +406,11 @@ pub fn quit_step_shows_confirm(step: QuitStep) -> bool {
     matches!(step, QuitStep::OpenConfirm | QuitStep::KeepConfirm)
 }
 
-pub const QUIT_CONFIRM_TITLE: &str = "Unapplied changes";
-pub const QUIT_APPLY_LABEL: &str = "Apply & quit";
-pub const QUIT_DISCARD_LABEL: &str = "Quit without applying";
-pub const QUIT_CANCEL_LABEL: &str = "Cancel";
-pub const QUIT_DISCARD_TIP: &str = "Unapplied edits are lost";
+pub const QUIT_CONFIRM_TITLE: &str = "尚未应用的更改";
+pub const QUIT_APPLY_LABEL: &str = "应用并退出";
+pub const QUIT_DISCARD_LABEL: &str = "不应用更改并退出";
+pub const QUIT_CANCEL_LABEL: &str = "取消";
+pub const QUIT_DISCARD_TIP: &str = "尚未应用的编辑将会丢失";
 
 /// The RULES footer: APPLY follows the combined state (CONFIG edits alone can make an absent
 /// filter writable), REVERT follows only the rule edits it would discard.
@@ -499,7 +499,7 @@ pub fn tab_label(name: &str, dirty: bool) -> String {
 }
 
 /// Tooltip of the ` *` marker on a tab label.
-pub const OTHER_TAB_DIRTY_TIP: &str = "Unapplied changes on this tab";
+pub const OTHER_TAB_DIRTY_TIP: &str = "此页面有尚未应用的更改";
 
 #[cfg(test)]
 mod tests {
@@ -846,7 +846,7 @@ mod tests {
             invalid_blocks_message(2, 12, 3),
             "Apply refused: 2 enabled rules have grammar errors (first: rule 12, line 3). Fix them or turn them off."
         );
-        assert!(invalid_blocks_message(1, 1, 1).contains("1 enabled rule has a grammar error"));
+        assert!(invalid_blocks_message(1, 1, 1).contains("1 条已启用规则存在语法错误"));
         assert_eq!(REVERTED_MESSAGE, "已还原到上次应用的过滤器。");
         assert_eq!(
             changed_on_disk_message(&["styles.json".to_string(), "dynamic.filter".to_string()]),
@@ -873,7 +873,7 @@ mod tests {
     #[test]
     fn style_messages() {
         assert_eq!(styled_rules_message(0), "");
-        assert_eq!(styled_rules_message(1), " Updated 1 styled rule.");
+        assert_eq!(styled_rules_message(1), " 已更新 1 条使用样式的规则。");
         assert_eq!(styled_rules_message(3), " Updated 3 styled rules.");
         assert_eq!(
             unknown_styles_message(1, 12),
