@@ -321,11 +321,11 @@ pub fn unknown_styles_message(count: usize, first_rule: usize) -> String {
 pub fn dropped_styles_message(count: usize, first_rule: usize) -> String {
     if count == 1 {
         format!(
-            "Removed the style link from 1 rule whose style no longer exists (first: rule {first_rule})."
+            "已移除 1 条规则的样式关联，因为该样式已不存在（首条规则：{first_rule}）。"
         )
     } else {
         format!(
-            "Removed the style link from {count} rules whose styles no longer exist (first: rule {first_rule})."
+            "已移除 {count} 条规则的样式关联，因为这些样式已不存在（首条规则：{first_rule}）。"
         )
     }
 }
@@ -844,7 +844,7 @@ mod tests {
     fn refusal_and_status_copy() {
         assert_eq!(
             invalid_blocks_message(2, 12, 3),
-            "Apply refused: 2 enabled rules have grammar errors (first: rule 12, line 3). Fix them or turn them off."
+            "应用被拒绝：2 条已启用规则存在语法错误（首个问题位于规则 12，第 3 行）。请修复这些规则或将其关闭。"
         );
         assert!(invalid_blocks_message(1, 1, 1).contains("1 条已启用规则存在语法错误"));
         assert_eq!(REVERTED_MESSAGE, "已还原到上次应用的过滤器。");
