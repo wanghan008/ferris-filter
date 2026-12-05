@@ -907,7 +907,7 @@ pub fn delete_confirm_text(name: &str, users: usize) -> String {
 /// Extra warning when `config.json` itself references the style being deleted.
 pub fn config_warning(name: &str) -> String {
     format!(
-        "config.json uses \"{name}\", so ferrisfilter generate will fail until you add the style back or change those rules."
+        "config.json 使用了样式“{name}”，因此在重新添加该样式或修改相关规则之前，ferrisfilter generate 将无法运行。"
     )
 }
 
