@@ -254,8 +254,7 @@ pub const DAMAGED_MARKERS_MESSAGE: &str =
 /// The overlay's status text for the filter file.
 pub fn filter_state_message(state: FilterState, migrated: bool) -> String {
     let mut text = match state {
-        FilterState::Absent => "The filter does not exist yet. Apply creates it once it has rules \
-             or an economy section."
+        FilterState::Absent => "过滤器文件尚不存在。添加规则或经济区块后，点击“应用”即可创建文件。"
             .to_string(),
         FilterState::NoSection => "过滤器中没有经济区块。".to_string(),
         FilterState::Damaged => DAMAGED_MARKERS_MESSAGE.to_string(),
@@ -264,8 +263,7 @@ pub fn filter_state_message(state: FilterState, migrated: bool) -> String {
     };
     if migrated {
         text.push_str(
-            " This is a v0.4 dynamic.filter. It will be converted on the next Apply \
-             (a .ffbak backup of the original is kept).",
+            "这是 v0.4 版本的 dynamic.filter 文件。下次点击“应用”时将自动转换，并保留 .ffbak 原文件备份。"
         );
     }
     text
@@ -287,9 +285,7 @@ pub fn indicator(state: ApplyState) -> &'static str {
 pub const UNAPPLIED_INDICATOR: &str = "尚未应用的更改";
 
 /// Hover text of the unapplied indicator: what the short message means and what to do.
-pub const UNAPPLIED_INDICATOR_TIP: &str = "The filter on disk does not match these edits yet. \
-     Press Apply to write it; it is then reloaded in game (or use Options > Game > Item Filter > \
-     Refresh).";
+pub const UNAPPLIED_INDICATOR_TIP: &str = "磁盘上的过滤器尚未包含这些更改。点击“应用”写入文件，然后在游戏中重新载入（或使用“选项 > 游戏 > 物品过滤器 > 刷新”）";
 
 /// The hover explanation for an indicator text, if it has one.
 pub fn indicator_tip(text: &str) -> Option<&'static str> {
