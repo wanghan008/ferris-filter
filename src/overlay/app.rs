@@ -120,13 +120,13 @@ pub struct OverlayApp {
     /// while currently hidden. Consumed once per frame by [`visibility::advance`].
     toggle_requested: bool,
 
-    /// The tray-Quit confirm ("Unapplied changes") is showing.
+    /// The tray-Quit confirm ("有尚未应用的更改") is showing.
     quit_confirm: bool,
     /// The Quit confirm's only pending work is tier edits Fallback cannot write (refreshed each
     /// frame while it shows): it then offers no Apply & quit.
     quit_tier_edits_only: bool,
 
-    /// The RULES Revert was clicked: the "Discard rule changes?" popup asks first.
+    /// The RULES Revert was clicked: the "放弃规则更改？" popup asks first.
     revert_rules_armed: bool,
 
     /// Apply & quit succeeded; the shutdown runs once the in-game reload worker has finished.
@@ -137,7 +137,7 @@ pub struct OverlayApp {
     /// still get the Unapplied changes popup.
     quit_after_reload: bool,
 
-    /// "Quit without applying" was chosen; the shutdown runs at the top of the next frame.
+    /// "不应用更改并退出" was chosen; the shutdown runs at the top of the next frame.
     quit_next_frame: bool,
 
     /// The show/hide decision -- see `super::visibility` for why this is three states, not two.
@@ -164,7 +164,7 @@ pub struct OverlayApp {
     overwrite_live: bool,
 
     /// The changed-on-disk popup is open. `changed_on_disk` stays non-empty until a reload or an
-    /// overwrite, so "Keep editing" closes the popup through this flag alone; the bottom-bar
+    /// overwrite, so "继续编辑" closes the popup through this flag alone; the bottom-bar
     /// Overwrite slot opens it again.
     changed_popup: bool,
 
@@ -404,7 +404,7 @@ fn fetch_leagues() -> Result<Vec<crate::sync::models::EconomyLeague>, String> {
 /// styles and tiers when loaded (what `apply_all::prepare` will write), else from disk.
 /// Shown when the priced economy body cannot be previewed as a section (nothing is staged).
 const PREVIEW_FAILED_STATUS: &str =
-    "无法生成经济区块预览，未暂存任何更改。";
+    "Could not build the economy section preview. Nothing was staged.";
 
 /// Why a league pick or price-source switch was not saved: the file exists but cannot be used,
 /// and is never replaced (the choice holds for this session).
@@ -1238,11 +1238,11 @@ struct PendingReload {
     extras: String,
     /// The interim status line; the result replaces it only while it is still showing.
     interim: String,
-    /// The landed line is a warning whatever the reload result (it carries the "Not quit" note).
+    /// The landed line is a warning whatever the reload result (it carries the "未退出" note).
     warning: bool,
 }
 
-/// Shows the "Not quit" warning of an Apply & quit that stays open for unused tier edits. While a
+/// Shows the "未退出" warning of an Apply & quit that stays open for unused tier edits. While a
 /// reload's interim line is showing, the warning is folded into it and into the line the reload
 /// result will become, so it survives the conceal the reload causes and the result still lands.
 fn show_not_quit_warning(
@@ -4016,7 +4016,7 @@ impl eframe::App for OverlayApp {
         if !quit_requested && self.run_deferred_quit() {
             quit_requested = true;
         }
-        // "Quit without applying" was chosen in the confirm last frame. It runs here, before the
+        // "不应用更改并退出" was chosen in the confirm last frame. It runs here, before the
         // show-request poll below, like every other quit path (WR-08).
         if self.quit_next_frame {
             self.quit_next_frame = false;
@@ -4243,7 +4243,7 @@ impl eframe::App for OverlayApp {
         // (that is tray -> Quit alone).
         let header = Rect::from_min_size(win_rect.min, vec2(win_rect.width(), header_h));
         let close = w::ff_header(ui, &skin, header, shell::header_art(&skin), "FerrisFilter")
-            .on_hover_text(format!("Hide ({})", self.hotkey.shown().text()));
+            .on_hover_text(format!("隐藏（{}）", self.hotkey.shown().text()));
         if let Ok(loaded) = &self.filter {
             // The loaded filter's full path, where the old status block used to print it.
             ui.interact(
@@ -4668,16 +4668,16 @@ mod tests {
         let (t, root) = root_with_game_folder(None);
         let docs = PathBuf::from("D");
         let got = super::startup_game_dir_from(&root, None, || Some(docs.clone()));
-        assert_eq!(got, Some(docs.join("My Games").join("Path of Exile 2")));
+        assert_eq!(got, Some(docs.join("My Games 文件夹").join("Path of Exile 2")));
         assert_eq!(std::fs::read_dir(t.path()).unwrap().count(), 0);
     }
 
     #[test]
     fn startup_game_dir_with_an_unresolved_root_uses_documents() {
-        let root = Err("no root".to_string());
+        let root = Err("未找到应用数据目录".to_string());
         let docs = PathBuf::from("D");
         let got = super::startup_game_dir_from(&root, None, || Some(docs.clone()));
-        assert_eq!(got, Some(docs.join("My Games").join("Path of Exile 2")));
+        assert_eq!(got, Some(docs.join("My Games 文件夹").join("Path of Exile 2")));
     }
 
     #[test]
@@ -4685,7 +4685,7 @@ mod tests {
         let (_t, root) = root_with_game_folder(Some(std::path::Path::new("relative")));
         let docs = PathBuf::from("D");
         let got = super::startup_game_dir_from(&root, None, || Some(docs.clone()));
-        assert_eq!(got, Some(docs.join("My Games").join("Path of Exile 2")));
+        assert_eq!(got, Some(docs.join("My Games 文件夹").join("Path of Exile 2")));
     }
 
     #[test]
@@ -7172,9 +7172,9 @@ Hide
         );
         let names = d.names();
         assert!(names.len() == names_before.len() + 3);
-        assert!(names.contains(&"自定义样式 1".to_string()));
-        assert!(names.contains(&"自定义样式 2".to_string()));
-        assert!(names.contains(&"自定义样式 3".to_string()));
+        assert!(names.contains(&"Custom Style 1".to_string()));
+        assert!(names.contains(&"Custom Style 2".to_string()));
+        assert!(names.contains(&"Custom Style 3".to_string()));
         assert!(d.app.config.as_ref().unwrap().is_dirty());
         assert!(d.rules_dirty());
         assert!(d.app.working.as_mut().unwrap().unknown_styles().is_empty());
@@ -7306,10 +7306,10 @@ Hide
             r.outcome
         );
         let styles = std::fs::read_to_string(d.dir.path().join("styles.json")).unwrap();
-        assert!(styles.contains("自定义样式 1") && styles.contains("自定义样式 2"));
+        assert!(styles.contains("Custom Style 1") && styles.contains("Custom Style 2"));
         let filter = std::fs::read_to_string(&path).unwrap();
-        assert_eq!(filter.matches("自定义样式 1").count(), 2, "{filter}");
-        assert!(filter.contains("自定义样式 2") && filter.contains("自定义样式 3"));
+        assert_eq!(filter.matches("Custom Style 1").count(), 2, "{filter}");
+        assert!(filter.contains("Custom Style 2") && filter.contains("Custom Style 3"));
         assert_eq!(filter.matches("# ff:group g1abc2").count(), 2);
         let again = std::fs::read(&path).unwrap();
         let mut d2 = d;
@@ -7798,7 +7798,7 @@ Hide
             Some(Popup::DiscardRules)
         );
         let spec = app.popup_spec_for(Popup::DiscardRules);
-        assert_eq!(spec.title, "Discard rule changes?");
+        assert_eq!(spec.title, "放弃规则更改？");
         assert_eq!(spec.buttons.len(), 2);
         assert!(
             app.working.as_ref().unwrap().is_dirty(),

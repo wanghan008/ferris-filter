@@ -67,7 +67,7 @@ pub struct BodyEntry {
 }
 
 /// Start of the refusal shown when a style-owned action is edited.
-pub const STYLE_LOCKED_STATUS_PREFIX: &str = "由样式设置";
+pub const STYLE_LOCKED_STATUS_PREFIX: &str = "Set by style";
 
 fn style_locked_status(name: &str) -> String {
     format!("{STYLE_LOCKED_STATUS_PREFIX} \"{name}\". Remove the style to edit it.")
@@ -100,7 +100,7 @@ pub enum StyleState {
 }
 
 const CANNOT_ENABLE_STATUS: &str =
-    "无法启用：注释行不符合过滤器语法。";
+    "Can't enable: the commented lines are not valid filter grammar.";
 
 #[derive(Debug, Clone, Copy, PartialEq, Eq)]
 pub enum Dir {
@@ -2771,7 +2771,7 @@ Show
         assert!(!o.changed);
         assert_eq!(
             o.status.as_deref(),
-            Some("无法启用：注释行不符合过滤器语法。")
+            Some("Can't enable: the commented lines are not valid filter grammar.")
         );
     }
 
@@ -3387,7 +3387,7 @@ Show
         set(&mut wf, 0b100_0111);
         assert_eq!(wf.rows()[0].group_size, 4);
         assert_groups_intact(&wf);
-        // "No EV": one block, marker gone.
+        // "无闪避值": one block, marker gone.
         set(&mut wf, 0b001_0101);
         assert_eq!(wf.rows()[0].group_size, 1);
         assert_eq!(
@@ -3737,7 +3737,7 @@ Show
         let out = wf.apply_action(RowAction::AddSectionAbove(id));
         assert_eq!(
             out.status.as_deref(),
-            Some("已在规则 3 上方添加分组。点击“应用”保存。")
+            Some("Section added above rule 3. Press Apply to save it.")
         );
         assert_eq!(out.section, Some(0));
         assert_eq!(wf.rows()[2].id, id);

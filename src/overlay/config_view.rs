@@ -30,20 +30,20 @@ use crate::skin::palette as pal;
 
 /// Width of the Browse button.
 const BROWSE_WIDTH: f32 = 120.0;
-const SWITCH_TIP: &str = "开启：显示。关闭：隐藏（按住 Alt 可查看）。";
-const RENAME_TIP: &str = "内置样式名称不可修改。可在自定义样式对应的表格行中重命名。";
+const SWITCH_TIP: &str = "On: shown. Off: hidden (Alt reveals).";
+const RENAME_TIP: &str = "Built-in names are fixed. Rename a custom style in its table row.";
 const INVALID_RED: egui::Color32 = egui::Color32::from_rgb(0xFF, 0x55, 0x55);
-const UNIT_TIP: &str = "在 tiers.json 中设置，无法在此处编辑。";
+const UNIT_TIP: &str = "Set in tiers.json; not editable here.";
 /// Label of the FILTER section toggle that sends `/reloaditemfilter` after an Apply.
-pub const RELOAD_TOGGLE_LABEL: &str = "应用后在游戏中重新载入过滤器";
+pub const RELOAD_TOGGLE_LABEL: &str = "Reload filter in game after Apply";
 /// Caveats shown under the toggle: the game reloads whichever filter is selected in game, and text
 /// left in an open chat box is sent first (nothing outside the game can see whether chat is open).
 pub const RELOAD_TOGGLE_CAPTION: &str = "Sends /reloaditemfilter to the game after Apply. It reloads the filter selected in game, so select this filter there too. Close the chat box before pressing Apply: text left in an open chat box is sent as a message instead of the command.";
 /// The toggle's hover text: what "已在游戏中重新载入" does and does not certify (review WR-01).
 pub const RELOAD_TOGGLE_TIP: &str = "\"Reloaded in game\" means the command was sent to the game window; ff cannot see whether the game ran it. A game running as administrator ignores the keys unless ff runs as administrator too. If the game did not reload, use Options > Game > Item Filter > Refresh.";
-pub(crate) const APPLY_NOTHING_TIP: &str = "没有需要应用的更改。";
+pub(crate) const APPLY_NOTHING_TIP: &str = "Nothing to apply.";
 pub(crate) const APPLY_LOAD_ERROR_TIP: &str =
-    "styles.json 或 tiers.json 加载失败。点击“还原”重新加载。";
+    "styles.json or tiers.json failed to load. Revert to reload them.";
 
 /// Everything the CONFIG view asks the app to do. Applied after the frame.
 #[derive(Debug, Clone, PartialEq)]
@@ -123,12 +123,12 @@ pub struct HotkeyRowView {
 }
 
 const HOTKEY_TIP: &str =
-    "点击后按下新的快捷键组合。游戏窗口或本窗口处于前台时有效。";
+    "Click, then press the new key combination. Works while the game or this window is in front.";
 const HOTKEY_CAPTURE_TIP: &str =
-    "按住 Ctrl、Shift 或 Alt 再按一个按键。F1–F24 可单独使用。按 Esc 取消。";
-const HOTKEY_RESET_TIP: &str = "重置为 Ctrl+Shift+Z";
+    "Hold Ctrl, Shift or Alt and press a key. F1-F24 work alone. Esc cancels.";
+const HOTKEY_RESET_TIP: &str = "Reset to Ctrl+Shift+Z";
 /// Hover text of a greyed Reset to defaults button on a section heading.
-const AT_DEFAULTS_TIP: &str = "当前已经是默认设置。";
+const AT_DEFAULTS_TIP: &str = "Already at the defaults.";
 
 /// View state that is not part of the model. No egui types, so it is unit-testable.
 #[derive(Debug, Clone, Default)]
@@ -334,7 +334,7 @@ pub fn filter_name_hint(list: &[String], draft: &str) -> Option<String> {
         return Some(problem.to_string());
     }
     if settings::contains_name(list, &name) {
-        return Some("该文件已存在".to_string());
+        return Some("That file already exists".to_string());
     }
     None
 }
@@ -359,9 +359,9 @@ pub fn delete_prompt(name: &str, ctx: &ConfigViewCtx) -> String {
 /// `Discard N unapplied config changes?`
 pub fn revert_prompt(n: usize) -> String {
     if n == 1 {
-        "放弃 1 项尚未应用的配置更改？".to_string()
+        "Discard 1 unapplied config change?".to_string()
     } else {
-        format!("放弃 {n} 项尚未应用的配置更改？")
+        format!("Discard {n} unapplied config changes?")
     }
 }
 
@@ -428,7 +428,7 @@ fn heading_reset_button(
     let r = crate::skin::widgets::ff_button_ex(
         &mut right,
         &skin,
-        "恢复默认设置",
+        "Reset to defaults",
         150.0,
         enabled,
         false,
@@ -462,7 +462,7 @@ fn show_overlay(
         .inner_margin(egui::Margin::same(8))
         .show(ui, |ui| {
             ui.set_width(ui.available_width());
-            crate::skin::widgets::ff_row(ui, 0, "显示/隐藏覆盖窗口", |ui| {
+            crate::skin::widgets::ff_row(ui, 0, "Show / hide overlay", |ui| {
                 ui.spacing_mut().item_spacing.x = crate::skin::widgets::FIELD_GAP;
                 let colour = match view.caption_kind {
                     HotkeyCaption::Rest => pal::VALUE,
@@ -522,7 +522,7 @@ fn show_filter(
             let missing = ctx.game_dir_missing;
 
             // Row 1: the game folder and its Browse button.
-            crate::skin::widgets::ff_field_row(ui, 0, "游戏目录", None, |ui| {
+            crate::skin::widgets::ff_field_row(ui, 0, "Game folder", None, |ui| {
                 ui.spacing_mut().item_spacing.x = gap;
                 let path_w = (ui.available_width() - BROWSE_WIDTH - gap).max(24.0);
                 let (text, color) = match ctx.game_dir {
@@ -530,7 +530,7 @@ fn show_filter(
                         dir.display().to_string(),
                         if missing { pal::WARN } else { pal::VALUE },
                     ),
-                    None => ("（未找到 Documents 文件夹）".to_string(), pal::WARN),
+                    None => ("(no Documents folder)".to_string(), pal::WARN),
                 };
                 ui.allocate_ui(vec2(path_w, row_h), |ui| {
                     ui.set_width(path_w);
@@ -562,10 +562,10 @@ fn show_filter(
                     None => ui.add_enabled(enabled, small_button("Browse")),
                 };
                 let tip = if ctx.game_dir_pinned {
-                    Some("Set by FERRISFILTER_GAME_DIR".to_string())
+                    Some("由 FERRISFILTER_GAME_DIR 环境变量设置".to_string())
                 } else {
                     ctx.default_game_dir
-                        .map(|d| format!("Default: {}", d.display()))
+                        .map(|d| format!("默认值：{}", d.display()))
                 };
                 let browse = match tip {
                     Some(t) => browse.on_hover_text(t.clone()).on_disabled_hover_text(t),
@@ -628,7 +628,7 @@ fn show_filter(
                     }
                     None => ui.add_enabled(refresh_on, small_button("Refresh")),
                 };
-                let tip = "刷新文件列表";
+                let tip = "Refresh the file lists";
                 let refresh = refresh.on_hover_text(tip).on_disabled_hover_text(tip);
                 if refresh_on && refresh.clicked() {
                     actions.push(ConfigAction::RefreshLists);
@@ -700,12 +700,12 @@ fn filter_draft_row(
     }
     ui.horizontal(|ui| {
         if ui
-            .add_enabled(hint.is_none(), small_button("创建过滤器"))
+            .add_enabled(hint.is_none(), small_button("Create filter"))
             .clicked()
         {
             commit = true;
         }
-        if ui.add(small_button("放弃新建过滤器")).clicked() {
+        if ui.add(small_button("Discard new filter")).clicked() {
             discard = true;
         }
     });
@@ -735,7 +735,7 @@ pub fn show_tiers_section(
 ) -> Vec<ConfigAction> {
     let _ = skin;
     let mut actions = Vec::new();
-    let tip = "每个等级的最低价值。物品价值达到此数值时，将归入对应等级。";
+    let tip = "Minimum price for each tier. Items worth at least this much get the tier.";
     for (i, row) in state.tier_rows().iter().enumerate() {
         let inner = crate::skin::widgets::ff_field_row(ui, i, &row.tier, Some(tip), |ui| {
             // The box starts at the value column of the ECONOMY rows above (`ff_row` puts its
@@ -914,7 +914,7 @@ fn styles_table_header(ui: &mut egui::Ui) {
     );
 }
 
-/// A group heading ("Built-in" / "自定义") in the skin's small caps.
+/// A group heading ("Built-in" / "Custom") in the skin's small caps.
 fn group_heading(ui: &mut egui::Ui, title: &str) -> egui::Response {
     ui.label(
         RichText::new(title)
@@ -1069,7 +1069,7 @@ fn show_styles(
     }
     // Always drawn, so Add style is reachable before the first custom style exists.
     ui.horizontal(|ui| {
-        let heading = group_heading(ui, "自定义");
+        let heading = group_heading(ui, "Custom");
         probe("custom-heading", heading.rect);
         ui.with_layout(Layout::right_to_left(Align::Center), |ui| {
             let add = crate::skin::widgets::ff_button(ui, &skin, "+ Add style", 124.0);
@@ -1584,7 +1584,7 @@ fn style_editor(
         ui.horizontal(|ui| {
             ui.add_space(crate::skin::widgets::ROW_PAD);
             let r =
-                crate::skin::widgets::ff_button_ex(ui, &skin, "删除样式", 128.0, true, true);
+                crate::skin::widgets::ff_button_ex(ui, &skin, "Delete style", 128.0, true, true);
             probe("delete-style", r.rect);
             if r.clicked() {
                 cfg.arm_delete(name);
@@ -1607,7 +1607,7 @@ pub fn show_load_error(ui: &mut egui::Ui, message: &str) -> Option<ConfigAction>
         )
         .wrap(),
     );
-    ui.add(small_button("Reload from disk"))
+    ui.add(small_button("从磁盘重新载入"))
         .clicked()
         .then_some(ConfigAction::Reload)
 }
@@ -1933,7 +1933,7 @@ mod tests {
 
     #[test]
     fn reload_toggle_text_is_fixed_ascii_and_renders_quietly() {
-        assert_eq!(RELOAD_TOGGLE_LABEL, "应用后在游戏中重新载入过滤器");
+        assert_eq!(RELOAD_TOGGLE_LABEL, "Reload filter in game after Apply");
         assert!(RELOAD_TOGGLE_CAPTION.contains("/reloaditemfilter"));
         assert!(RELOAD_TOGGLE_CAPTION.contains("selected in game"));
         assert!(RELOAD_TOGGLE_CAPTION.contains("Close the chat box"));
@@ -1967,20 +1967,20 @@ mod tests {
         let (_d, state) = loaded();
         assert_eq!(
             style_name_hint(&state, "").as_deref(),
-            Some("Enter a style name")
+            Some("请输入样式名称")
         );
         assert_eq!(
             style_name_hint(&state, "  ").as_deref(),
-            Some("Enter a style name")
+            Some("请输入样式名称")
         );
         assert_eq!(
             style_name_hint(&state, "S").as_deref(),
-            Some("A style with this name already exists")
+            Some("已存在同名样式")
         );
         assert_eq!(style_name_hint(&state, "Gold"), None);
         assert_eq!(
             style_name_hint(&state, "hIdDeN").as_deref(),
-            Some("That name is reserved for the built-in style hidden")
+            Some("该名称已被内置隐藏样式占用")
         );
     }
 
@@ -1989,15 +1989,15 @@ mod tests {
         let list = vec!["dynamic.filter".to_string()];
         assert_eq!(
             filter_name_hint(&list, "").as_deref(),
-            Some("Enter a new file name")
+            Some("请输入新的文件名")
         );
         assert_eq!(
             filter_name_hint(&list, "DYNAMIC").as_deref(),
-            Some("该文件已存在")
+            Some("That file already exists")
         );
         assert_eq!(
             filter_name_hint(&list, "a/b").as_deref(),
-            Some("Enter a file name, not a folder path")
+            Some("请输入文件名，而不是文件夹路径")
         );
         assert_eq!(filter_name_hint(&list, "ssf"), None);
     }
@@ -2508,7 +2508,7 @@ mod tests {
             assert!(!t.contains("unapplied change"), "{t}");
             assert!(t != "new" && t != "edited", "{t}");
             assert!(
-                t != "显示窗口" && t != "Hide",
+                t != "Show" && t != "Hide",
                 "no Show/Hide caption in a row: {t}"
             );
         }
@@ -2768,15 +2768,15 @@ mod tests {
         assert_eq!(rename_hint(&state, "k1", "locator"), None);
         assert_eq!(
             rename_hint(&state, "k1", "").as_deref(),
-            Some("Enter a style name")
+            Some("请输入样式名称")
         );
         assert_eq!(
             rename_hint(&state, "k1", "k2").as_deref(),
-            Some("A style with this name already exists")
+            Some("已存在同名样式")
         );
         assert_eq!(
             rename_hint(&state, "k1", "HIDDEN").as_deref(),
-            Some("That name is reserved for the built-in style hidden")
+            Some("该名称已被内置隐藏样式占用")
         );
         assert!(rename_hint(&state, "k1", "a\tb").is_some());
     }
@@ -3546,13 +3546,13 @@ mod tests {
             shape_texts(&clipped.shape, &mut texts);
         }
         out.drop_without_applying_deltas();
-        for label in ["Visibility", "Label", "Font size", "Drop sound"] {
+        for label in ["Visibility", "Label", "字体大小", "掉落音效"] {
             assert!(
                 texts.iter().any(|t| t == label),
                 "missing {label}: {texts:?}"
             );
         }
-        assert!(!texts.iter().any(|t| t == "NAME" || t.contains("Not set")));
+        assert!(!texts.iter().any(|t| t == "NAME" || t.contains("未设置")));
     }
 
     fn mm(size: u8, color: FilterColor, shape: MinimapShape) -> StyleEdit {
@@ -3776,7 +3776,7 @@ mod tests {
         let (items, sel) = sound_menu(&files, true, &file("gone.wav", 300));
         assert_eq!(items.len(), 20);
         assert_eq!(items[sel], SoundItem::Missing("gone.wav".to_string()));
-        assert_eq!(FOLDER_HEADER, "Filter folder");
+        assert_eq!(FOLDER_HEADER, "过滤器文件夹");
     }
 
     #[test]

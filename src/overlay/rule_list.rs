@@ -295,7 +295,7 @@ struct Flag {
 fn diag_tip(diags: &[FilterDiagnostic]) -> String {
     diags
         .iter()
-        .map(|d| format!("第 {} 行：{}", d.line, d.message))
+        .map(|d| format!("Line {}: {}", d.line, d.message))
         .collect::<Vec<_>>()
         .join("\n")
 }
@@ -356,16 +356,16 @@ fn flags_for(row: &RuleRow) -> Vec<Flag> {
     let mut out = Vec::new();
     if !row.enabled && row.cannot_enable {
         out.push(Flag {
-            text: "无法启用".to_string(),
+            text: "can't enable".to_string(),
             kind: FlagKind::Icon(FlagIcon::Padlock),
             color: pal::WARN,
-            tip: "无法启用：这些行不符合过滤器语法，但仍可移动或删除。".to_string(),
+            tip: "Can't enable: these lines are not valid filter grammar. You can still move or delete it.".to_string(),
         });
         return out;
     }
     if !row.errors.is_empty() {
         out.push(Flag {
-            text: "语法错误".to_string(),
+            text: "grammar error".to_string(),
             kind: FlagKind::Icon(FlagIcon::GrammarError),
             color: pal::ERROR,
             tip: diag_tip(&row.errors),
@@ -373,7 +373,7 @@ fn flags_for(row: &RuleRow) -> Vec<Flag> {
     }
     if !row.warnings.is_empty() {
         out.push(Flag {
-            text: "语法警告".to_string(),
+            text: "grammar warning".to_string(),
             kind: FlagKind::Icon(FlagIcon::GrammarWarning),
             color: pal::WARN,
             tip: diag_tip(&row.warnings),
@@ -381,7 +381,7 @@ fn flags_for(row: &RuleRow) -> Vec<Flag> {
     }
     if matches!(row.style, StyleState::Unknown(_)) {
         out.push(Flag {
-            text: "未知样式".to_string(),
+            text: "unknown style".to_string(),
             kind: FlagKind::Icon(FlagIcon::UnknownStyle),
             color: pal::WARN,
             tip: "No style with this name exists. This rule keeps its current actions, and its style link is removed on the next Apply.".to_string(),
@@ -389,7 +389,7 @@ fn flags_for(row: &RuleRow) -> Vec<Flag> {
     }
     if row.group_broken {
         out.push(Flag {
-            text: "分组损坏".to_string(),
+            text: "group broken".to_string(),
             kind: FlagKind::Icon(FlagIcon::GroupBroken),
             color: pal::WARN,
             tip: "Group broken: these blocks were one rule (# ff:group) but no longer match, so each is shown on its own. Left as written until you edit it.".to_string(),
@@ -400,7 +400,7 @@ fn flags_for(row: &RuleRow) -> Vec<Flag> {
             text: "Continue".to_string(),
             kind: FlagKind::ContinueWord,
             color: pal::GOLD,
-            tip: "匹配将继续检查下方规则".to_string(),
+            tip: "Matching goes on to the rules below".to_string(),
         });
     }
     if let StyleState::Known(tag) = &row.style {
@@ -423,14 +423,14 @@ fn flags_for(row: &RuleRow) -> Vec<Flag> {
         && let Some(icon) = row.chip_icon
     {
         out.push(Flag {
-            text: "小地图图标".to_string(),
+            text: "minimap icon".to_string(),
             kind: FlagKind::Styled {
                 name: None,
                 icon: Some(icon),
             },
             color: pal::LABEL,
             tip: format!(
-                "小地图图标：{}",
+                "Minimap icon: {}",
                 row.chip_icon_desc.as_deref().unwrap_or_default()
             ),
         });
@@ -1483,7 +1483,7 @@ fn draw_row(
         actions.push(RowAction::SetEnabled(row.id, enabled));
     }
     if !row.enabled && row.cannot_enable {
-        toggle.on_hover_text("无法启用：注释行不符合过滤器语法。");
+        toggle.on_hover_text("Can't enable: the commented lines are not valid filter grammar.");
     } else {
         toggle.on_hover_text(if row.enabled { "Enabled" } else { "Disabled" });
     }
@@ -1641,7 +1641,7 @@ fn expanded_body(
     for d in &row.errors {
         ui.add(
             egui::Label::new(
-                RichText::new(format!("第 {} 行：{}", d.line, d.message)).color(pal::WARN),
+                RichText::new(format!("Line {}: {}", d.line, d.message)).color(pal::WARN),
             )
             .wrap(),
         );
@@ -1658,8 +1658,8 @@ fn expanded_body(
         // Explicit 8pt gaps between the three buttons.
         ui.spacing_mut().item_spacing.x = 8.0;
         ui.add_space(crate::skin::widgets::ROW_PAD - 8.0);
-        if ff_button_ex(ui, &skin, "在上方插入分组", 128.0, true, false)
-            .on_hover_text("在此规则上方直接插入分组分隔线。")
+        if ff_button_ex(ui, &skin, "Section above", 128.0, true, false)
+            .on_hover_text("Inserts a section divider directly above this rule.")
             .clicked()
         {
             actions.push(RowAction::AddSectionAbove(id));
@@ -2162,14 +2162,14 @@ Show
         assert_eq!(wf.rows().len(), 3);
         for r in &wf.rows()[..2] {
             let f = flags_for(r);
-            let g = f.iter().find(|f| f.text == "分组损坏").expect("flag");
+            let g = f.iter().find(|f| f.text == "group broken").expect("flag");
             assert_eq!(g.color, pal::WARN);
             assert!(g.tip.contains("# ff:group"));
         }
         assert!(
             !flags_for(&wf.rows()[2])
                 .iter()
-                .any(|f| f.text == "分组损坏")
+                .any(|f| f.text == "group broken")
         );
     }
 
@@ -2180,7 +2180,7 @@ Show
         assert!(f.iter().any(|f| f.text == "styled: S"));
         let wf = styled_filter("Nope");
         let f = flags_for(&wf.rows()[0]);
-        let u = f.iter().find(|f| f.text == "未知样式").unwrap();
+        let u = f.iter().find(|f| f.text == "unknown style").unwrap();
         assert_eq!(u.color, pal::WARN);
         assert!(u.tip.starts_with("不存在此名称的样式"));
         assert!(
@@ -2253,7 +2253,7 @@ Show
              Show\n  MinimapIcon 1 Blue Star\n  MinimapIcon -1\n",
         );
         let f = chip_flag(&wf.rows()[0]).expect("chip");
-        assert_eq!(f.text, "小地图图标");
+        assert_eq!(f.text, "minimap icon");
         assert_eq!(f.tip, "Minimap icon: Medium Blue Star");
         // Star is shape 4, Blue colour 2; the last line wins, as it does in game.
         assert_eq!(
@@ -2284,7 +2284,7 @@ Show
         ))
         .unwrap()));
         let f = flags_for(&wf.rows()[0]);
-        assert!(f.iter().any(|f| f.text == "未知样式"));
+        assert!(f.iter().any(|f| f.text == "unknown style"));
         assert!(chip_flag(&wf.rows()[0]).is_none());
     }
 
@@ -2349,9 +2349,9 @@ Show
         assert_eq!(
             texts,
             [
-                "语法错误",
-                "语法警告",
-                "分组损坏",
+                "grammar error",
+                "grammar warning",
+                "group broken",
                 "Continue",
                 "styled: S"
             ]
@@ -2380,7 +2380,7 @@ Show
         assert_eq!(f[0].kind, FlagKind::Icon(FlagIcon::Padlock));
         assert_eq!(
             f[0].tip,
-            "无法启用：这些行不符合过滤器语法，但仍可移动或删除。"
+            "Can't enable: these lines are not valid filter grammar. You can still move or delete it."
         );
     }
 

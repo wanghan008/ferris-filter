@@ -94,7 +94,7 @@ pub fn arrow_button(ui: &mut egui::Ui, direction: ArrowDirection, enabled: bool)
 }
 
 /// A 16px painted X inside a 24x24 click target, with a tooltip and accessible name `label`
-/// (for example "Remove this condition"). Painted, not a glyph: the fonts have no coverage for it.
+/// (for example "移除此条件"). Painted, not a glyph: the fonts have no coverage for it.
 pub fn remove_x_button(ui: &mut egui::Ui, label: &str) -> egui::Response {
     crate::skin::widgets::ff_x_button(ui, label)
 }
@@ -293,7 +293,7 @@ pub fn number_field(
 
 /// `R {r} G {g} B {b} A {a}` — the swatch caption and tooltip.
 pub fn rgba_caption(rgba: [u8; 4]) -> String {
-    format!("R {} G {} B {} A {}", rgba[0], rgba[1], rgba[2], rgba[3])
+    format!("红 {} 绿 {} 蓝 {} 透明度 {}", rgba[0], rgba[1], rgba[2], rgba[3])
 }
 
 /// A 34x22 colour chip that opens the skinned picker below it. The chip carries no caption (the
@@ -374,7 +374,7 @@ pub fn colour_slot_rgba(
         open,
         tip.as_deref(),
     );
-    let name = format!("{label} colour");
+    let name = format!("{label} 颜色");
     card.widget_info(|| egui::WidgetInfo::labeled(egui::WidgetType::Button, true, &name));
     let popup_id = egui::Popup::default_response_id(&card);
     let form_id = popup_id.with("had-alpha");
@@ -408,7 +408,7 @@ pub struct ChipListOutcome {
     pub rejected: Option<String>,
 }
 
-const CHIP_REJECT_MESSAGE: &str = "Values cannot contain quotes or control characters";
+const CHIP_REJECT_MESSAGE: &str = "值中不能包含引号或控制字符";
 
 /// True when every `"` in `draft` belongs to a closed quoted span and nothing but whitespace sits
 /// outside those spans, i.e. it is either quote-free or a clean quoted paste
@@ -841,7 +841,7 @@ mod tests {
         let ctx = headless_ctx();
         let mut rect = egui::Rect::NOTHING;
         ctx.run_ui(RawInput::default(), |ui| {
-            let r = remove_x_button(ui, "Remove this condition");
+            let r = remove_x_button(ui, "移除此条件");
             assert!(!r.clicked());
             rect = r.rect;
         })
@@ -849,7 +849,7 @@ mod tests {
         assert_eq!(rect.size(), egui::vec2(24.0, 24.0));
         let mut clicked = false;
         ctx.run_ui(click_at(rect.center()), |ui| {
-            clicked = remove_x_button(ui, "Remove this condition").clicked();
+            clicked = remove_x_button(ui, "移除此条件").clicked();
         })
         .drop_without_applying_deltas();
         assert!(clicked);
@@ -1041,7 +1041,7 @@ mod tests {
         .drop_without_applying_deltas();
         assert!(
             ctx.memory(|m| m.has_focus(id)),
-            "the field keeps its salted id for focus"
+            "输入框会保留其独立 ID 以维持焦点"
         );
     }
 
@@ -1421,9 +1421,9 @@ mod tests {
     }
     #[test]
     fn chip_list_counter_pluralises() {
-        for (n, expected) in [(14usize, "14 items"), (1, "1 item")] {
+        for (n, expected) in [(14usize, "14 件物品"), (1, "1 件物品")] {
             let ctx = headless_ctx();
-            let items: Vec<String> = (0..n).map(|i| format!("Base {i}")).collect();
+            let items: Vec<String> = (0..n).map(|i| format!("基底 {i}")).collect();
             let mut found = false;
             let out = ctx.run_ui(RawInput::default(), |ui| {
                 chip_list(ui, "chips", &items, "hint", 160.0);
