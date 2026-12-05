@@ -43,7 +43,7 @@ pub(crate) fn same_style(a: &Style, b: &Style) -> bool {
 /// The first `Custom Style N` (N from 1) no taken name equals, ignoring case.
 pub(crate) fn next_name(taken: &[String]) -> String {
     (1..)
-        .map(|n| format!("自定义样式 {n}"))
+        .map(|n| format!("Custom Style {n}"))
         .find(|c| !taken.iter().any(|t| t.eq_ignore_ascii_case(c)))
         .expect("an unbounded range has a free name")
 }
