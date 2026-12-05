@@ -4809,7 +4809,7 @@ mod tests {
             "{err}"
         );
         assert!(
-            err.contains("could not reload in game: the game window did not take focus"),
+            err.contains("无法在游戏中重新载入：游戏窗口未能获得焦点"),
             "{err}"
         );
         assert!(err.ends_with(" [x]"));
