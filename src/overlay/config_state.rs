@@ -442,7 +442,7 @@ impl ConfigState {
                 errors
                     .row
                     .entry(curr.clone())
-                    .or_insert_with(|| format!("Must be higher than {prev} ({prev_min})."));
+                    .or_insert_with(|| format!("必须高于 {prev}（{prev_min}）。"));
                 errors.edges = vec![prev, curr];
             }
             Err(e @ TierValidationError::MissingTiers(_)) => {
@@ -896,8 +896,8 @@ pub fn config_style_refs(config: &Config) -> BTreeSet<String> {
 pub fn delete_confirm_text(name: &str, users: usize) -> String {
     let prefix = match users {
         0 => String::new(),
-        1 => "1 rule uses this style. ".to_string(),
-        n => format!("{n} rules use this style. "),
+        1 => "1 条规则使用此样式。 ".to_string(),
+        n => format!("{n} 条规则使用此样式。 "),
     };
     format!(
         "{prefix}Rules using \"{name}\" keep their current actions but lose their style link on the next Apply."
@@ -913,7 +913,7 @@ pub fn config_warning(name: &str) -> String {
 
 pub fn not_applied_message(reason: &str) -> String {
     format!(
-        "Config not applied: {}. Nothing was changed on disk.",
+        "配置未应用：{}。磁盘文件未发生任何更改。",
         reason.trim_end_matches('.')
     )
 }
