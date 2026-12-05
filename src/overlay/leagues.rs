@@ -11,32 +11,32 @@ use crate::compile::PriceSourcePolicy;
 use crate::sync::league::default_league;
 use crate::sync::models::EconomyLeague;
 
-pub(crate) const TIP_LEAGUE: &str = "The league Sync economy prices against.";
-pub(crate) const TIP_LOADING: &str = "Loading the league list.";
+pub(crate) const TIP_LEAGUE: &str = "同步经济价格所使用的赛季。";
+pub(crate) const TIP_LOADING: &str = "正在加载赛季列表。";
 pub(crate) const TIP_FAILED: &str =
     "The league list could not be loaded. Press refresh to try again.";
-pub(crate) const TIP_PICK: &str = "Pick a league.";
-pub(crate) const TIP_PICK_FIRST: &str = "Pick a league first.";
-pub(crate) const TIP_PRESS_REFRESH: &str = "Press refresh to load the league list.";
-pub(crate) const TIP_FALLBACK: &str = "Not used with Fallback prices.";
-pub(crate) const TIP_REFRESH: &str = "Reload the league list";
-pub(crate) const CAPTION_LOADING: &str = "Loading…";
-pub(crate) const CAPTION_NO_LEAGUE: &str = "(no league)";
+pub(crate) const TIP_PICK: &str = "请选择赛季。";
+pub(crate) const TIP_PICK_FIRST: &str = "请先选择赛季。";
+pub(crate) const TIP_PRESS_REFRESH: &str = "点击“刷新”加载赛季列表。";
+pub(crate) const TIP_FALLBACK: &str = "使用备用价格时不会用到此设置。";
+pub(crate) const TIP_REFRESH: &str = "重新加载赛季列表";
+pub(crate) const CAPTION_LOADING: &str = "正在加载…";
+pub(crate) const CAPTION_NO_LEAGUE: &str = "（无赛季）";
 pub(crate) const WORKER_STOPPED: &str = "the league worker stopped unexpectedly";
 
 /// Caption of a saved league that is no longer listed.
 pub(crate) fn ended_caption(name: &str) -> String {
-    format!("{name} (ended)")
+    format!("{name}（已结束）")
 }
 
 /// Tooltip of the ended caption.
 pub(crate) fn ended_tip(name: &str) -> String {
-    format!("{name} is no longer on poe.ninja.")
+    format!("{name} 已不再出现在 poe.ninja。")
 }
 
 /// Status line shown when the saved league has ended.
 pub(crate) fn ended_status(name: &str) -> String {
-    format!("{name} is no longer on poe.ninja; pick a league")
+    format!("{name} 已不再出现在 poe.ninja，请重新选择赛季")
 }
 
 /// Where the league list fetch stands.
@@ -523,7 +523,7 @@ mod tests {
             "Fate of the Vaal is no longer on poe.ninja."
         );
         assert_eq!(v.sync_league, None);
-        assert_eq!(v.sync_block_tip, Some("Pick a league first."));
+        assert_eq!(v.sync_block_tip, Some("请先选择赛季。"));
         assert_eq!(v.ended.as_deref(), Some("Fate of the Vaal"));
         assert_eq!(v.pick_name(0), None);
         assert_eq!(v.pick_name(1), Some("Forbidden Rites"));
@@ -541,12 +541,12 @@ mod tests {
         let all = leagues();
         let st = ListState::Loaded(all[4..].to_vec());
         let v = view(&inputs(None, &st));
-        assert_eq!(names(&v), ["(no league)", "Standard", "Hardcore"]);
+        assert_eq!(names(&v), ["（无赛季）", "Standard", "Hardcore"]);
         assert_eq!(v.caption, CaptionKind::Disabled);
         assert!(v.dropdown_enabled);
-        assert_eq!(v.dropdown_tip, "Pick a league.");
+        assert_eq!(v.dropdown_tip, "请选择赛季。");
         assert_eq!(v.sync_league, None);
-        assert_eq!(v.sync_block_tip, Some("Pick a league first."));
+        assert_eq!(v.sync_block_tip, Some("请先选择赛季。"));
         assert_eq!(v.pick_name(0), None);
     }
 
@@ -576,7 +576,7 @@ mod tests {
     #[test]
     fn loading_with_nothing_saved() {
         let v = view(&inputs(None, &ListState::Loading));
-        assert_eq!(names(&v), ["Loading…"]);
+        assert_eq!(names(&v), ["正在加载…"]);
         assert_eq!(v.caption, CaptionKind::Disabled);
         assert!(!v.dropdown_enabled && !v.refresh_enabled);
         assert_eq!(v.sync_league, None);
@@ -611,13 +611,13 @@ mod tests {
     fn failed_with_nothing_known_blocks_sync() {
         let st = ListState::Failed("e".into());
         let v = view(&inputs(None, &st));
-        assert_eq!(names(&v), ["(no league)"]);
+        assert_eq!(names(&v), ["（无赛季）"]);
         assert_eq!(v.caption, CaptionKind::Disabled);
         assert!(!v.dropdown_enabled && v.refresh_enabled);
         assert_eq!(v.sync_league, None);
         assert_eq!(
             v.sync_block_tip,
-            Some("Press refresh to load the league list.")
+            Some("点击“刷新”加载赛季列表。")
         );
     }
 
