@@ -40,7 +40,7 @@ impl UpdateState {
             Self::Idle => "Check for updates".to_string(),
             Self::Checking => "Checking…".to_string(),
             Self::Downloading { .. } => "Downloading…".to_string(),
-            Self::Ready(r) => format!("Install {} and quit", r.version),
+            Self::Ready(r) => format!("安装 {} 并退出", r.version),
         }
     }
 
