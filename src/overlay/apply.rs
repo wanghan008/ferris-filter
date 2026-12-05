@@ -892,6 +892,6 @@ mod tests {
             failed_styles_message(1, 4, "bad header"),
             "无法更新规则 4 的样式（bad header）；该规则将保留当前动作。"
         );
-        assert!(failed_styles_message(2, 3, "e").contains("2 条规则（首条规则 3：e）"));
+        assert!(failed_styles_message(2, 3, "e").contains("2 条规则的样式（首条规则 3：e）"));
     }
 }
