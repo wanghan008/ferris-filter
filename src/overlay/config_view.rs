@@ -40,7 +40,7 @@ pub const RELOAD_TOGGLE_LABEL: &str = "应用后在游戏中重新载入过滤�
 /// left in an open chat box is sent first (nothing outside the game can see whether chat is open).
 pub const RELOAD_TOGGLE_CAPTION: &str = "点击“应用”后向游戏发送 /reloaditemfilter 命令。游戏会重新载入当前选中的过滤器，因此请先在游戏中选中此过滤器。点击“应用”前请关闭聊天框，否则聊天框中的文字会作为消息发送，而不是作为命令执行。";
 /// The toggle's hover text: what "已在游戏中重新载入" does and does not certify (review WR-01).
-pub const RELOAD_TOGGLE_TIP: &str = "\"Reloaded in game\" means the command was sent to the game window; ff cannot see whether the game ran it. A game running as administrator ignores the keys unless ff runs as administrator too. If the game did not reload, use Options > Game > Item Filter > Refresh.";
+pub const RELOAD_TOGGLE_TIP: &str = "“已在游戏中重新载入”表示命令已发送到游戏窗口；FerrisFilter 无法确认游戏是否实际执行。若游戏以管理员身份运行，FerrisFilter 也需要以管理员身份运行才能发送按键。如果游戏没有重新载入，请使用“选项 > 游戏 > 物品过滤器 > 刷新”。";
 pub(crate) const APPLY_NOTHING_TIP: &str = "没有需要应用的更改。";
 pub(crate) const APPLY_LOAD_ERROR_TIP: &str =
     "styles.json 或 tiers.json 加载失败。请点击“还原”重新载入。";
