@@ -366,7 +366,7 @@ mod tests {
         assert_eq!(dl.tooltip(), "正在下载并验证安装程序。");
         let td = tempfile::tempdir().unwrap();
         let ready = UpdateState::Ready(ready_in(td.path()));
-        assert_eq!(ready.caption(), "Install 0.8.0 and quit");
+        assert_eq!(ready.caption(), "安装 0.8.0 并退出");
         assert!(ready.enabled());
         assert_eq!(
             ready.tooltip(),

@@ -14,7 +14,7 @@ use crate::sync::models::EconomyLeague;
 pub(crate) const TIP_LEAGUE: &str = "同步经济价格所使用的赛季。";
 pub(crate) const TIP_LOADING: &str = "正在加载赛季列表。";
 pub(crate) const TIP_FAILED: &str =
-    "The league list could not be loaded. Press refresh to try again.";
+    "无法加载赛季列表。点击“刷新”重试。";
 pub(crate) const TIP_PICK: &str = "请选择赛季。";
 pub(crate) const TIP_PICK_FIRST: &str = "请先选择赛季。";
 pub(crate) const TIP_PRESS_REFRESH: &str = "点击“刷新”加载赛季列表。";
@@ -22,7 +22,7 @@ pub(crate) const TIP_FALLBACK: &str = "使用备用价格时不会用到此设�
 pub(crate) const TIP_REFRESH: &str = "重新加载赛季列表";
 pub(crate) const CAPTION_LOADING: &str = "正在加载…";
 pub(crate) const CAPTION_NO_LEAGUE: &str = "（无赛季）";
-pub(crate) const WORKER_STOPPED: &str = "the league worker stopped unexpectedly";
+pub(crate) const WORKER_STOPPED: &str = "赛季列表工作线程意外停止";
 
 /// Caption of a saved league that is no longer listed.
 pub(crate) fn ended_caption(name: &str) -> String {
@@ -513,7 +513,7 @@ mod tests {
         let st = ListState::Loaded(leagues());
         let v = view(&inputs(Some("Fate of the Vaal"), &st));
         assert_eq!(v.options.len(), 7);
-        assert_eq!(v.options[0], "Fate of the Vaal (ended)");
+        assert_eq!(v.options[0], "Fate of the Vaal（已结束）");
         assert_eq!(v.options[1], "Forbidden Rites");
         assert_eq!(v.selected, 0);
         assert_eq!(v.caption, CaptionKind::Warn);

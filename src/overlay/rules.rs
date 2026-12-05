@@ -2258,7 +2258,7 @@ Show # Unique A
         );
         assert_eq!(
             wf.rows()[0].summary,
-            "Class: Rings, Amulets; ItemLevel >= 70; Rarity Rare"
+            "Class：Rings, Amulets; ItemLevel >= 70; Rarity Rare"
         );
         let none = WorkingFilter::from_text("Show\n    SetFontSize 30\n");
         assert_eq!(none.rows()[0].summary, "");
@@ -2278,9 +2278,9 @@ Show # Unique A
         assert_eq!(
             wf.rows()[0].conditions,
             vec![
-                "Class: Rings, Amulets",
+                "Class：Rings, Amulets",
                 "ItemLevel >= 82",
-                "BaseType: 14 items"
+                "BaseType：14 个物品"
             ]
         );
     }
@@ -3243,7 +3243,7 @@ Show
         assert_eq!((r.index, r.group_size), (2, 2));
         assert_eq!(r.label, "2  Show - Pure");
         assert_eq!(r.simple_mask, Some(0b011));
-        assert_eq!(r.summary, "Rarity Rare; Defences: Full AR, Full EV");
+        assert_eq!(r.summary, "Rarity Rare; 防御属性：Full AR, Full EV");
         assert_eq!(wf.rows()[2].index, 3);
         assert_eq!(wf.matches("pure"), vec![1]);
         assert_eq!(wf.text(), src);
@@ -3334,7 +3334,7 @@ Show
         let copy = out.focus.unwrap();
         let r = wf.row(copy).unwrap();
         assert_eq!((r.index, r.group_size), (3, 2));
-        assert_eq!(r.name.as_deref(), Some("Pure (copy)"));
+        assert_eq!(r.name.as_deref(), Some("Pure（副本）"));
         assert!(
             wf.text()
                 .starts_with(&format!("Show\n  Rarity Normal\n\n{PART1}\n{PART2}\n"))
@@ -3737,7 +3737,7 @@ Show
         let out = wf.apply_action(RowAction::AddSectionAbove(id));
         assert_eq!(
             out.status.as_deref(),
-            Some("Section added above rule 3. Press Apply to save it.")
+            Some("已在规则 3 上方添加分组。点击“应用”保存。")
         );
         assert_eq!(out.section, Some(0));
         assert_eq!(wf.rows()[2].id, id);

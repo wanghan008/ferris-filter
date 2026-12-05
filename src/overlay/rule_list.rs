@@ -472,9 +472,9 @@ pub fn section_count_text(rules: usize, matches: Option<usize>) -> String {
 /// Accessible name of a section header.
 pub fn section_accessible_name(name: &str, rules: usize, collapsed: bool) -> String {
     format!(
-        "Section {name}, {}, {}",
+        "分组 {name}，{}，{}",
         section_count_text(rules, None),
-        if collapsed { "collapsed" } else { "expanded" }
+        if collapsed { "已折叠" } else { "已展开" }
     )
 }
 
@@ -2177,7 +2177,7 @@ Show
     fn style_flags_known_truncated_unknown_and_none() {
         let wf = styled_filter("S");
         let f = flags_for(&wf.rows()[0]);
-        assert!(f.iter().any(|f| f.text == "styled: S"));
+        assert!(f.iter().any(|f| f.text == "样式：S"));
         let wf = styled_filter("Nope");
         let f = flags_for(&wf.rows()[0]);
         let u = f.iter().find(|f| f.text == "未知样式").unwrap();
@@ -2191,8 +2191,8 @@ Show
         let mut row = wf.rows()[0].clone();
         row.style = StyleState::Known("Exalted Showcase".into());
         let f = flags_for(&row);
-        let k = f.iter().find(|f| f.text.starts_with("styled:")).unwrap();
-        assert_eq!(k.text, "styled: Exalted Sh…");
+        let k = f.iter().find(|f| f.text.starts_with("样式：")).unwrap();
+        assert_eq!(k.text, "样式：Exalted Sh…");
         assert_eq!(
             k.kind,
             FlagKind::Styled {
@@ -2218,7 +2218,7 @@ Show
         let row = &wf.rows()[0];
         assert_eq!(row.chip_icon, Some((0, 0)));
         let f = chip_flag(row).expect("chip");
-        assert_eq!(f.text, "styled: B");
+        assert_eq!(f.text, "样式：B");
         assert_eq!(
             f.kind,
             FlagKind::Styled {
@@ -2226,7 +2226,7 @@ Show
                 icon: Some((0, 0)),
             }
         );
-        assert_eq!(f.tip, "Style \"B\" sets this rule's actions on Apply");
+        assert_eq!(f.tip, "应用时，样式“B”将设置此规则的动作");
         // The untagged second rule has no MinimapIcon: no chip.
         assert!(chip_flag(&wf.rows()[1]).is_none());
     }
@@ -2353,14 +2353,14 @@ Show
                 "语法警告",
                 "分组损坏",
                 "继续",
-                "styled: S"
+                "样式：S"
             ]
         );
         assert_eq!(f[0].kind, FlagKind::Icon(FlagIcon::GrammarError));
         assert_eq!(f[2].kind, FlagKind::Icon(FlagIcon::GroupBroken));
         assert!(
             f[2].tip
-                .starts_with("Group broken: these blocks were one rule (# ff:group)")
+                .starts_with("分组已损坏：这些区块原本属于同一条规则（# ff:group）")
         );
         assert_eq!(f[3].kind, FlagKind::ContinueWord);
         // S: Pink Circle (shape 0, colour 9).
@@ -3121,7 +3121,7 @@ Show
         assert!(dup, "Duplicate emits RowAction::Duplicate");
         assert!(del, "Delete arms confirm_delete");
         let src = include_str!("rule_list.rs");
-        assert!(src.contains("\"Duplicate\", 112.0") && src.contains("\"Delete\", 112.0"));
+        assert!(src.contains("\"复制\", 112.0") && src.contains("\"删除\", 112.0"));
     }
 
     // ---- sections (Phase 32) ----
@@ -3215,17 +3215,17 @@ Show
 
     #[test]
     fn section_count_and_accessible_name() {
-        assert_eq!(section_count_text(3, None), "3 rules");
-        assert_eq!(section_count_text(1, None), "1 rule");
-        assert_eq!(section_count_text(0, None), "0 rules");
-        assert_eq!(section_count_text(12, Some(2)), "2 of 12 rules");
+        assert_eq!(section_count_text(3, None), "3 条规则");
+        assert_eq!(section_count_text(1, None), "1 条规则");
+        assert_eq!(section_count_text(0, None), "0 条规则");
+        assert_eq!(section_count_text(12, Some(2)), "12 条规则中的 2 条");
         assert_eq!(
             section_accessible_name("Leveling", 3, true),
-            "Section Leveling, 3 rules, collapsed"
+            "分组 Leveling，3 条规则，已折叠"
         );
         assert_eq!(
             section_accessible_name("Leveling", 1, false),
-            "Section Leveling, 1 rule, expanded"
+            "分组 Leveling，1 条规则，已展开"
         );
         assert_eq!(SECTION_HEADER_HEIGHT, 36.0);
     }
@@ -3601,7 +3601,7 @@ Show
         }
         assert!(got, "Section above emits AddSectionAbove");
         let src = include_str!("rule_list.rs");
-        assert!(src.contains("\"Section above\", 128.0"));
+        assert!(src.contains("\"在上方添加分组\", 128.0"));
     }
 
     #[test]

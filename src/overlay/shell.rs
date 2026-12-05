@@ -1314,13 +1314,13 @@ mod tests {
         assert_eq!(
             price_source_tip(false, false, None),
             format!(
-                "{base}\nNo prices.json yet. Using the built-in early-league prices until you sync."
+                "{base}\n尚无 prices.json。同步前将使用内置的赛季初期价格。"
             )
         );
         assert_eq!(
             price_source_tip(false, false, Some("bad")),
             format!(
-                "{base}\nprices.json could not be used (bad). Using the built-in early-league prices until you sync."
+                "{base}\n无法使用 prices.json（bad）。同步前将使用内置的赛季初期价格。"
             )
         );
     }
@@ -1739,20 +1739,20 @@ mod tests {
         assert_eq!(relative_sync_text(Some(now + 500), now, 0), "刚刚");
         assert_eq!(
             relative_sync_text(Some(now - 59 * 60), now, 0),
-            "59 min ago"
+            "59 分钟前"
         );
-        assert_eq!(relative_sync_text(Some(now - 61 * 60), now, 0), "1 h ago");
+        assert_eq!(relative_sync_text(Some(now - 61 * 60), now, 0), "1 小时前");
         assert_eq!(
             relative_sync_text(Some(now - 23 * 3600), now, 0),
-            "23 h ago"
+            "23 小时前"
         );
         assert_eq!(
             relative_sync_text(Some(now - 3 * 86_400), now, 0),
-            "3 d ago"
+            "3 天前"
         );
         assert_eq!(
             relative_sync_text(Some(now - 13 * 86_400), now, 0),
-            "13 d ago"
+            "13 天前"
         );
         // 2026-01-01 00:00 UTC is 1767225600; at +60 minutes it is still the 1st, at -60 the 31st.
         let mtime = 1_767_225_600u64;
@@ -1823,7 +1823,7 @@ mod tests {
             false,
         );
         assert!(b.revert && !b.reload && b.apply.enabled);
-        assert_eq!(b.apply.label, "Apply");
+        assert_eq!(b.apply.label, "应用");
         assert_eq!(b.apply.tip, None);
         assert_eq!(b.reload_tip, NOTHING_TO_RELOAD);
         let b = bar_state(
@@ -2111,11 +2111,11 @@ mod tests {
         assert_eq!(s.title, "磁盘上的文件已更改");
         assert!(
             s.body
-                .starts_with("dynamic.filter, styles.json changed since ff loaded it.")
+                .starts_with("自 FerrisFilter 加载后，dynamic.filter, styles.json 已发生变化。")
         );
         assert!(
             s.body
-                .contains("Reload discards your edits. Overwrite replaces the file with them.")
+                .contains("重新载入将放弃你的编辑；覆盖则会用当前编辑替换文件。")
         );
         assert_eq!(labels(&s), ["重新载入", "覆盖", "继续编辑"]);
         assert_eq!(s.buttons[0].2, Some(apply::RELOAD_TOOLTIP));
@@ -2127,7 +2127,7 @@ mod tests {
         let s = popup_spec(PopupData::SwitchFilter { target: "a.filter" });
         assert_eq!(s.title, "切换过滤器？");
         assert!(s.body.contains("尚未应用的规则更改将被放弃。"));
-        assert!(s.body.contains("Switching to a.filter."));
+        assert!(s.body.contains("正在切换到 a.filter。"));
         assert_eq!(labels(&s), ["切换并放弃更改", "留在此页"]);
         assert!(s.buttons[0].1);
 
