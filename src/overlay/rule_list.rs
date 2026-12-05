@@ -464,7 +464,7 @@ pub fn entries_height(entries: &[ListEntry]) -> f32 {
 pub fn section_count_text(rules: usize, matches: Option<usize>) -> String {
     match matches {
         Some(m) => format!("{rules} 条规则中的 {m} 条"),
-        None if rules == 1 => "1 rule".to_string(),
+        None if rules == 1 => "1 条规则".to_string(),
         None => format!("{rules} 条规则"),
     }
 }
