@@ -2228,7 +2228,7 @@ mod tests {
         assert_eq!(s.title, "放弃经济设置更改？");
         assert_eq!(
             s.body,
-            "Discard 2 unapplied tier changes and the staged economy section change?"
+            "放弃 2 项尚未应用的等级更改 以及暂存的经济区块更改？"
         );
         assert_eq!(labels(&s), ["放弃", "继续编辑"]);
         let s = popup_spec(PopupData::DiscardConfig {
@@ -2242,13 +2242,13 @@ mod tests {
             economy: true,
             staged: false,
         });
-        assert_eq!(s.body, "Discard 1 unapplied tier change?");
+        assert_eq!(s.body, "放弃 1 项尚未应用的等级更改？");
 
         let s = popup_spec(PopupData::DiscardRules { filter: "a.filter" });
         assert_eq!(s.title, "放弃规则更改？");
         assert_eq!(
             s.body,
-            "Unapplied rule changes to a.filter will be discarded."
+            "对 a.filter 所做的未应用规则更改将被放弃。"
         );
         assert_eq!(labels(&s), ["放弃", "继续编辑"]);
         assert!(s.buttons[0].1, "Discard is the destructive button");
