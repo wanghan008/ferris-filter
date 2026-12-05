@@ -14,7 +14,7 @@ use super::body;
 use super::rules::BodyEntry;
 
 /// Status line for a run that changed nothing.
-pub const NOTHING_NEW: &str = "Auto Detect: nothing new";
+pub const NOTHING_NEW: &str = "自动检测：没有发现新内容";
 
 /// What one Auto Detect click would do.
 #[derive(Debug, Clone, Default, PartialEq)]
@@ -43,7 +43,7 @@ pub(crate) fn same_style(a: &Style, b: &Style) -> bool {
 /// The first `Custom Style N` (N from 1) no taken name equals, ignoring case.
 pub(crate) fn next_name(taken: &[String]) -> String {
     (1..)
-        .map(|n| format!("Custom Style {n}"))
+        .map(|n| format!("自定义样式 {n}"))
         .find(|c| !taken.iter().any(|t| t.eq_ignore_ascii_case(c)))
         .expect("an unbounded range has a free name")
 }
@@ -94,7 +94,7 @@ pub fn plan(inputs: &[(BlockId, Vec<BodyEntry>, BlockKeyword)], styles: &StyleSe
 pub fn status_text(new_styles: usize, rules_tagged: usize) -> String {
     let s = if new_styles == 1 { "style" } else { "styles" };
     let r = if rules_tagged == 1 { "rule" } else { "rules" };
-    format!("Auto Detect: {new_styles} {s}, {rules_tagged} {r} tagged")
+    format!("自动检测：新增 {new_styles} 个样式，为 {rules_tagged} 条规则添加了样式标记")
 }
 
 #[cfg(test)]
@@ -303,7 +303,7 @@ mod tests {
         assert_eq!(status_text(3, 41), "Auto Detect: 3 styles, 41 rules tagged");
         assert_eq!(status_text(1, 1), "Auto Detect: 1 style, 1 rule tagged");
         assert_eq!(status_text(0, 12), "Auto Detect: 0 styles, 12 rules tagged");
-        assert_eq!(NOTHING_NEW, "Auto Detect: nothing new");
+        assert_eq!(NOTHING_NEW, "自动检测：没有发现新内容");
     }
 
     #[test]
