@@ -1796,7 +1796,8 @@ mod tests {
         for (i, tab) in ShellTab::ALL.into_iter().enumerate() {
             assert_eq!(tab.index(), i);
             assert_eq!(ShellTab::from_index(i), Some(tab));
-            assert_eq!(ShellTab::from_arg(tab.label()), Some(tab));
+            let arg = ["rules", "config", "economy", "about"][i];
+            assert_eq!(ShellTab::from_arg(arg), Some(tab));
         }
         assert_eq!(ShellTab::from_index(4), None);
         assert_eq!(ShellTab::from_arg("nope"), None);
