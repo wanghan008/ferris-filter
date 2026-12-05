@@ -361,7 +361,7 @@ pub fn revert_prompt(n: usize) -> String {
     if n == 1 {
         "Discard 1 unapplied config change?".to_string()
     } else {
-        format!("Discard {n} unapplied config changes?")
+        format!("放弃 {n} 项尚未应用的配置更改？")
     }
 }
 
@@ -469,7 +469,7 @@ fn show_overlay(
                     HotkeyCaption::Capturing => pal::HEADING,
                     HotkeyCaption::Rejected => pal::WARN,
                 };
-                let label = format!("Show / hide overlay: {}", view.chord_text);
+                let label = format!("显示/隐藏覆盖层：{}", view.chord_text);
                 // The button takes the whole control column, its right edge on the rows above.
                 let width = ui.available_width();
                 let button = match ctx.skin {
@@ -1386,7 +1386,7 @@ fn style_row(
 
         let preview = cols.preview.rect(rect);
         let label = egui::Rect::from_center_size(preview.center(), vec2(preview.width(), 26.0));
-        ed::ff_item_label(ui.painter(), label, "Item Name", label_look(style, false));
+        ed::ff_item_label(ui.painter(), label, "物品名称", label_look(style, false));
         probe("row-preview", preview);
 
         let order = cols.order.rect(rect);
