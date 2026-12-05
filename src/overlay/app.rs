@@ -3546,7 +3546,7 @@ impl OverlayApp {
                                 self.config_ui.reset_for_new_styles();
                                 "已还原配置更改。"
                             }
-                            RevertScope::Tiers => "Reverted tier changes.",
+                            RevertScope::Tiers => "已还原等级设置更改。",
                         };
                         self.config_message = Some((text.to_string(), false));
                     }
@@ -3856,9 +3856,9 @@ pub(crate) fn bottom_bar(
     if let Some(tip) = slot.tip {
         apply = apply.on_hover_text(tip);
     }
-    let reload = w::ff_button_ex(&mut bui, skin, "Reload", 84.0, state.reload, false)
+    let reload = w::ff_button_ex(&mut bui, skin, "重新载入", 84.0, state.reload, false)
         .on_hover_text(state.reload_tip);
-    let revert = w::ff_button_ex(&mut bui, skin, "Revert", 84.0, state.revert, false);
+    let revert = w::ff_button_ex(&mut bui, skin, "还原", 84.0, state.revert, false);
     let status_rect = Rect::from_min_max(
         inner.min,
         pos2((bui.min_rect().min.x - 10.0).max(inner.min.x), inner.max.y),
@@ -8219,7 +8219,7 @@ Hide
         assert!(app.game_dir_missing);
         assert_eq!(
             app.game_folder_missing_text(),
-            Some(format!("Game folder not found: {}", gone.display()))
+            Some(format!("未找到游戏目录：{}", gone.display()))
         );
         app.game_dir = Some(home.path().to_path_buf());
         app.refresh_filters();
