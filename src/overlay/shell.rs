@@ -98,11 +98,11 @@ pub(crate) fn tab_markers(
 
 /// Status for a v0.4 filter.
 pub(crate) const MIGRATED_STATUS: &str =
-    "v0.4 filter: converted on the next Apply (a .ffbak backup is kept).";
+    "v0.4 过滤器：下次点击“应用”时将自动转换，并保留 .ffbak 备份。";
 
 /// Status for a filter file that does not exist yet.
 pub(crate) const ABSENT_STATUS: &str =
-    "The filter does not exist yet. Apply creates it once it has rules.";
+    "过滤器文件尚不存在。添加规则后，点击“应用”即可创建文件。";
 
 /// Status while the economy sync runs.
 pub(crate) const SYNC_RUNNING: &str = "正在获取经济价格……";
