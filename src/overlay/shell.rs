@@ -41,10 +41,10 @@ impl ShellTab {
     /// The caption (Fontin SmallCaps renders it as small caps).
     pub(crate) fn label(self) -> &'static str {
         match self {
-            ShellTab::Rules => "Rules",
-            ShellTab::Config => "Config",
-            ShellTab::Economy => "Economy",
-            ShellTab::About => "About",
+            ShellTab::Rules => "规则",
+            ShellTab::Config => "配置",
+            ShellTab::Economy => "经济",
+            ShellTab::About => "关于",
         }
     }
 
@@ -105,14 +105,14 @@ pub(crate) const ABSENT_STATUS: &str =
     "The filter does not exist yet. Apply creates it once it has rules.";
 
 /// Status while the economy sync runs.
-pub(crate) const SYNC_RUNNING: &str = "Fetching economy prices\u{2026}";
+pub(crate) const SYNC_RUNNING: &str = "正在获取经济价格……";
 
 /// Tooltip on the dimmed Reload button.
-pub(crate) const NOTHING_TO_RELOAD: &str = "Nothing to reload.";
+pub(crate) const NOTHING_TO_RELOAD: &str = "没有需要重新载入的内容。";
 
 /// Status for a filter that could not be loaded.
 pub(crate) fn load_failed_status(msg: &str) -> String {
-    format!("The filter could not be loaded: {msg}. Fix the file and press Reload.")
+    format!("无法加载过滤器：{msg}。请修复文件后点击“重新载入”。")
 }
 
 // ---------------------------------------------------------------------------------------------
@@ -319,7 +319,7 @@ pub(crate) struct ConfigBarInputs {
 pub(crate) const OVERWRITE_CONFIG_INVALID_TIP: &str =
     "styles.json or tiers.json is invalid. Fix it first.";
 /// Overwrite's tooltip when nothing can be written.
-pub(crate) const OVERWRITE_NOTHING_TIP: &str = "Nothing to overwrite.";
+pub(crate) const OVERWRITE_NOTHING_TIP: &str = "没有需要覆盖的内容。";
 
 /// Why Overwrite is unavailable during a changed-on-disk refusal, for the bar slot's tooltip and
 /// a short line in the popup (review WR-02, iteration 2). The order follows the Apply slot's
@@ -600,14 +600,14 @@ const FALLBACK_TIERS_TIP: &str = "备用价格模式下的等级阈值固定不�
 /// The Price source switch's tooltip. `live` is whether prices.json is usable; `problem` why an
 /// existing one is not. The third line shows only under Live with no usable prices.
 pub(crate) fn price_source_tip(fallback: bool, live: bool, problem: Option<&str>) -> String {
-    let mut tip = "Live: prices from your last sync. Fallback: the built-in early-league prices.\nFallback is recommended at league start, and if you don't trade.".to_string();
+    let mut tip = "实时：使用上次同步的价格。备用：使用内置的赛季初期价格。\n赛季初期或不进行交易时，建议使用备用价格。".to_string();
     if !fallback && !live {
         match problem {
             Some(p) => tip.push_str(&format!(
-                "\nprices.json could not be used ({p}). Using the built-in early-league prices until you sync."
+                "\n无法使用 prices.json（{p}）。同步前将使用内置的赛季初期价格。" 
             )),
             None => tip.push_str(
-                "\nNo prices.json yet. Using the built-in early-league prices until you sync.",
+                "\n尚无 prices.json。同步前将使用内置的赛季初期价格。",
             ),
         }
     }
@@ -765,7 +765,7 @@ pub(crate) fn economy_tab(
                 .layout(Layout::left_to_right(Align::Center)),
         );
         left.label(
-            egui::RichText::new("Filter section")
+            egui::RichText::new("过滤器分组")
                 .font(fonts::small_caps(17.0))
                 .color(pal::LABEL),
         )
@@ -812,7 +812,7 @@ pub(crate) fn economy_tab(
             );
             let enabled = inputs.tiers_reset_enabled && !inputs.fallback;
             let mut r =
-                w::ff_button_ex(&mut right, skin, "Reset to defaults", 150.0, enabled, false);
+                w::ff_button_ex(&mut right, skin, "恢复默认设置", 150.0, enabled, false);
             // `ff_button_ex` greys a disabled button inside an enabled Ui, so the response
             // still counts as enabled: attach the tip both ways.
             let tip = if enabled {
@@ -1308,7 +1308,7 @@ mod tests {
 
     #[test]
     fn price_source_tip_copy() {
-        let base = "Live: prices from your last sync. Fallback: the built-in early-league prices.\nFallback is recommended at league start, and if you don't trade.";
+        let base = "实时：使用上次同步的价格。备用：使用内置的赛季初期价格。\n赛季初期或不进行交易时，建议使用备用价格。";
         assert_eq!(price_source_tip(true, false, None), base);
         assert_eq!(price_source_tip(false, true, None), base);
         assert_eq!(
