@@ -70,7 +70,7 @@ pub struct BodyEntry {
 pub const STYLE_LOCKED_STATUS_PREFIX: &str = "由样式设置";
 
 fn style_locked_status(name: &str) -> String {
-    format!("{STYLE_LOCKED_STATUS_PREFIX} \"{name}\".。请移除样式后再编辑。")
+    format!("由样式“{name}”设置。请移除样式后再编辑。")
 }
 
 /// Refusal when a line added to the conditions is really an action.
@@ -2382,7 +2382,7 @@ Show # Unique A
         let t = "#ff:style S\nShow\n  Class \"Rings\"\n  SetFontSize 37\n";
         let mut wf = styled_wf(t);
         let id = wf.rows()[0].id;
-        let want = "Set by style \"S\".。请移除样式后再编辑。";
+        let want = "由样式“S”设置。请移除样式后再编辑。";
         let a = wf.apply_action(RowAction::AddLine {
             id,
             kind: LineKind::Action,
@@ -2411,7 +2411,7 @@ Show # Unique A
         let t = "#ff:style S\nShow\n  Class \"Rings\"\n  SetFontSiz 40\n  SetFontSize 37\n";
         let mut wf = styled_wf(t);
         let id = wf.rows()[0].id;
-        let want = "Set by style \"S\".。请移除样式后再编辑。";
+        let want = "由样式“S”设置。请移除样式后再编辑。";
         let o = wf.apply_action(RowAction::AddLine {
             id,
             kind: LineKind::Condition,
