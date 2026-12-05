@@ -4677,7 +4677,7 @@ mod tests {
         let root = Err("未找到应用数据目录".to_string());
         let docs = PathBuf::from("D");
         let got = super::startup_game_dir_from(&root, None, || Some(docs.clone()));
-        assert_eq!(got, Some(docs.join("My Games 文件夹").join("Path of Exile 2")));
+        assert_eq!(got, Some(docs.join("My Games").join("Path of Exile 2")));
     }
 
     #[test]
@@ -4685,7 +4685,7 @@ mod tests {
         let (_t, root) = root_with_game_folder(Some(std::path::Path::new("relative")));
         let docs = PathBuf::from("D");
         let got = super::startup_game_dir_from(&root, None, || Some(docs.clone()));
-        assert_eq!(got, Some(docs.join("My Games 文件夹").join("Path of Exile 2")));
+        assert_eq!(got, Some(docs.join("My Games").join("Path of Exile 2")));
     }
 
     #[test]
