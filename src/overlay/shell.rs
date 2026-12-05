@@ -647,7 +647,7 @@ pub(crate) fn economy_tab(
     use egui::{Align, Layout, Sense, UiBuilder, vec2};
     let mut clicks = EconomyClicks::default();
     w::ff_scroll_area(ui, skin, "economy", |ui| {
-        w::ff_section(ui, skin, "Economy");
+        w::ff_section(ui, skin, "经济");
         let value = |ui: &mut egui::Ui, text: &str, color: egui::Color32| {
             ui.label(
                 egui::RichText::new(text)
@@ -661,7 +661,7 @@ pub(crate) fn economy_tab(
                 ui,
                 skin,
                 &mut idx,
-                &["Live", "Fallback"],
+                &["实时", "备用"],
                 w::CONTROL_WIDTH,
             )
             .on_hover_text(price_source_tip(
