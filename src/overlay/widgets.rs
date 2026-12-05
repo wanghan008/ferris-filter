@@ -131,7 +131,7 @@ pub fn badge(ui: &mut egui::Ui, text: &str, tip: &str) -> egui::Response {
         .show(ui, |ui| {
             ui.add(
                 egui::Label::new(
-                    egui::RichText::new(text)
+                    egui::Rich文本::new(text)
                         .size(crate::skin::fonts::SUMMARY_SIZE)
                         .color(pal::LABEL),
                 )
@@ -241,7 +241,7 @@ fn salted_id(ui: &egui::Ui, salt: impl std::hash::Hash) -> egui::Id {
     ui.make_persistent_id(hasher.finish())
 }
 
-/// What [`number_field`] reports: the TextEdit response (its `changed()` is set only when a new
+/// What [`number_field`] reports: the 文本Edit response (its `changed()` is set only when a new
 /// value was committed) and whether the current draft fails to parse.
 pub struct NumberField {
     pub response: egui::Response,
@@ -311,7 +311,7 @@ fn colour_chip(
     let probe_id = egui::Id::new(("ff-colour-chip-open", ui.next_auto_id()));
     let open = ui.data(|d| d.get_temp::<bool>(probe_id)).unwrap_or(false);
     let chip =
-        ff_swatch(ui, Some(colour), open, egui::vec2(34.0, 22.0), "Colour").on_hover_text(caption);
+        ff_swatch(ui, Some(colour), open, egui::vec2(34.0, 22.0), "颜色").on_hover_text(caption);
     let popup_id = egui::Popup::default_response_id(&chip);
     // CR-02: live edits can change the line's form (an alpha edit turns `1 2 3` into
     // `1 2 3 128`), so the form is captured while the picker is closed and kept while it is open.
@@ -350,7 +350,7 @@ pub enum SlotRgba {
     Cleared,
 }
 
-/// One of the Text / Border / Background cards over the picker with an Alpha slider (colour lines can be
+/// One of the 文本 / Border / Background cards over the picker with an Alpha slider (colour lines can be
 /// translucent). `had_alpha` is the line's current form (4 tokens); the form it had when the
 /// picker opened is kept while the picker stays open, so Escape restores a 3-token line byte for
 /// byte. Returns `Set` only when the colour differs from `current`.
@@ -445,7 +445,7 @@ pub fn chip_list(
 
     let count = items.len();
     ui.label(
-        egui::RichText::new(format!("{count} item{}", if count == 1 { "" } else { "s" }))
+        egui::Rich文本::new(format!("{count} 件物品", if count == 1 { "" } else { "s" }))
             .size(crate::skin::fonts::SUMMARY_SIZE)
             .color(pal::LABEL),
     );
@@ -466,11 +466,11 @@ pub fn chip_list(
                     ui.spacing_mut().item_spacing.x = 4.0;
                     ui.horizontal(|ui| {
                         ui.label(
-                            egui::RichText::new(item)
+                            egui::Rich文本::new(item)
                                 .font(regular(15.0))
                                 .color(pal::VALUE),
                         );
-                        let label = format!("Remove {item}");
+                        let label = format!("移除 {item}");
                         if remove_x_button_with_id(ui, id.with(("x", index)), &label).clicked() {
                             outcome.removed = Some(index);
                         }
@@ -538,7 +538,7 @@ pub fn string_list(
                     // Also in a disabled Ui (a read-only economy rule), where the full name is the
                     // only way to read a cut entry.
                     row.on_hover_text(item).on_disabled_hover_text(item);
-                    let label = format!("Remove {item}");
+                    let label = format!("移除 {item}");
                     ui.scope_builder(egui::UiBuilder::new().max_rect(x_rect), |ui| {
                         if remove_x_button_with_id(ui, id.with(("x", index)), &label).clicked() {
                             outcome.removed = Some(index);
@@ -572,7 +572,7 @@ fn add_field(ui: &mut egui::Ui, id: egui::Id, hint: &str) -> (Vec<String>, Optio
         // The button is at least 84pt, wider when its caption needs it (see `ff_button_ex`).
         let caption_w = ui.fonts_mut(|f| {
             f.layout_no_wrap(
-                "+ Add".to_owned(),
+                "+ 添加".to_owned(),
                 crate::skin::fonts::small_caps(17.0),
                 egui::Color32::WHITE,
             )
@@ -584,7 +584,7 @@ fn add_field(ui: &mut egui::Ui, id: egui::Id, hint: &str) -> (Vec<String>, Optio
         let response =
             crate::skin::widgets::ff_text_field_id(ui, field_id, &mut draft, hint, width);
         enter = response.lost_focus() && ui.input(|i| i.key_pressed(egui::Key::Enter));
-        if crate::skin::widgets::ff_button(ui, &skin, "+ Add", button_w).clicked() {
+        if crate::skin::widgets::ff_button(ui, &skin, "+ 添加", button_w).clicked() {
             commit = true;
         }
     });
@@ -895,7 +895,7 @@ mod tests {
     fn text_input(text: &str) -> RawInput {
         RawInput {
             screen_rect: Some(Rect::from_min_size(Pos2::ZERO, egui::vec2(400.0, 400.0))),
-            events: vec![Event::Text(text.to_owned())],
+            events: vec![Event::文本(text.to_owned())],
             ..Default::default()
         }
     }
@@ -1146,7 +1146,7 @@ mod tests {
                 ctx.run_ui(RawInput::default(), |ui| {
                     let had = current.is_some_and(|c: [u8; 4]| c[3] != 255);
                     let out =
-                        colour_slot_rgba(ui, "text", "Text", current, had, [1, 2, 3, 255], 100.0);
+                        colour_slot_rgba(ui, "text", "文本", current, had, [1, 2, 3, 255], 100.0);
                     assert_eq!(out, SlotRgba::Unchanged);
                 })
                 .drop_without_applying_deltas();
@@ -1219,7 +1219,7 @@ mod tests {
             .shapes
             .iter()
             .filter_map(|c| match &c.shape {
-                egui::epaint::Shape::Text(t) => Some(t.galley.text().to_string()),
+                egui::epaint::Shape::文本(t) => Some(t.galley.text().to_string()),
                 _ => None,
             })
             .collect();
@@ -1429,7 +1429,7 @@ mod tests {
                 chip_list(ui, "chips", &items, "hint", 160.0);
             });
             for clipped in &out.shapes {
-                if let egui::epaint::Shape::Text(t) = &clipped.shape {
+                if let egui::epaint::Shape::文本(t) = &clipped.shape {
                     if t.galley.text() == expected {
                         found = true;
                     }
@@ -1481,7 +1481,7 @@ mod tests {
 
     fn collect_text(shape: &egui::Shape, out: &mut Vec<String>) {
         match shape {
-            egui::Shape::Text(t) => out.push(t.galley.text().to_owned()),
+            egui::Shape::文本(t) => out.push(t.galley.text().to_owned()),
             egui::Shape::Vec(v) => v.iter().for_each(|s| collect_text(s, out)),
             _ => {}
         }
@@ -1555,7 +1555,7 @@ mod tests {
             out = colour_slot_rgba(
                 ui,
                 "text",
-                "Text",
+                "文本",
                 current,
                 true,
                 [248, 248, 242, 255],
