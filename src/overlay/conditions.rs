@@ -23,8 +23,8 @@ use crate::overlay::rules::{BodyEntry, EntryKind};
 
 /// The three defence keywords with their toggle labels, in card order.
 pub const DEFENCES: [(&str, &str); 3] = [
-    ("BaseArmour", "Armour"),
-    ("BaseEvasion", "Evasion"),
+    ("BaseArmour", "护甲"),
+    ("BaseEvasion", "闪避值"),
     ("BaseEnergyShield", "能量护盾"),
 ];
 
