@@ -1074,7 +1074,7 @@ pub(crate) fn popup_spec(data: PopupData) -> PopupSpec {
         } => {
             let mut body = format!("规则 {index}：{label}");
             if blocks > 1 {
-                body.push_str(&format!("\nDeletes all {blocks} blocks of this rule."));
+                body.push_str(&format!("\n将删除此规则的全部 {blocks} 个区块。"));
             }
             (
                 "删除此规则？",
