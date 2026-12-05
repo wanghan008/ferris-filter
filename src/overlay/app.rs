@@ -777,11 +777,11 @@ fn apply_everything(
             extras.push_str(" Converted from v0.4.");
         }
         if let Some(backup) = &f.backup {
-            extras.push_str(&format!(" Kept the original as {}.", backup.display()));
+            extras.push_str(&format!(" 原文件已保留为 {}。", backup.display()));
         }
     }
     if let Some(new) = hotkey_saved {
-        extras.push_str(&format!(" Show / hide is now {}.", new.text()));
+        extras.push_str(&format!(" 显示/隐藏快捷键已更改为 {}。", new.text()));
     }
     let filter_written = committed.filter.as_ref().is_some_and(|f| f.written);
     AllResult {
@@ -1432,7 +1432,7 @@ impl OverlayApp {
                         sha256: String::new(),
                     }));
                 app.update_message = Some((
-                    format!("{version} available, released {date}"),
+                    format!("发现新版本 {version}，发布日期：{date}"),
                     w::StatusKind::Info,
                 ));
             }
@@ -1816,7 +1816,7 @@ impl OverlayApp {
     fn game_folder_missing_text(&self) -> Option<String> {
         let dir = self.game_dir.as_deref()?;
         self.game_dir_missing
-            .then(|| format!("Game folder not found: {}", dir.display()))
+            .then(|| format!("未找到游戏目录：{}", dir.display()))
     }
 
     /// A game folder came back from the dialog. A pick equal to the current folder only re-lists
@@ -1915,7 +1915,7 @@ impl OverlayApp {
                     }
                     Err(err) => {
                         self.list_status =
-                            Some(format!("Class groups unavailable (config.json): {err}"));
+                            Some(format!("无法读取类别分组（config.json）：{err}"));
                         self.classes = Err(err);
                         self.config_refs.clear();
                     }
@@ -3611,7 +3611,7 @@ impl OverlayApp {
                         .is_some_and(|list| settings::contains_name(list, &name))
                     {
                         self.config_message =
-                            Some((format!("{name} already exists in the game folder."), true));
+                            Some((format!("游戏目录中已存在 {name}。"), true));
                     } else {
                         // The file is not created here; the first RULES Apply writes it.
                         self.select_filter(name);
