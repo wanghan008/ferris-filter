@@ -32,7 +32,7 @@ use crate::skin::widgets::{
     ff_search_field, ff_text_field_id, ff_x_button, row_background,
 };
 
-const CANNOT_ENABLE_LONG: &str = "These lines are not valid filter grammar, so this rule cannot be turned on. You can still move or delete it.";
+const CANNOT_ENABLE_LONG: &str = "这些行不符合过滤器语法，因此无法启用此规则。你仍然可以移动或删除它。";
 
 /// Per-view UI state. Everything keyed by [`BlockId`] must be cleared when ids reset.
 #[derive(Debug, Clone)]
@@ -411,7 +411,7 @@ fn flags_for(row: &RuleRow) -> Vec<Flag> {
             tag.clone()
         };
         out.push(Flag {
-            text: format!("styled: {short}"),
+            text: format!("样式：{short}"),
             kind: FlagKind::Styled {
                 name: Some(short),
                 icon: row.chip_icon,
@@ -463,9 +463,9 @@ pub fn entries_height(entries: &[ListEntry]) -> f32 {
 /// `3 rules`, `1 rule`, or during a search `2 of 12 rules`.
 pub fn section_count_text(rules: usize, matches: Option<usize>) -> String {
     match matches {
-        Some(m) => format!("{m} of {rules} rules"),
+        Some(m) => format!("{rules} 条规则中的 {m} 条"),
         None if rules == 1 => "1 rule".to_string(),
-        None => format!("{rules} rules"),
+        None => format!("{rules} 条规则"),
     }
 }
 
