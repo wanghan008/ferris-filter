@@ -43,7 +43,7 @@ use super::apply_all::{self, ApplyAllError, DiskFile, FilterInput};
 use super::chat;
 use super::chord::Chord;
 use super::classes::ClassCatalog;
-use super::config_state::{self, ConfigState, 还原Scope};
+use super::config_state::{self, ConfigState, RevertScope};
 use super::config_view::{self, ConfigAction, ConfigUi, ConfigViewCtx};
 use super::economy;
 use super::hotkey::HotkeyRuntime;
@@ -126,7 +126,7 @@ pub struct OverlayApp {
     /// frame while it shows): it then offers no Apply & quit.
     quit_tier_edits_only: bool,
 
-    /// The RULES 还原 was clicked: the "放弃规则更改？" popup asks first.
+    /// The RULES Revert was clicked: the "放弃规则更改？" popup asks first.
     revert_rules_armed: bool,
 
     /// Apply & quit succeeded; the shutdown runs once the in-game reload worker has finished.
@@ -201,9 +201,9 @@ pub struct OverlayApp {
 
     /// The one-shot `/reloaditemfilter` worker. At most one in flight: one Apply click, one
     /// command.
-    reload: chat::重新载入Send,
+    reload: chat::ReloadSend,
     /// The Apply whose reload result has not landed yet.
-    reload_pending: Option<Pending重新载入>,
+    reload_pending: Option<PendingReload>,
 
     /// The edited document (Some exactly when `filter` loaded). Every row operation edits this
     /// in memory; Apply is the single writer.
@@ -230,7 +230,7 @@ pub struct OverlayApp {
     /// the inputs or the prices change.
     econ_preview_failed: bool,
 
-    /// Whether an Apply has succeeded this session; decides what 还原 returns the indicator to.
+    /// Whether an Apply has succeeded this session; decides what Revert returns the indicator to.
     applied_this_session: bool,
 
     /// The price-source policy the filter on disk was last written under (start-up: the saved
@@ -404,14 +404,14 @@ fn fetch_leagues() -> Result<Vec<crate::sync::models::EconomyLeague>, String> {
 /// styles and tiers when loaded (what `apply_all::prepare` will write), else from disk.
 /// Shown when the priced economy body cannot be previewed as a section (nothing is staged).
 const PREVIEW_FAILED_STATUS: &str =
-    "无法生成经济区块预览，未暂存任何更改。";
+    "Could not build the economy section preview. Nothing was staged.";
 
 /// Why a league pick or price-source switch was not saved: the file exists but cannot be used,
 /// and is never replaced (the choice holds for this session).
 const UNUSABLE_SETTINGS_NOT_SAVED: &str = "无法使用此文件，请修复或删除它";
 
 /// Apply & quit with tier edits pending under Fallback: the window stays open with them kept.
-const UNWRITABLE_TIERS_QUIT_STATUS: &str = "未退出：等级调整仅适用于实时价格。请切换到实时价格后点击“应用”，或选择不应用更改并退出。";
+const UNWRITABLE_TIERS_QUIT_STATUS: &str = "Not quit: tier edits apply only with Live prices. Switch to Live and Apply, or quit without applying.";
 
 fn staged_economy_body(
     root: &Path,
@@ -603,7 +603,7 @@ fn reload_changed_files(
 
 /// What the CONFIG tab's reload asks for.
 #[derive(Debug, Clone, Copy, PartialEq, Eq)]
-enum Config重新载入 {
+enum ConfigReload {
     /// Re-read only the config files; RULES edits and the filter are left alone.
     ConfigOnly,
     /// The shared RELOAD after a changed-on-disk refusal ([`reload_changed_files`]).
@@ -612,33 +612,33 @@ enum Config重新载入 {
 
 /// The load-error view's "从磁盘重新载入" (config failed to load) always retries the config
 /// itself and never touches the filter; the footer RELOAD after a refusal re-reads what changed.
-fn config_reload_plan(config_failed: bool, changed: &[DiskFile]) -> Config重新载入 {
+fn config_reload_plan(config_failed: bool, changed: &[DiskFile]) -> ConfigReload {
     if config_failed || changed.is_empty() {
-        Config重新载入::ConfigOnly
+        ConfigReload::ConfigOnly
     } else {
-        Config重新载入::Changed
+        ConfigReload::Changed
     }
 }
 
-/// Where a bottom-bar 重新载入 click goes (review CR-01).
+/// Where a bottom-bar Reload click goes (review CR-01).
 #[derive(Debug, Clone, Copy, PartialEq, Eq)]
-enum Bar重新载入 {
+enum BarReload {
     /// The CONFIG tab after a changed-on-disk refusal: the shared re-read of what changed
-    /// (`ConfigAction::重新载入`).
+    /// (`ConfigAction::Reload`).
     ConfigRefusal,
     /// Everything else, the CONFIG tab included: the RULES reload (`reload_pressed`), which
     /// re-reads the filter and keeps CONFIG edits unless the root moved or the config had failed
-    /// to load. Without a refusal the bar's 重新载入 is only live because of the filter (damaged
+    /// to load. Without a refusal the bar's Reload is only live because of the filter (damaged
     /// markers, a load failure, no app root), so it must re-read the filter and must not drop
     /// CONFIG edits.
     Shared,
 }
 
-fn bar_reload_target(tab: ShellTab, changed: &[DiskFile]) -> Bar重新载入 {
+fn bar_reload_target(tab: ShellTab, changed: &[DiskFile]) -> BarReload {
     if tab == ShellTab::Config && !changed.is_empty() {
-        Bar重新载入::ConfigRefusal
+        BarReload::ConfigRefusal
     } else {
-        Bar重新载入::Shared
+        BarReload::Shared
     }
 }
 
@@ -774,14 +774,14 @@ fn apply_everything(
     }
     if let Some(f) = &committed.filter {
         if f.migrated {
-            extras.push_str(" 已从 v0.4 格式转换。");
+            extras.push_str(" Converted from v0.4.");
         }
         if let Some(backup) = &f.backup {
-            extras.push_str(&format!(" 原文件已保留为 {}。", backup.display()));
+            extras.push_str(&format!(" Kept the original as {}.", backup.display()));
         }
     }
     if let Some(new) = hotkey_saved {
-        extras.push_str(&format!(" 显示/隐藏快捷键已更改为 {}。", new.text()));
+        extras.push_str(&format!(" Show / hide is now {}.", new.text()));
     }
     let filter_written = committed.filter.as_ref().is_some_and(|f| f.written);
     AllResult {
@@ -1231,7 +1231,7 @@ fn settings_with_price_source(current: &Settings, live: bool) -> Settings {
 }
 
 /// A reload that was started and has not reported yet.
-struct Pending重新载入 {
+struct PendingReload {
     path: PathBuf,
     /// The config part of the message ("Saved styles.json. "), which leads it.
     prefix: String,
@@ -1247,7 +1247,7 @@ struct Pending重新载入 {
 /// result will become, so it survives the conceal the reload causes and the result still lands.
 fn show_not_quit_warning(
     message: &mut Option<(String, w::StatusKind)>,
-    pending: Option<&mut Pending重新载入>,
+    pending: Option<&mut PendingReload>,
 ) {
     match pending {
         Some(p) if message.as_ref().is_some_and(|(t, _)| *t == p.interim) => {
@@ -1284,7 +1284,7 @@ fn update_kind(kind: crate::update::UpdateKind) -> w::StatusKind {
 /// interim line is replaced by [`landed_reload_message`] and read on the next reveal.
 fn apply_message_after_conceal(
     current: Option<String>,
-    pending: Option<&Pending重新载入>,
+    pending: Option<&PendingReload>,
 ) -> Option<String> {
     match (current, pending) {
         (Some(line), Some(p)) if line == p.interim => Some(line),
@@ -1298,7 +1298,7 @@ fn apply_message_after_conceal(
 /// lands while the window is hidden is still shown on the next reveal.
 fn landed_reload_message(
     current: Option<&str>,
-    pending: &Pending重新载入,
+    pending: &PendingReload,
     result: &Result<(), String>,
 ) -> Option<String> {
     if current != Some(pending.interim.as_str()) {
@@ -1567,9 +1567,9 @@ impl OverlayApp {
                 if let Ok(state) = &mut self.config {
                     state.edit_style("S", config_state::StyleEdit::Font(Some(41)));
                 }
-                self.config_ui.reset_armed = Some(还原Scope::Styles);
+                self.config_ui.reset_armed = Some(RevertScope::Styles);
             }
-            Some("reset-tiers") => self.config_ui.reset_armed = Some(还原Scope::Tiers),
+            Some("reset-tiers") => self.config_ui.reset_armed = Some(RevertScope::Tiers),
             Some("discard-config") => {
                 if let Ok(state) = &mut self.config {
                     state.edit_style("S", config_state::StyleEdit::Font(Some(41)));
@@ -1689,7 +1689,7 @@ impl OverlayApp {
             update_behind: false,
             pending_install: std::sync::Arc::new(std::sync::Mutex::new(None)),
             leagues: super::leagues::LeagueList::default(),
-            reload: chat::重新载入Send::default(),
+            reload: chat::ReloadSend::default(),
             reload_pending: None,
             working,
             list: ListUi::default(),
@@ -1875,7 +1875,7 @@ impl OverlayApp {
         self.refresh_inputs();
         self.refresh_filters();
         if let Some(err) = save_error {
-            self.config_message = Some((format!("无法保存 ff-settings.json：{err}"), true));
+            self.config_message = Some((format!("Could not save ff-settings.json: {err}"), true));
         }
     }
 
@@ -1931,7 +1931,7 @@ impl OverlayApp {
         }
     }
 
-    /// 重新载入s the styles when `styles.json`, or `styles-default.json` when it is absent, changed
+    /// Reloads the styles when `styles.json`, or `styles-default.json` when it is absent, changed
     /// on disk (polled, not watched; creating or deleting the live file counts as a change), and
     /// lets clean config files follow the disk.
     fn poll_styles(&mut self, now: f64) {
@@ -2014,7 +2014,7 @@ impl OverlayApp {
         };
         self.settings = next;
         if let Some(err) = save_error {
-            self.config_message = Some((format!("无法保存 ff-settings.json：{err}"), true));
+            self.config_message = Some((format!("Could not save ff-settings.json: {err}"), true));
         }
     }
 
@@ -2028,7 +2028,7 @@ impl OverlayApp {
         };
         self.settings = next;
         if let Some(err) = save_error {
-            self.config_message = Some((format!("无法保存 ff-settings.json：{err}"), true));
+            self.config_message = Some((format!("Could not save ff-settings.json: {err}"), true));
         }
     }
 
@@ -2069,7 +2069,7 @@ impl OverlayApp {
         };
         self.settings = next;
         if let Some(err) = save_error {
-            self.config_message = Some((format!("无法保存 ff-settings.json：{err}"), true));
+            self.config_message = Some((format!("Could not save ff-settings.json: {err}"), true));
         }
     }
 
@@ -2091,7 +2091,7 @@ impl OverlayApp {
         };
         self.settings = next;
         if let Some(err) = save_error {
-            self.config_message = Some((format!("无法保存 ff-settings.json：{err}"), true));
+            self.config_message = Some((format!("Could not save ff-settings.json: {err}"), true));
         }
     }
 
@@ -2131,7 +2131,7 @@ impl OverlayApp {
 
     /// A price-source switch that makes Apply write different economy blocks than the file has.
     /// Counts as an unapplied change (marker, indicator, Apply, Quit prompt) but never as
-    /// something 还原 undoes: the setting is saved at once.
+    /// something Revert undoes: the setting is saved at once.
     fn source_pending(&self) -> bool {
         super::leagues::source_pending(
             self.applied_policy,
@@ -2275,7 +2275,7 @@ impl OverlayApp {
                             move || repaint.request_repaint(),
                         );
                         if started {
-                            self.reload_pending = Some(Pending重新载入 {
+                            self.reload_pending = Some(PendingReload {
                                 path: path.clone(),
                                 prefix: prefix.clone(),
                                 extras: extras.clone(),
@@ -2502,8 +2502,8 @@ impl OverlayApp {
             delete_rule: self.list.confirm_delete.is_some(),
             delete_style: self.config_ui.delete_armed.is_some(),
             remove_economy: self.list.confirm_economy_remove,
-            reset_styles: self.config_ui.reset_armed == Some(还原Scope::Styles),
-            reset_tiers: self.config_ui.reset_armed == Some(还原Scope::Tiers),
+            reset_styles: self.config_ui.reset_armed == Some(RevertScope::Styles),
+            reset_tiers: self.config_ui.reset_armed == Some(RevertScope::Tiers),
             discard_config: self.config_ui.revert_armed && self.config_discard_count() > 0,
             discard_rules: self.revert_rules_armed && self.rules_revertible(),
         }
@@ -2517,23 +2517,23 @@ impl OverlayApp {
             .config
             .as_ref()
             .map_or(0, |c| c.scope_dirty_count(scope));
-        edits + usize::from(scope == 还原Scope::Tiers && self.economy_staged())
+        edits + usize::from(scope == RevertScope::Tiers && self.economy_staged())
     }
 
     fn economy_staged(&self) -> bool {
         self.working.as_ref().is_some_and(|w| w.economy_staged())
     }
 
-    /// Whether the RULES 还原 has anything to discard: rule edits only. A staged economy
-    /// add/remove belongs to the ECONOMY 还原, and a pending style rewrite comes from
+    /// Whether the RULES Revert has anything to discard: rule edits only. A staged economy
+    /// add/remove belongs to the ECONOMY Revert, and a pending style rewrite comes from
     /// `styles.json`, which a rule revert cannot undo. The one predicate behind both the bar's
-    /// RULES 还原 enablement and the Discard-rule-changes popup, so a click always opens it.
+    /// RULES Revert enablement and the Discard-rule-changes popup, so a click always opens it.
     fn rules_revertible(&self) -> bool {
         self.working.as_ref().is_some_and(|w| w.rules_edited())
     }
 
-    /// The RULES bar 还原 enablement: [`Self::rules_revertible`], except in the states where no
-    /// 还原 applies (a changed-on-disk refusal, a filter that failed to load).
+    /// The RULES bar Revert enablement: [`Self::rules_revertible`], except in the states where no
+    /// Revert applies (a changed-on-disk refusal, a filter that failed to load).
     fn rules_revert_live(&self) -> bool {
         apply::footer_actions(
             self.root.is_ok(),
@@ -2613,7 +2613,7 @@ impl OverlayApp {
             Popup::ResetTiers => shell::popup_spec(PopupData::ResetTiers),
             Popup::DiscardConfig => {
                 let scope = self.config_ui.revert_scope;
-                let economy = scope == 还原Scope::Tiers;
+                let economy = scope == RevertScope::Tiers;
                 shell::popup_spec(PopupData::DiscardConfig {
                     count: self
                         .config
@@ -2674,7 +2674,7 @@ impl OverlayApp {
                             );
                             // The window stays open: no install on a later, unrelated quit.
                             self.update.cancel_install();
-                        // A refusal leaves the window open showing it (Overwrite/重新载入 as today).
+                        // A refusal leaves the window open showing it (Overwrite/Reload as today).
                         } else if apply::quit_step(
                             dirty,
                             false,
@@ -2694,7 +2694,7 @@ impl OverlayApp {
                 self.changed_popup = false;
                 let choice = shell::changed_on_disk_choice(self.overwrite_live, choice);
                 match (choice, on_config) {
-                    (0, true) => self.handle_config_actions(ctx, vec![ConfigAction::重新载入]),
+                    (0, true) => self.handle_config_actions(ctx, vec![ConfigAction::Reload]),
                     (0, false) => self.reload_pressed(),
                     (1, true) => self.handle_config_actions(ctx, vec![ConfigAction::Overwrite]),
                     (1, false) => {
@@ -2752,11 +2752,11 @@ impl OverlayApp {
                         .config
                         .as_ref()
                         .is_ok_and(|c| c.scope_dirty_count(scope) > 0);
-                    if scope == 还原Scope::Styles || scoped_dirty {
-                        self.handle_config_actions(ctx, vec![ConfigAction::还原Scoped(scope)]);
+                    if scope == RevertScope::Styles || scoped_dirty {
+                        self.handle_config_actions(ctx, vec![ConfigAction::RevertScoped(scope)]);
                     }
-                    // The ECONOMY 还原 owns a staged economy op too; it goes with the tiers.
-                    if scope == 还原Scope::Tiers && self.economy_staged() {
+                    // The ECONOMY Revert owns a staged economy op too; it goes with the tiers.
+                    if scope == RevertScope::Tiers && self.economy_staged() {
                         self.unstage_economy_pressed();
                     }
                 }
@@ -2903,7 +2903,7 @@ impl OverlayApp {
     ///
     /// With no live chord, picking the chord that is already pending drops the edit, whatever
     /// the saved value: Apply refuses it while the chord cannot be
-    /// registered, and the Config 还原 would also discard the style edits.
+    /// registered, and the Config Revert would also discard the style edits.
     ///
     /// With no live chord (and no stale saved value), picking the chord the button shows drops a
     /// pending edit when there is one. With nothing pending it makes that chord
@@ -3140,17 +3140,17 @@ impl OverlayApp {
         );
     }
 
-    /// The ECONOMY bar 还原: opens the Discard popup whenever there are tier edits or a staged
+    /// The ECONOMY bar Revert: opens the Discard popup whenever there are tier edits or a staged
     /// economy add/remove; both go together when the user confirms. Nothing is dropped unasked.
     fn economy_revert_pressed(&mut self) {
         let tiers_dirty = self.config.as_ref().is_ok_and(|c| c.tiers_dirty());
         if tiers_dirty || self.economy_staged() {
-            self.config_ui.revert_scope = 还原Scope::Tiers;
+            self.config_ui.revert_scope = RevertScope::Tiers;
             self.config_ui.revert_armed = true;
         }
     }
 
-    /// ECONOMY 还原, staged part: drops a staged economy add/remove only.
+    /// ECONOMY Revert, staged part: drops a staged economy add/remove only.
     fn unstage_economy_pressed(&mut self) {
         self.clear_events_on_edit();
         let Some(working) = &mut self.working else {
@@ -3337,7 +3337,7 @@ impl OverlayApp {
         self.reset_filter_state();
         self.refresh_inputs();
         if let Some(warning) = settings_warning {
-            // 重新载入 never re-registers the hotkey, so the warning names the chord still live.
+            // Reload never re-registers the hotkey, so the warning names the chord still live.
             self.list_status = Some(settings::reload_hotkey_warning(warning, self.hotkey.live()));
         }
         self.refresh_filters();
@@ -3410,8 +3410,8 @@ impl OverlayApp {
                     | ConfigAction::RenameStyle { .. }
                     | ConfigAction::MoveStyleTo { .. }
                     | ConfigAction::TierText { .. }
-                    | ConfigAction::还原
-                    | ConfigAction::还原Scoped(_)
+                    | ConfigAction::Revert
+                    | ConfigAction::RevertScoped(_)
                     | ConfigAction::ResetStyles
                     | ConfigAction::ResetTiers
             )
@@ -3525,11 +3525,11 @@ impl OverlayApp {
                         self.config_message = None;
                     }
                 }
-                ConfigAction::还原 => {
+                ConfigAction::Revert => {
                     if let Ok(state) = &mut self.config {
                         state.revert();
                         self.config_ui.reset_for_new_styles();
-                        self.config_message = Some(("已还原配置更改。".to_string(), false));
+                        self.config_message = Some(("Reverted config changes.".to_string(), false));
                     }
                     // Per tab: rule edits survive a CONFIG revert, so the state may stay stale.
                     let rules_dirty = self.working.as_ref().is_some_and(|w| w.is_dirty());
@@ -3538,15 +3538,15 @@ impl OverlayApp {
                         rules_dirty || self.source_pending(),
                     );
                 }
-                ConfigAction::还原Scoped(scope) => {
+                ConfigAction::RevertScoped(scope) => {
                     if let Ok(state) = &mut self.config {
                         state.revert_scope(scope);
                         let text = match scope {
-                            还原Scope::Styles => {
+                            RevertScope::Styles => {
                                 self.config_ui.reset_for_new_styles();
-                                "已还原配置更改。"
+                                "Reverted config changes."
                             }
-                            还原Scope::Tiers => "还原ed tier changes.",
+                            RevertScope::Tiers => "Reverted tier changes.",
                         };
                         self.config_message = Some((text.to_string(), false));
                     }
@@ -3583,9 +3583,9 @@ impl OverlayApp {
                     self.capture = None;
                     self.pick_hotkey(super::chord::DEFAULT);
                 }
-                ConfigAction::重新载入 => {
+                ConfigAction::Reload => {
                     match config_reload_plan(self.config.is_err(), &self.changed_on_disk) {
-                        Config重新载入::ConfigOnly => {
+                        ConfigReload::ConfigOnly => {
                             self.config = match &self.root {
                                 Ok(root) => ConfigState::reloaded(root, &self.config),
                                 Err(message) => Err(message.clone()),
@@ -3596,11 +3596,11 @@ impl OverlayApp {
                             self.config_message = None;
                             self.config_ui.reset_for_new_styles();
                         }
-                        Config重新载入::Changed => self.reload_changed(),
+                        ConfigReload::Changed => self.reload_changed(),
                     }
                 }
                 ConfigAction::SelectFilter(name) => self.select_filter(name),
-                ConfigAction::Set重新载入AfterApply(on) => self.set_reload_after_apply(on),
+                ConfigAction::SetReloadAfterApply(on) => self.set_reload_after_apply(on),
                 ConfigAction::CreateFilter(input) => {
                     let name = settings::new_filter_name(&input);
                     if let Err(problem) = settings::valid_filter_name(&name) {
@@ -3830,12 +3830,12 @@ pub(crate) struct BarClicks {
     pub apply: bool,
     /// The status line was clicked (jump to its rule, when it has one).
     pub status: bool,
-    /// The 还原, 重新载入 and Apply button rectangles.
+    /// The Revert, Reload and Apply button rectangles.
     #[cfg_attr(not(test), allow(dead_code))]
     pub rects: [Rect; 3],
 }
 
-/// Draws the bottom bar inside `bar`: 还原, 重新载入 and the Apply slot right to left, then the
+/// Draws the bottom bar inside `bar`: Revert, Reload and the Apply slot right to left, then the
 /// one status line in the room left of them.
 pub(crate) fn bottom_bar(
     ui: &mut egui::Ui,
@@ -3856,9 +3856,9 @@ pub(crate) fn bottom_bar(
     if let Some(tip) = slot.tip {
         apply = apply.on_hover_text(tip);
     }
-    let reload = w::ff_button_ex(&mut bui, skin, "重新载入", 84.0, state.reload, false)
+    let reload = w::ff_button_ex(&mut bui, skin, "Reload", 84.0, state.reload, false)
         .on_hover_text(state.reload_tip);
-    let revert = w::ff_button_ex(&mut bui, skin, "还原", 84.0, state.revert, false);
+    let revert = w::ff_button_ex(&mut bui, skin, "Revert", 84.0, state.revert, false);
     let status_rect = Rect::from_min_max(
         inner.min,
         pos2((bui.min_rect().min.x - 10.0).max(inner.min.x), inner.max.y),
@@ -4170,7 +4170,7 @@ impl eframe::App for OverlayApp {
             || source_pending;
         let config_dirty = self.config.as_ref().is_ok_and(|c| c.is_dirty());
         // The Config tab's own edits: styles and the show / hide hotkey (the tab marker and the
-        // Config 还原). Economy re-pricing keeps looking at `ConfigState::styles_dirty` alone.
+        // Config Revert). Economy re-pricing keeps looking at `ConfigState::styles_dirty` alone.
         let styles_dirty = self
             .config
             .as_ref()
@@ -4366,7 +4366,7 @@ impl eframe::App for OverlayApp {
             }
         }
 
-        // Bottom bar: the one status line plus 还原 / 重新载入 / Apply.
+        // Bottom bar: the one status line plus Revert / Reload / Apply.
         let bar_state = shell::bar_state(
             self.tab,
             actions,
@@ -4459,7 +4459,7 @@ impl eframe::App for OverlayApp {
                 ShellTab::Rules => self.revert_rules_armed = true,
                 // The Discard-config popup opens from this flag.
                 ShellTab::Config => {
-                    self.config_ui.revert_scope = 还原Scope::Styles;
+                    self.config_ui.revert_scope = RevertScope::Styles;
                     self.config_ui.revert_armed = true;
                 }
                 ShellTab::Economy => self.economy_revert_pressed(),
@@ -4468,8 +4468,8 @@ impl eframe::App for OverlayApp {
         }
         if clicks.reload {
             match bar_reload_target(self.tab, &self.changed_on_disk) {
-                Bar重新载入::ConfigRefusal => config_actions.push(ConfigAction::重新载入),
-                Bar重新载入::Shared => self.reload_pressed(),
+                BarReload::ConfigRefusal => config_actions.push(ConfigAction::Reload),
+                BarReload::Shared => self.reload_pressed(),
             }
         }
         if clicks.apply {
@@ -4554,7 +4554,7 @@ impl eframe::App for OverlayApp {
             self.list.confirm_economy_remove = true;
         }
         if economy_clicks.reset_tiers {
-            self.config_ui.reset_armed = Some(还原Scope::Tiers);
+            self.config_ui.reset_armed = Some(RevertScope::Tiers);
         }
         let fallback_now = self.settings.price_policy() == PriceSourcePolicy::ForceFallback;
         if let Some(source) = economy_clicks.source
@@ -4580,7 +4580,7 @@ impl eframe::App for OverlayApp {
 
         // One skinned popup at a time (Quit, then Changed-on-disk, then the rest). The flags
         // survive hiding and re-summoning the window, so an open popup is still there.
-        // An armed 还原 with nothing left to discard disarms itself.
+        // An armed Revert with nothing left to discard disarms itself.
         if self.config_ui.revert_armed && self.config_discard_count() == 0 {
             self.config_ui.revert_armed = false;
         }
@@ -4734,8 +4734,8 @@ mod tests {
         assert_eq!(next.extra.get("future"), current.extra.get("future"));
     }
 
-    fn pending(interim: &str) -> super::Pending重新载入 {
-        super::Pending重新载入 {
+    fn pending(interim: &str) -> super::PendingReload {
+        super::PendingReload {
             path: std::path::PathBuf::from("C:/g/dynamic.filter"),
             prefix: String::new(),
             extras: " [x]".to_string(),
@@ -5532,41 +5532,41 @@ mod tests {
 
     #[test]
     fn config_load_error_reload_retries_the_config_and_spares_the_filter() {
-        use super::{Config重新载入, config_reload_plan};
+        use super::{ConfigReload, config_reload_plan};
         // Config failed to load, the filter was refused as changed on disk: "从磁盘重新载入"
         // retries the config and must not reload the filter (which would drop RULES edits).
         assert_eq!(
             config_reload_plan(true, &[DiskFile::Filter]),
-            Config重新载入::ConfigOnly
+            ConfigReload::ConfigOnly
         );
-        assert_eq!(config_reload_plan(true, &[]), Config重新载入::ConfigOnly);
-        assert_eq!(config_reload_plan(false, &[]), Config重新载入::ConfigOnly);
+        assert_eq!(config_reload_plan(true, &[]), ConfigReload::ConfigOnly);
+        assert_eq!(config_reload_plan(false, &[]), ConfigReload::ConfigOnly);
         // The footer RELOAD after a refusal keeps the shared semantics.
         for changed in [
             &[DiskFile::Filter][..],
             &[DiskFile::Styles],
             &[DiskFile::Tiers, DiskFile::Filter],
         ] {
-            assert_eq!(config_reload_plan(false, changed), Config重新载入::Changed);
+            assert_eq!(config_reload_plan(false, changed), ConfigReload::Changed);
         }
     }
 
     #[test]
     fn bar_reload_on_config_reloads_the_filter_unless_a_refusal_is_pending() {
-        use super::{Bar重新载入, ShellTab, bar_reload_target};
-        // CR-01: without a changed-on-disk refusal the bar's 重新载入 is live only because of the
+        use super::{BarReload, ShellTab, bar_reload_target};
+        // CR-01: without a changed-on-disk refusal the bar's Reload is live only because of the
         // filter (damaged, failed, no root); on CONFIG it must re-read the filter, which keeps
         // CONFIG edits, rather than reload the config and drop them.
-        assert_eq!(bar_reload_target(ShellTab::Config, &[]), Bar重新载入::Shared);
+        assert_eq!(bar_reload_target(ShellTab::Config, &[]), BarReload::Shared);
         assert_eq!(
             bar_reload_target(ShellTab::Config, &[DiskFile::Styles]),
-            Bar重新载入::ConfigRefusal
+            BarReload::ConfigRefusal
         );
         for tab in [ShellTab::Rules, ShellTab::Economy, ShellTab::About] {
-            assert_eq!(bar_reload_target(tab, &[]), Bar重新载入::Shared);
+            assert_eq!(bar_reload_target(tab, &[]), BarReload::Shared);
             assert_eq!(
                 bar_reload_target(tab, &[DiskFile::Filter]),
-                Bar重新载入::Shared
+                BarReload::Shared
             );
         }
     }
@@ -6624,13 +6624,13 @@ Hide
     #[test]
     fn conceal_and_rule_edits_clear_stale_event_messages() {
         let (mut app, _ctx) = popup_app(RULES);
-        app.config_message = Some(("已还原配置更改。".to_string(), false));
+        app.config_message = Some(("Reverted config changes.".to_string(), false));
         app.list_status = Some("Class groups unavailable (config.json): x".to_string());
         app.clear_events_on_conceal();
         assert_eq!(app.config_message, None);
         assert_eq!(app.list_status, None);
 
-        app.config_message = Some(("已还原配置更改。".to_string(), false));
+        app.config_message = Some(("Reverted config changes.".to_string(), false));
         app.run_row_actions(vec![RowAction::AddRule]);
         assert_eq!(app.config_message, None);
     }
@@ -6953,7 +6953,7 @@ Hide
             ))
         };
 
-        // RULES 还原.
+        // RULES Revert.
         app.apply_message = refused();
         app.revert();
         assert_eq!(app.apply_message, None);
@@ -6962,9 +6962,9 @@ Hide
             Some(crate::overlay::apply::REVERTED_MESSAGE)
         );
 
-        // CONFIG 还原 (the config may be absent in this rig; the clear still runs).
+        // CONFIG Revert (the config may be absent in this rig; the clear still runs).
         app.apply_message = refused();
-        app.handle_config_actions(&ctx, vec![ConfigAction::还原]);
+        app.handle_config_actions(&ctx, vec![ConfigAction::Revert]);
         assert_eq!(app.apply_message, None);
         assert_eq!(app.list_status, None, "the RULES revert line is stale too");
 
@@ -7054,11 +7054,11 @@ Hide
         );
 
         let epoch = app.config_ui.epoch;
-        app.handle_config_actions(&ctx, vec![ConfigAction::还原]);
+        app.handle_config_actions(&ctx, vec![ConfigAction::Revert]);
         let state = app.config.as_ref().unwrap();
         assert!(!state.is_dirty());
         assert_eq!(state.style("S").unwrap(), &original);
-        assert_ne!(app.config_ui.epoch, epoch, "还原 orphans open pickers");
+        assert_ne!(app.config_ui.epoch, epoch, "Revert orphans open pickers");
         assert_eq!(std::fs::read(&styles_path).unwrap(), before_bytes);
     }
 
@@ -7245,8 +7245,8 @@ Hide
         d.click();
         d.app.handle_config_actions(
             &d.ctx,
-            vec![ConfigAction::还原Scoped(
-                crate::overlay::config_state::还原Scope::Styles,
+            vec![ConfigAction::RevertScoped(
+                crate::overlay::config_state::RevertScope::Styles,
             )],
         );
         assert_eq!(d.names().len(), n);
@@ -7263,7 +7263,7 @@ Hide
     #[test]
     fn auto_detect_bar_reload_drops_tags_keeps_new_styles() {
         let mut d = detect_app(&detect_filter());
-        // The bottom-bar 重新载入 re-reads the filter from the game folder.
+        // The bottom-bar Reload re-reads the filter from the game folder.
         let game = d.app.game_dir.clone().unwrap();
         std::fs::create_dir_all(&game).unwrap();
         std::fs::write(game.join(d.app.settings.filter_name()), &d.text).unwrap();
@@ -7273,7 +7273,7 @@ Hide
         assert!(d.app.changed_on_disk.is_empty());
         assert_eq!(
             super::bar_reload_target(super::ShellTab::Config, &d.app.changed_on_disk),
-            super::Bar重新载入::Shared
+            super::BarReload::Shared
         );
         d.app.reload_pressed();
         // Tags go with the rule edits; the new styles are CONFIG edits and stay pending.
@@ -7356,7 +7356,7 @@ Hide
         for n in ["C", "D", "E", "F"] {
             assert_eq!(c.style(n).unwrap().action, StyleAction::Hide, "{n}");
         }
-        app.config_ui.revert_scope = crate::overlay::config_state::还原Scope::Styles;
+        app.config_ui.revert_scope = crate::overlay::config_state::RevertScope::Styles;
         app.config_ui.revert_armed = true;
         app.dispatch_popup(&ctx, Popup::DiscardConfig, 0);
         let c = app.config.as_ref().unwrap();
@@ -7443,8 +7443,8 @@ Hide
                 },
             ],
         );
-        // What the ECONOMY bar 还原 click does.
-        app.config_ui.revert_scope = crate::overlay::config_state::还原Scope::Tiers;
+        // What the ECONOMY bar Revert click does.
+        app.config_ui.revert_scope = crate::overlay::config_state::RevertScope::Tiers;
         app.config_ui.revert_armed = true;
         let spec = app.popup_spec_for(Popup::DiscardConfig);
         assert!(!spec.buttons.is_empty());
@@ -7474,7 +7474,7 @@ Hide
                 },
             ],
         );
-        app.config_ui.revert_scope = crate::overlay::config_state::还原Scope::Styles;
+        app.config_ui.revert_scope = crate::overlay::config_state::RevertScope::Styles;
         app.config_ui.revert_armed = true;
         app.dispatch_popup(&ctx, Popup::DiscardConfig, 0);
         let c = app.config.as_ref().unwrap();
@@ -7657,7 +7657,7 @@ Hide
         let before = app.config.as_ref().unwrap().pending_styles().clone();
 
         // Keep: nothing changes, the arm clears.
-        app.config_ui.reset_armed = Some(还原Scope::Styles);
+        app.config_ui.reset_armed = Some(RevertScope::Styles);
         assert_eq!(
             shell::active_popup(app.popup_flags(false)),
             Some(Popup::ResetStyles)
@@ -7667,7 +7667,7 @@ Hide
         assert_eq!(*app.config.as_ref().unwrap().pending_styles(), before);
 
         // Reset: built-ins back, custom kept, row collapsed, still pending.
-        app.config_ui.reset_armed = Some(还原Scope::Styles);
+        app.config_ui.reset_armed = Some(RevertScope::Styles);
         app.dispatch_popup(&ctx, Popup::ResetStyles, 0);
         let state = app.config.as_ref().unwrap();
         assert!(state.styles_at_defaults());
@@ -7678,14 +7678,14 @@ Hide
 
         // Tiers likewise.
         assert!(!app.config.as_ref().unwrap().tiers_at_defaults());
-        app.config_ui.reset_armed = Some(还原Scope::Tiers);
+        app.config_ui.reset_armed = Some(RevertScope::Tiers);
         assert_eq!(
             shell::active_popup(app.popup_flags(false)),
             Some(Popup::ResetTiers)
         );
         app.dispatch_popup(&ctx, Popup::ResetTiers, 1);
         assert!(!app.config.as_ref().unwrap().tiers_at_defaults());
-        app.config_ui.reset_armed = Some(还原Scope::Tiers);
+        app.config_ui.reset_armed = Some(RevertScope::Tiers);
         app.dispatch_popup(&ctx, Popup::ResetTiers, 0);
         assert!(app.config.as_ref().unwrap().tiers_at_defaults());
         assert_eq!(app.config_ui.reset_armed, None);
@@ -7731,7 +7731,7 @@ Hide
             .as_mut()
             .unwrap()
             .stage_add_economy(&crate::overlay::rules::tests_econ_body(3));
-        // 还原 opens the popup and drops nothing yet.
+        // Revert opens the popup and drops nothing yet.
         app.economy_revert_pressed();
         assert!(app.config_ui.revert_armed);
         assert!(app.working.as_ref().unwrap().economy_staged());
@@ -7791,7 +7791,7 @@ Hide
         let (mut app, ctx) = popup_app(RULES);
         app.run_row_actions(vec![RowAction::AddRule]);
         let before = app.working.as_ref().unwrap().rows().len();
-        // What the RULES bar 还原 click does: arm only.
+        // What the RULES bar Revert click does: arm only.
         app.revert_rules_armed = true;
         assert_eq!(
             shell::active_popup(app.popup_flags(false)),
@@ -7833,7 +7833,7 @@ Hide
         assert!(app.rules_revert_live());
     }
 
-    /// WR-03 / WR-04: the RULES 还原 button is live exactly when its popup opens. A staged
+    /// WR-03 / WR-04: the RULES Revert button is live exactly when its popup opens. A staged
     /// economy op alone (ECONOMY's) leaves both off, and Discard keeps it.
     #[test]
     fn rules_revert_button_and_popup_share_one_predicate() {
@@ -8163,7 +8163,7 @@ Hide
 
     // ---- game folder pick ----
 
-    use crate::overlay::config_state::还原Scope;
+    use crate::overlay::config_state::RevertScope;
     use crate::overlay::config_view::ConfigAction;
     use crate::overlay::shell::{self, ShellTab, StatusInputs};
     use crate::skin::widgets as w;
@@ -8285,7 +8285,7 @@ Hide
         assert_eq!(v["keep_me"], 7);
         assert!(app.pending_folder.is_none());
         let config_edits = app.config.as_ref().map_or(0, |c| {
-            c.scope_dirty_count(还原Scope::Styles) + c.scope_dirty_count(还原Scope::Tiers)
+            c.scope_dirty_count(RevertScope::Styles) + c.scope_dirty_count(RevertScope::Tiers)
         });
         assert_eq!(config_edits, 0, "CONFIG is never marked dirty");
         assert!(app.sound_dir_stale);
@@ -8842,7 +8842,7 @@ Hide
             std::fs::write(&file, keys.to_string()).unwrap();
         };
 
-        // ff-settings.json now names another filter: 重新载入 opens it.
+        // ff-settings.json now names another filter: Reload opens it.
         select("other.filter");
         app.reload();
         assert_eq!(app.settings.filter_name(), "other.filter");
@@ -9294,7 +9294,7 @@ Hide
         assert!(app.applicable_dirty());
         assert!(app.quit_dirty());
         let c = app.config.as_ref().unwrap();
-        assert_eq!(c.scope_dirty_count(还原Scope::Styles), 1);
+        assert_eq!(c.scope_dirty_count(RevertScope::Styles), 1);
         assert!(!c.styles_dirty());
         // Under Fallback with unused tier edits, a hotkey edit is still work Apply writes.
         app.settings.price_source = Some("fallback".to_string());
@@ -9397,7 +9397,7 @@ Hide
         assert_eq!(pending_hotkey(&app), Some(CTRL_ALT_K));
         let c = app.config.as_ref().unwrap();
         assert!(c.hotkey_dirty() && c.is_dirty());
-        assert_eq!(c.scope_dirty_count(还原Scope::Styles), 1);
+        assert_eq!(c.scope_dirty_count(RevertScope::Styles), 1);
     }
 
     #[test]
@@ -9521,7 +9521,7 @@ Hide
         assert!(app.capture.is_none());
         // A popup opening.
         let (mut app, _ctx) = capturing_app();
-        app.config_ui.reset_armed = Some(还原Scope::Styles);
+        app.config_ui.reset_armed = Some(RevertScope::Styles);
         app.end_interrupted_capture(false);
         assert!(app.capture.is_none());
         // Losing focus after having it.
