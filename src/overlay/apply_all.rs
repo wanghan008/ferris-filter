@@ -774,7 +774,7 @@ mod tests {
             policy: PriceSourcePolicy::Auto,
         };
         let r = prepare(fx.root.path(), Some(&cfg), Some(bad), false);
-        assert!(matches!(r, Err(ApplyAllError::Invalid(ref m)) if m.contains("grammar")));
+        assert!(matches!(r, Err(ApplyAllError::Invalid(ref m)) if m.contains("语法错误")));
 
         // (iii) styled text unavailable.
         let nostyle = FilterInput {

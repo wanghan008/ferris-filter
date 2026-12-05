@@ -887,7 +887,7 @@ mod tests {
             dropped_styles_message(2, 5),
             "已移除 2 条规则的样式关联，因为这些样式已不存在（首条规则：5）。"
         );
-        assert!(styles_unavailable_message("x").ends_with(": x"));
+        assert!(styles_unavailable_message("x").ends_with("：x"));
         assert_eq!(
             failed_styles_message(1, 4, "bad header"),
             "无法更新规则 4 的样式（bad header）；该规则将保留当前动作。"

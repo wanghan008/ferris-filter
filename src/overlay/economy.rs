@@ -221,7 +221,7 @@ mod tests {
         };
         assert!(!outcome.is_failure());
         assert!(
-            outcome.message().to_ascii_uppercase().contains("APPLY"),
+            outcome.message().contains("应用"),
             "success must name Apply; got: {}",
             outcome.message()
         );

@@ -334,7 +334,7 @@ pub fn filter_name_hint(list: &[String], draft: &str) -> Option<String> {
         return Some(problem.to_string());
     }
     if settings::contains_name(list, &name) {
-        return Some("That file already exists".to_string());
+        return Some("该文件已存在".to_string());
     }
     None
 }
@@ -889,12 +889,12 @@ fn styles_table_header(ui: &mut egui::Ui) {
     let (rect, _) = ui.allocate_exact_size(vec2(width, HEADER_HEIGHT), egui::Sense::hover());
     let painter = ui.painter();
     for (tag, text, col, right) in [
-        ("head-vis", "Visibility", cols.vis, false),
-        ("head-name", "Name", cols.name, false),
-        ("head-icon", "Icon", cols.icon, false),
-        ("head-preview", "Preview", cols.preview, false),
+        ("head-vis", "可见性", cols.vis, false),
+        ("head-name", "名称", cols.name, false),
+        ("head-icon", "图标", cols.icon, false),
+        ("head-preview", "预览", cols.preview, false),
         // Right-aligned over the arrows, which hug the table's right edge.
-        ("head-order", "Order", cols.order, true),
+        ("head-order", "顺序", cols.order, true),
     ] {
         let cell = col.rect(rect);
         let galley = painter.layout_no_wrap(text.to_owned(), regular(14.0), pal::MUTED);
@@ -1057,7 +1057,7 @@ fn show_styles(
     strictness_row(ui, state, actions);
     ui.add_space(8.0);
     if !builtin.is_empty() {
-        let heading = group_heading(ui, "Built-in");
+        let heading = group_heading(ui, "内置");
         probe("builtin-heading", heading.rect);
         styles_table_header(ui);
         for (i, name) in builtin.iter().enumerate() {
@@ -1069,7 +1069,7 @@ fn show_styles(
     }
     // Always drawn, so Add style is reachable before the first custom style exists.
     ui.horizontal(|ui| {
-        let heading = group_heading(ui, "Custom");
+        let heading = group_heading(ui, "自定义");
         probe("custom-heading", heading.rect);
         ui.with_layout(Layout::right_to_left(Align::Center), |ui| {
             let add = crate::skin::widgets::ff_button(ui, &skin, "+ 添加样式", 124.0);
@@ -1826,7 +1826,7 @@ mod tests {
         let body = &src[src.find("pub fn show_sections(").unwrap()..];
         let body = &body[..body.find("\n}\n").unwrap()];
         let filter = body.find("show_filter(").unwrap();
-        let overlay = body.find("section_title(ui, ctx, \"Overlay\")").unwrap();
+        let overlay = body.find("section_title(ui, ctx, \"覆盖层\")").unwrap();
         let styles = body.find("show_styles(").unwrap();
         assert!(filter < overlay && overlay < styles);
     }
@@ -1935,13 +1935,13 @@ mod tests {
     fn reload_toggle_text_is_fixed_ascii_and_renders_quietly() {
         assert_eq!(RELOAD_TOGGLE_LABEL, "应用后在游戏中重新载入过滤器");
         assert!(RELOAD_TOGGLE_CAPTION.contains("/reloaditemfilter"));
-        assert!(RELOAD_TOGGLE_CAPTION.contains("已在游戏中选择"));
+        assert!(RELOAD_TOGGLE_CAPTION.contains("请先在游戏中选中此过滤器"));
         assert!(RELOAD_TOGGLE_CAPTION.contains("关闭聊天框"));
         assert!(RELOAD_TOGGLE_TIP.contains("命令已发送"));
-        assert!(RELOAD_TOGGLE_TIP.contains("administrator"));
+        assert!(RELOAD_TOGGLE_TIP.contains("管理员"));
         assert!(RELOAD_TOGGLE_TIP.contains(super::super::apply::RELOAD_INSTRUCTION));
-        assert!(RELOAD_TOGGLE_TIP.is_ascii());
-        assert!(RELOAD_TOGGLE_CAPTION.is_ascii() && RELOAD_TOGGLE_LABEL.is_ascii());
+        assert!(RELOAD_TOGGLE_TIP.contains("无法确认游戏是否实际执行"));
+        assert!(RELOAD_TOGGLE_CAPTION.contains("/reloaditemfilter") && RELOAD_TOGGLE_LABEL.contains("重新载入"));
         let (_d, state) = loaded();
         let users = HashMap::new();
         let refs = BTreeSet::new();
@@ -1993,7 +1993,7 @@ mod tests {
         );
         assert_eq!(
             filter_name_hint(&list, "DYNAMIC").as_deref(),
-            Some("That file already exists")
+            Some("该文件已存在")
         );
         assert_eq!(
             filter_name_hint(&list, "a/b").as_deref(),
@@ -3546,7 +3546,7 @@ mod tests {
             shape_texts(&clipped.shape, &mut texts);
         }
         out.drop_without_applying_deltas();
-        for label in ["Visibility", "Label", "字体大小", "掉落音效"] {
+        for label in ["可见性", "名称", "字体大小", "掉落音效"] {
             assert!(
                 texts.iter().any(|t| t == label),
                 "missing {label}: {texts:?}"
@@ -3641,7 +3641,7 @@ mod tests {
         let (_d, state) = loaded();
         let (ctx, _) = headless();
         let mut cfg = expanded("kite");
-        assert_eq!(MINIMAP_SIZES, ["Large", "Medium", "Small"]);
+        assert_eq!(MINIMAP_SIZES, ["大", "中", "小"]);
         let r = render_probes(&state, &mut cfg, "ed-mm-size")[0];
         for (i, size) in [(0, 0u8), (1, 1)] {
             let acts = click_styles(

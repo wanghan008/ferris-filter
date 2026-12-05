@@ -1517,7 +1517,7 @@ mod tests {
         s.set_tier_text("S", "5");
         let rows = s.tier_rows();
         let srow = &rows[0];
-        assert_eq!(srow.error.as_deref(), Some("Must be higher than A (20)."));
+        assert_eq!(srow.error.as_deref(), Some("必须高于 A（20）。"));
         assert!(srow.edge && rows[1].edge);
         assert!(!rows[2].edge);
         assert!(!s.can_apply());
@@ -1655,7 +1655,7 @@ mod tests {
         s.set_tier_text("S", "5");
         let e = s.prepare_write().unwrap_err();
         assert!(matches!(e, ConfigApplyError::Invalid(_)));
-        assert!(e.message().starts_with("Config not applied: "));
+        assert!(e.message().starts_with("配置未应用："));
         assert_eq!(fs::read(dir.path().join("tiers.json")).unwrap(), before);
     }
 

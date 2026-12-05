@@ -185,7 +185,7 @@ mod tests {
         );
         assert_eq!(
             OWNERSHIP,
-            "The game art and fonts belong to their owners. FerrisFilter is a free third-party tool for Path of Exile 2 players."
+            "游戏美术资源和字体归其各自所有者所有。FerrisFilter 是面向 Path of Exile 2 玩家提供的免费第三方工具。"
         );
         assert_eq!(CREDITS[0], "游戏美术与字体：Grinding Gear Games");
         assert_eq!(CREDITS[1], "Fontin 字体：exljbris");
@@ -235,8 +235,8 @@ mod tests {
             captions,
             [
                 "检查更新",
-                "Checking…",
-                "Downloading…",
+                "正在检查…",
+                "正在下载…",
                 "安装 0.8.0 并退出"
             ]
         );
