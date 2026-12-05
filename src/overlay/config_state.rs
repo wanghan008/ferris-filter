@@ -900,7 +900,7 @@ pub fn delete_confirm_text(name: &str, users: usize) -> String {
         n => format!("{n} 条规则使用此样式。 "),
     };
     format!(
-        "{prefix}Rules using \"{name}\" 将保留当前动作，但会在下次点击“应用”时解除样式关联。"
+        "{prefix}使用样式 \"{name}\" 将保留当前动作，但会在下次点击“应用”时解除样式关联。"
     )
 }
 
@@ -1708,10 +1708,10 @@ mod tests {
     fn message_copy() {
         assert_eq!(
             delete_confirm_text("kite", 0),
-            "Rules using \"kite\" keep their current actions but lose their style link on the next Apply."
+            "使用样式 \"kite\" keep their current actions but lose their style link on the next Apply."
         );
-        assert!(delete_confirm_text("kite", 3).starts_with("3 rules use this style. Rules using"));
-        assert!(delete_confirm_text("kite", 1).starts_with("1 rule uses this style. Rules using"));
+        assert!(delete_confirm_text("kite", 3).starts_with("3 rules use this style. 使用样式"));
+        assert!(delete_confirm_text("kite", 1).starts_with("1 rule uses this style. 使用样式"));
         assert_eq!(
             config_warning("kite"),
             "config.json uses \"kite\", 因此在重新添加该样式或修改相关规则之前，ferrisfilter generate 将无法运行。"
