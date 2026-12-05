@@ -72,7 +72,7 @@ fn pick_dropdown<T: PartialEq + Clone>(
 const NO_CONDITIONS: &str = "没有条件：此规则匹配所有物品。";
 const BAD_TEXT_HINT: &str = "值中不能包含引号或控制字符";
 const WHOLE_NUMBER_HINT: &str = "请输入整数";
-const MIN_GT_MAX_HINT: &str = "min > max";
+const MIN_GT_MAX_HINT: &str = "最小值不能大于最大值";
 
 /// Everything the body needs about the expanded row, borrowed for one frame.
 pub struct BodyCtx<'a> {
@@ -482,7 +482,7 @@ pub fn conditions_group(
     let present = conditions::present_entries(&lines, &pending_kws, any_pending_defences(list, id));
     let mut picked = None;
     let skin = crate::skin::of(ui.ctx());
-    widgets_skin::ff_field_row(ui, 0, "Conditions", None, |ui| {
+    widgets_skin::ff_field_row(ui, 0, "条件", None, |ui| {
         let btn = widgets_skin::ff_button_ex(ui, &skin, "+ 添加条件", 132.0, ctx.editable, false);
         picked = picker_popup(
             ui,
@@ -1295,8 +1295,8 @@ pub(crate) fn picker_popup(
     let width = (ui.clip_rect().width() - 16.0).clamp(240.0, 440.0);
     let ctx = ui.ctx().clone();
     let hint_text = match groups.first().and_then(|g| g.1.first()) {
-        Some(ConditionEntry::Keyword(k)) if k.kind == Kind::Action => "Find an action\u{2026}",
-        _ => "Find a condition\u{2026}",
+        Some(ConditionEntry::Keyword(k)) if k.kind == Kind::Action => "查找动作\u{2026}",
+        _ => "查找条件\u{2026}",
     };
     let inner = egui::Popup::from_toggle_button_response(button)
         .close_behavior(egui::PopupCloseBehavior::CloseOnClickOutside)
@@ -3305,7 +3305,7 @@ pub fn style_section(
     let show_rows = shows_action_rows(&ctx.row.style);
     let skin = crate::skin::of(ui.ctx());
     let mut row_idx = 0;
-    widgets_skin::ff_field_row(ui, row_idx, "Style", None, |ui| {
+    widgets_skin::ff_field_row(ui, row_idx, "样式", None, |ui| {
         ui.add_enabled_ui(ctx.editable, |ui| {
             if let Some(p) = style_picker(ui, ctx)
                 && let Some(a) = style_pick_action(id, &ctx.row.style, p)
@@ -6454,7 +6454,7 @@ mod tests {
             seen = rendered_text(&ctx, &wf, &mut list);
         }
         assert!(seen.contains("Between"), "{seen}");
-        assert!(!seen.contains("min > max"), "{seen}");
+        assert!(!seen.contains("最小值不能大于最大值"), "{seen}");
     }
 
     #[test]
@@ -6499,7 +6499,7 @@ mod tests {
             assert!(click_step(&ctx, &mut wf, &mut list, &cat, None).is_empty());
             seen = rendered_text(&ctx, &wf, &mut list);
         }
-        assert!(seen.contains("min > max"), "{seen}");
+        assert!(seen.contains("最小值不能大于最大值"), "{seen}");
         assert_eq!(wf.text(), before);
     }
 
