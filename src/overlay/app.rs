@@ -4668,7 +4668,7 @@ mod tests {
         let (t, root) = root_with_game_folder(None);
         let docs = PathBuf::from("D");
         let got = super::startup_game_dir_from(&root, None, || Some(docs.clone()));
-        assert_eq!(got, Some(docs.join("My Games 文件夹").join("Path of Exile 2")));
+        assert_eq!(got, Some(docs.join("My Games").join("Path of Exile 2")));
         assert_eq!(std::fs::read_dir(t.path()).unwrap().count(), 0);
     }
 
@@ -5482,7 +5482,7 @@ mod tests {
         let filter = std::fs::read(&rig.path).unwrap();
         let r = rig.apply(false);
         match r.outcome {
-            AllOutcome::Failed(m) => assert!(m.starts_with("Apply refused"), "{m}"),
+            AllOutcome::Failed(m) => assert!(m.starts_with("应用被拒绝"), "{m}"),
             other => panic!("{other:?}"),
         }
         assert!(r.changed.is_empty());
@@ -5803,7 +5803,7 @@ mod tests {
         let mut working = WorkingFilter::from_text(loaded.text());
         let (outcome, _, reload) = apply_working(dir.path(), &mut loaded, &mut working);
         match outcome {
-            ApplyOutcome::Failed(m) => assert!(m.starts_with("Apply refused"), "{m}"),
+            ApplyOutcome::Failed(m) => assert!(m.starts_with("应用被拒绝"), "{m}"),
             other => panic!("{other:?}"),
         }
         assert!(!reload);
@@ -5991,9 +5991,7 @@ mod tests {
         let mut working = working_with_styles(root.path(), loaded.text());
         let (_, extras, _) = apply_working(root.path(), &mut loaded, &mut working);
         assert!(
-            extras.contains(
-                "Removed the style link from 1 rule whose style no longer exists (first: rule 2)."
-            ),
+            extras.contains("已移除 1 条规则的样式关联，因为该样式已不存在（首条规则：2）。"),
             "{extras}"
         );
         let written = std::fs::read_to_string(&path).unwrap();
@@ -6016,7 +6014,7 @@ mod tests {
         let (outcome, _, reload) = apply_working(root.path(), &mut loaded, &mut working);
         match outcome {
             ApplyOutcome::Failed(m) => assert!(
-                m.starts_with("The styles could not be read, so styled rules")
+                m.starts_with("无法读取样式文件")
                     && m.contains("styles.json"),
                 "{m}"
             ),
@@ -6559,7 +6557,7 @@ Hide
         let spec = app.popup_spec_for(Popup::ChangedOnDisk);
         assert!(
             spec.body
-                .contains("Fix the tier errors to overwrite instead."),
+                .contains("请先修复等级错误，再进行覆盖。"),
             "{}",
             spec.body
         );
@@ -7165,7 +7163,7 @@ Hide
         d.click();
         let (text, kind) = d.msg().unwrap();
         assert_eq!(kind, w::StatusKind::Ok, "{text}");
-        assert_eq!(text, "Auto Detect: 3 styles, 6 rules tagged");
+        assert_eq!(text, "自动检测：新增 3 个样式，为 6 条规则添加了样式标记");
         assert_eq!(
             std::fs::read(d.dir.path().join("styles.json")).unwrap(),
             before
@@ -7195,7 +7193,7 @@ Hide
         d.click();
         assert_eq!(
             d.msg(),
-            Some(("Auto Detect: nothing new".to_string(), w::StatusKind::Info))
+            Some(("自动检测：没有发现新内容".to_string(), w::StatusKind::Info))
         );
         assert_eq!(d.app.working.as_ref().unwrap().text(), text);
         assert_eq!(d.names(), names);
@@ -7765,8 +7763,8 @@ Hide
             Some(Popup::DiscardConfig)
         );
         let spec = app.popup_spec_for(Popup::DiscardConfig);
-        assert_eq!(spec.title, "Discard economy changes?");
-        assert_eq!(spec.body, "Discard the staged economy section change?");
+        assert_eq!(spec.title, "放弃经济设置更改？");
+        assert_eq!(spec.body, "放弃暂存的经济区块更改？");
         // Keep editing keeps it.
         app.dispatch_popup(&ctx, Popup::DiscardConfig, 1);
         assert!(!app.config_ui.revert_armed);
@@ -7999,7 +7997,7 @@ Hide
         assert_eq!(app.settings.saved_league(), Some("Runes of Aldur"));
         let (msg, problem) = app.config_message.clone().unwrap();
         assert!(
-            msg.starts_with("Could not save ff-settings.json: "),
+            msg.starts_with("无法保存 ff-settings.json："),
             "{msg}"
         );
         assert!(problem);
@@ -8871,7 +8869,7 @@ Hide
         assert!(
             app.config_message
                 .as_ref()
-                .is_some_and(|(m, err)| *err && m.starts_with("Could not save ff-settings.json"))
+                .is_some_and(|(m, err)| *err && m.starts_with("无法保存 ff-settings.json"))
         );
         app.set_price_source(false);
         assert_eq!(
@@ -8932,7 +8930,7 @@ Hide
         app.leagues.inject(ListState::Loaded(six_leagues()));
         assert_eq!(
             ended(&app).as_deref(),
-            Some("Fate of the Vaal is no longer on poe.ninja; pick a league")
+            Some("Fate of the Vaal 已不再出现在 poe.ninja，请重新选择赛季")
         );
         app.settings.price_source = Some("fallback".to_string());
         assert_eq!(ended(&app), None);
@@ -9092,7 +9090,7 @@ Hide
             Some("Ctrl+Alt+K")
         );
         assert!(
-            r.extras.ends_with(" Show / hide is now Ctrl+Alt+K."),
+            r.extras.ends_with("显示/隐藏快捷键已更改为 Ctrl+Alt+K。"),
             "{}",
             r.extras
         );
@@ -9245,7 +9243,7 @@ Hide
         assert_eq!(app.hotkey_base(), Some(crate::overlay::chord::DEFAULT));
         let (text, _) = app.apply_message.clone().unwrap();
         assert!(
-            text.ends_with(" Show / hide is now Ctrl+Shift+Z."),
+            text.ends_with("显示/隐藏快捷键已更改为 Ctrl+Shift+Z。"),
             "{text}"
         );
 
