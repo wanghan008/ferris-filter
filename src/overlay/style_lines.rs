@@ -164,7 +164,7 @@ pub(crate) const MINIMAP_OFF_TIP: &str = "关闭：不设置小地图图标。�
 pub(crate) const BEAM_ON_TIP: &str = "开启：使用此光束效果。取消勾选则不写入光束效果行。";
 pub(crate) const BEAM_OFF_TIP: &str = "关闭：不设置光束效果。勾选后可选择光束。";
 pub(crate) const SOUND_ON_TIP: &str = "开启：使用此提示音。取消勾选则不写入提示音行。";
-pub(crate) const SOUND_OFF_TIP: &str = "Off: no alert sound line. Tick to set a sound.";
+pub(crate) const SOUND_OFF_TIP: &str = "关闭：不设置提示音。勾选后可选择声音。";
 pub(crate) const DROP_ON_TIP: &str =
     "On: Silent or Normal drop sound. Untick to write no drop sound line.";
 pub(crate) const DROP_OFF_TIP: &str =
@@ -271,7 +271,7 @@ pub fn show(
     let mut out = Vec::new();
     ui.spacing_mut().item_spacing = vec2(0.0, 0.0);
 
-    ff_field_row_line(ui, n, "Visibility", None, |ui| {
+    ff_field_row_line(ui, n, "显示状态", None, |ui| {
         let mut sel = match view.visibility {
             Vis::Show => 0,
             Vis::Hide => 1,
@@ -295,7 +295,7 @@ pub fn show(
         }
     });
 
-    ff_field_row_line(ui, n, "Label", None, |ui| {
+    ff_field_row_line(ui, n, "标签", None, |ui| {
         let (rect, _) =
             ui.allocate_exact_size(vec2(ui.available_width(), 44.0), egui::Sense::hover());
         ed::ff_item_label(ui.painter(), rect, "物品名称", label_look(view, true));
@@ -355,10 +355,10 @@ fn font_line(
     n: &mut usize,
     out: &mut Vec<StyleIntent>,
 ) {
-    ff_field_row_line(ui, n, "Font size", Some(FONT_TIP), |ui| {
+    ff_field_row_line(ui, n, "字体大小", Some(FONT_TIP), |ui| {
         ui.spacing_mut().item_spacing.x = 8.0;
         let mut on = view.font.is_some();
-        let check = crate::skin::widgets::ff_check(ui, skin, &mut on, "Font size");
+        let check = crate::skin::widgets::ff_check(ui, skin, &mut on, "字体大小");
         probe("ed-font-check", check.rect);
         let check = check.on_hover_text(if view.font.is_some() {
             FONT_ON_TIP
@@ -389,7 +389,7 @@ fn font_line(
                         &mut v,
                         1.0..=45.0,
                         1.0,
-                        "Font size",
+                        "字体大小",
                         |v| format!("{v:.0}"),
                     )
                 })
