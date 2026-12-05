@@ -31,7 +31,7 @@ pub const APP_DESCRIPTION: &str = "Path of Exile 2 战利品过滤器编辑器";
 pub const DISCLAIMER: &str =
     "本工具与 Grinding Gear Games 无关联，也未获得其认可。";
 /// Who owns the art and fonts.
-pub const OWNERSHIP: &str = "The game art and fonts belong to their owners. FerrisFilter is a free third-party tool for Path of Exile 2 players.";
+pub const OWNERSHIP: &str = "游戏美术资源和字体归其各自所有者所有。FerrisFilter 是面向 Path of Exile 2 玩家提供的免费第三方工具。";
 /// Third-party credits, one line each.
 pub const CREDITS: [&str; 3] = [
     "游戏美术与字体：Grinding Gear Games",
