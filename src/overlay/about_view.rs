@@ -26,23 +26,23 @@ pub enum AboutAction {
 }
 
 /// The one-line description under the app name.
-pub const APP_DESCRIPTION: &str = "Loot filter editor for Path of Exile 2";
+pub const APP_DESCRIPTION: &str = "Path of Exile 2 战利品过滤器编辑器";
 /// The non-affiliation disclaimer.
 pub const DISCLAIMER: &str =
-    "This product isn't affiliated with or endorsed by Grinding Gear Games in any way.";
+    "本工具与 Grinding Gear Games 无关联，也未获得其认可。";
 /// Who owns the art and fonts.
-pub const OWNERSHIP: &str = "The game art and fonts belong to their owners. FerrisFilter is a free third-party tool for Path of Exile 2 players.";
+pub const OWNERSHIP: &str = "游戏美术资源和字体归其各自所有者所有。FerrisFilter 是面向 Path of Exile 2 玩家提供的免费第三方工具。";
 /// Third-party credits, one line each.
 pub const CREDITS: [&str; 3] = [
-    "Game art and fonts: Grinding Gear Games",
-    "Fontin typeface: exljbris",
-    "Ferris the crab: Karen Rustad Tölva, public domain",
+    "游戏美术与字体：Grinding Gear Games",
+    "Fontin 字体：exljbris",
+    "Ferris 螃蟹吉祥物：Karen Rustad Tölva（公有领域）",
 ];
 
 /// `Version 0.6` for a build of the release tag, `Version 0.6-dev` past it or with tracked edits
 /// (from `git describe`, set by `build.rs`; the `Cargo.toml` version when built without git).
 pub fn version_text() -> String {
-    format!("Version {}", env!("FF_VERSION"))
+    format!("版本 {}", env!("FF_VERSION"))
 }
 
 /// The exact `git describe` of the build (`v0.6-3-gabc1234-dirty`), shown on hover of a `-dev`
@@ -107,12 +107,12 @@ pub fn about_tab(ui: &mut egui::Ui, skin: &Skin, view: &UpdateView) -> Option<Ab
         col.allocate_exact_size(vec2(112.0, 112.0 * th as f32 / tw as f32), Sense::hover());
     crate::skin::slice::paint_image(col.painter(), &skin.ferris_about, rect, Color32::WHITE);
     resp.widget_info(|| {
-        egui::WidgetInfo::labeled(egui::WidgetType::Label, true, "Ferris the crab")
+        egui::WidgetInfo::labeled(egui::WidgetType::Label, true, "Ferris 螃蟹")
     });
     col.add_space(8.0);
     let version = col.label(text(&version_text(), 14.0, pal::MUTED));
     if env!("FF_VERSION").ends_with("-dev") && !GIT_DESCRIBE.is_empty() {
-        version.on_hover_text(format!("Unreleased build ({GIT_DESCRIBE})"));
+        version.on_hover_text(format!("未发布构建版本（{GIT_DESCRIBE}）"));
     }
     col.add_space(8.0);
     let button = w::ff_button_ex(&mut col, skin, &view.caption, 240.0, view.enabled, false);
@@ -134,7 +134,7 @@ pub fn about_tab(ui: &mut egui::Ui, skin: &Skin, view: &UpdateView) -> Option<Ab
             text(crate::skin::REPO_LINK_TEXT, 15.0, pal::GOLD),
             crate::skin::REPO_URL,
         )
-        .on_hover_text("Open the repository in your browser.");
+        .on_hover_text("在浏览器中打开项目仓库。");
     }
     col.add_space(16.0);
     let (strip, _) = col.allocate_exact_size(vec2(area.width(), 3.0), Sense::hover());
@@ -178,27 +178,27 @@ mod tests {
 
     #[test]
     fn copy_matches_the_spec() {
-        assert_eq!(APP_DESCRIPTION, "Loot filter editor for Path of Exile 2");
+        assert_eq!(APP_DESCRIPTION, "Path of Exile 2 战利品过滤器编辑器");
         assert_eq!(
             DISCLAIMER,
-            "This product isn't affiliated with or endorsed by Grinding Gear Games in any way."
+            "本工具与 Grinding Gear Games 无关联，也未获得其认可。"
         );
         assert_eq!(
             OWNERSHIP,
-            "The game art and fonts belong to their owners. FerrisFilter is a free third-party tool for Path of Exile 2 players."
+            "游戏美术资源和字体归其各自所有者所有。FerrisFilter 是面向 Path of Exile 2 玩家提供的免费第三方工具。"
         );
-        assert_eq!(CREDITS[0], "Game art and fonts: Grinding Gear Games");
-        assert_eq!(CREDITS[1], "Fontin typeface: exljbris");
+        assert_eq!(CREDITS[0], "游戏美术与字体：Grinding Gear Games");
+        assert_eq!(CREDITS[1], "Fontin 字体：exljbris");
         assert_eq!(
             CREDITS[2],
-            "Ferris the crab: Karen Rustad Tölva, public domain"
+            "Ferris 螃蟹吉祥物：Karen Rustad Tölva（公有领域）"
         );
     }
 
     #[test]
     fn version_text_names_the_build_version() {
         let v = version_text();
-        assert!(v.starts_with("Version "));
+        assert!(v.starts_with("版本 "));
         assert!(v.ends_with(env!("FF_VERSION")));
     }
 
@@ -234,20 +234,20 @@ mod tests {
         assert_eq!(
             captions,
             [
-                "Check for updates",
-                "Checking…",
-                "Downloading…",
-                "Install 0.8.0 and quit"
+                "检查更新",
+                "正在检查…",
+                "正在下载…",
+                "安装 0.8.0 并退出"
             ]
         );
         let tips: Vec<&str> = views.iter().map(|v| v.tooltip).collect();
         assert_eq!(
             tips,
             [
-                "Look for a newer version on GitHub.",
-                "Asking GitHub.",
-                "Downloading and checking the installer.",
-                "Closes FerrisFilter and starts the installer."
+                "在 GitHub 上检查是否有新版本。",
+                "正在查询 GitHub。",
+                "正在下载并验证安装程序。",
+                "关闭 FerrisFilter 并启动安装程序。"
             ]
         );
         let enabled: Vec<bool> = views.iter().map(|v| v.enabled).collect();

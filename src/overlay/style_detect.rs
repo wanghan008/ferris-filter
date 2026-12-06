@@ -14,7 +14,7 @@ use super::body;
 use super::rules::BodyEntry;
 
 /// Status line for a run that changed nothing.
-pub const NOTHING_NEW: &str = "Auto Detect: nothing new";
+pub const NOTHING_NEW: &str = "自动检测：没有发现新内容";
 
 /// What one Auto Detect click would do.
 #[derive(Debug, Clone, Default, PartialEq)]
@@ -94,7 +94,7 @@ pub fn plan(inputs: &[(BlockId, Vec<BodyEntry>, BlockKeyword)], styles: &StyleSe
 pub fn status_text(new_styles: usize, rules_tagged: usize) -> String {
     let s = if new_styles == 1 { "style" } else { "styles" };
     let r = if rules_tagged == 1 { "rule" } else { "rules" };
-    format!("Auto Detect: {new_styles} {s}, {rules_tagged} {r} tagged")
+    format!("自动检测：新增 {new_styles} 个样式，为 {rules_tagged} 条规则添加了样式标记")
 }
 
 #[cfg(test)]
@@ -300,10 +300,10 @@ mod tests {
 
     #[test]
     fn status_texts() {
-        assert_eq!(status_text(3, 41), "Auto Detect: 3 styles, 41 rules tagged");
-        assert_eq!(status_text(1, 1), "Auto Detect: 1 style, 1 rule tagged");
-        assert_eq!(status_text(0, 12), "Auto Detect: 0 styles, 12 rules tagged");
-        assert_eq!(NOTHING_NEW, "Auto Detect: nothing new");
+        assert_eq!(status_text(3, 41), "自动检测：新增 3 个样式，为 41 条规则添加了样式标记");
+        assert_eq!(status_text(1, 1), "自动检测：新增 1 个样式，为 1 条规则添加了样式标记");
+        assert_eq!(status_text(0, 12), "自动检测：新增 0 个样式，为 12 条规则添加了样式标记");
+        assert_eq!(NOTHING_NEW, "自动检测：没有发现新内容");
     }
 
     #[test]

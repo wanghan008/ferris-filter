@@ -17,9 +17,9 @@ use tray_icon::{Icon, TrayIcon, TrayIconBuilder};
 pub enum OverlayCommand {
     /// Toggle the overlay's visibility (left-click on the icon, D-17).
     Toggle,
-    /// Show the window (tray menu "Show").
+    /// Show the window (tray menu "显示窗口").
     Show,
-    /// End the process (tray menu "Quit" -- D-14: the only exit).
+    /// End the process (tray menu "退出程序" -- D-14: the only exit).
     Quit,
 }
 
@@ -75,8 +75,8 @@ fn load_icon() -> Icon {
 /// module docs.
 pub fn build(tooltip: &str, status_line: Option<&str>) -> Result<TrayHandles, tray_icon::Error> {
     let menu = Menu::new();
-    let show_item = MenuItem::new("Show", true, None);
-    let quit_item = MenuItem::new("Quit", true, None);
+    let show_item = MenuItem::new("显示窗口", true, None);
+    let quit_item = MenuItem::new("退出程序", true, None);
     let show_id = show_item.id().clone();
     let quit_id = quit_item.id().clone();
     menu.append(&show_item)
@@ -207,8 +207,8 @@ mod tests {
     #[test]
     fn set_hotkey_state_without_a_live_tray_does_nothing() {
         let mut handles = TrayHandles::for_test(MenuId::new("show"), MenuId::new("quit"));
-        handles.set_hotkey_state("FerrisFilter — Ctrl+Alt+K to toggle", None);
-        handles.set_hotkey_state("x", Some("FerrisFilter — F5 unavailable: in use"));
+        handles.set_hotkey_state("FerrisFilter — Ctrl+Alt+K 显示/隐藏", None);
+        handles.set_hotkey_state("x", Some("FerrisFilter — F5 不可用：快捷键已被占用"));
         assert!(handles.status_item.is_none());
     }
 }

@@ -50,9 +50,9 @@ impl HotkeyRegistrar for GlobalHotKeyManager {
 }
 
 /// Reason shown when no registrar exists (the manager could not be created).
-const NO_SERVICE: &str = "the hotkey service is unavailable";
+const NO_SERVICE: &str = "快捷键服务不可用";
 /// Reason shown when a chord is owned elsewhere.
-const IN_USE: &str = "in use by another app";
+const IN_USE: &str = "已被其他程序占用";
 
 /// The live show / hide hotkey: which chord is registered (if any), which chord the UI calls the
 /// applied one, and why registration failed. Owns the registrar, so keeping the runtime keeps the
@@ -232,7 +232,7 @@ impl HotkeyRuntime {
     pub fn tooltip(&self) -> String {
         match self.failure_line() {
             Some(line) => line,
-            None => format!("FerrisFilter — {} to toggle", self.shown),
+            None => format!("FerrisFilter — 按 {} 显示/隐藏", self.shown),
         }
     }
 
@@ -243,7 +243,7 @@ impl HotkeyRuntime {
         }
         let reason = self.failure.as_deref().unwrap_or(NO_SERVICE);
         Some(format!(
-            "FerrisFilter — {} unavailable: {reason}",
+            "FerrisFilter — {} 不可用：{reason}",
             self.shown
         ))
     }
@@ -331,7 +331,7 @@ mod tests {
         assert_eq!(rt.live_id(), Some(DEFAULT.id()));
         assert_eq!(rt.shown(), DEFAULT);
         assert_eq!(entries(&log), ["register Ctrl+Shift+Z"]);
-        assert_eq!(rt.tooltip(), "FerrisFilter — Ctrl+Shift+Z to toggle");
+        assert_eq!(rt.tooltip(), "FerrisFilter — 按 Ctrl+Shift+Z 显示/隐藏");
         assert_eq!(rt.failure_line(), None);
     }
 
@@ -381,9 +381,9 @@ mod tests {
         let line = rt.failure_line().unwrap();
         assert_eq!(
             line,
-            format!("FerrisFilter — Ctrl+Shift+Z unavailable: {IN_USE}")
+            format!("FerrisFilter — Ctrl+Shift+Z 不可用：{IN_USE}")
         );
-        assert!(line.starts_with("FerrisFilter — Ctrl+Shift+Z unavailable: "));
+        assert!(line.starts_with("FerrisFilter — Ctrl+Shift+Z 不可用："));
         assert_eq!(rt.tooltip(), line);
     }
 
@@ -394,7 +394,7 @@ mod tests {
         assert_eq!(rt.live(), None);
         let line = rt.failure_line().unwrap();
         assert!(
-            line.contains("unavailable: the hotkey service is unavailable"),
+            line.contains("快捷键服务不可用"),
             "{line}"
         );
     }
@@ -414,7 +414,7 @@ mod tests {
         );
         assert_eq!(rt.live(), Some(CTRL_ALT_K));
         assert_eq!(rt.live_id(), Some(CTRL_ALT_K.id()));
-        assert_eq!(rt.tooltip(), "FerrisFilter — Ctrl+Alt+K to toggle");
+        assert_eq!(rt.tooltip(), "FerrisFilter — 按 Ctrl+Alt+K 显示/隐藏");
     }
 
     #[test]
@@ -509,7 +509,7 @@ mod tests {
         assert_eq!(rt.shown(), CTRL_ALT_K);
         assert_eq!(
             rt.failure_line().as_deref(),
-            Some("FerrisFilter — Ctrl+Alt+K unavailable: screenshot mode")
+            Some("FerrisFilter — Ctrl+Alt+K 不可用：screenshot mode")
         );
     }
 }

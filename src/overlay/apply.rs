@@ -21,7 +21,7 @@ use std::path::{Path, PathBuf};
 /// Deliberately ASCII: a -> arrow is not guaranteed to be in the fonts, and this is the one
 /// string whose job is to tell the player how to make their filter take effect, so it does not
 /// get to depend on glyph coverage (an arrow came out as a tofu box in live use, 2026-09-07).
-pub const RELOAD_INSTRUCTION: &str = "Options > Game > Item Filter > Refresh";
+pub const RELOAD_INSTRUCTION: &str = "选项 > 游戏 > 物品过滤器 > 刷新";
 
 /// Whether the filter on disk matches what the last Apply wrote, as far as this overlay session
 /// knows.
@@ -68,7 +68,7 @@ pub enum ApplyOutcome {
 /// (`PITFALLS.md` §1), so a tool that writes silently reads as broken.
 pub fn success_message(written: &Path) -> String {
     format!(
-        "Wrote {}. Reload it in-game: {RELOAD_INSTRUCTION}",
+        "已写入 {}。请在游戏中重新载入：{RELOAD_INSTRUCTION}",
         written.display()
     )
 }
@@ -76,22 +76,22 @@ pub fn success_message(written: &Path) -> String {
 /// The message when the game is not running: the game reads the filter at start, so there is no
 /// reload text and no reason.
 pub fn written_message(written: &Path) -> String {
-    format!("Wrote {}.", written.display())
+    format!("已写入 {}。", written.display())
 }
 
 /// Reason shown when no reload was sent because no game window was found.
-pub const REASON_GAME_NOT_RUNNING: &str = "game not running";
+pub const REASON_GAME_NOT_RUNNING: &str = "游戏未运行";
 /// Reason shown when no reload was sent because the user turned the setting off.
-pub const REASON_SETTING_OFF: &str = "reload setting is off";
+pub const REASON_SETTING_OFF: &str = "已关闭重新载入选项";
 /// Reason shown when no reload was sent because another one is still in flight.
-pub const REASON_BUSY: &str = "a reload is already in progress";
+pub const REASON_BUSY: &str = "重新载入正在进行";
 /// Reason shown when no reload was sent because the overlay window handle is not available, so
 /// the clipboard could not be used safely.
-pub const REASON_NO_WINDOW: &str = "the overlay window is not ready";
+pub const REASON_NO_WINDOW: &str = "覆盖层窗口尚未就绪";
 
 /// Reason shown when sending the reload to the game failed.
 pub fn reason_send_failed(cause: &str) -> String {
-    format!("could not reload in game: {cause}")
+    format!("无法在游戏中重新载入：{cause}")
 }
 
 /// The message after a reload was sent. The wording "Reloaded in game" is the author's choice
@@ -102,12 +102,12 @@ pub fn reason_send_failed(cause: &str) -> String {
 /// `/reloaditemfilter` reloads the filter selected in game, which is not necessarily the file
 /// just written. The CONFIG tooltip and CLAUDE.md say so, and point to the manual Refresh.
 pub fn reloaded_message(written: &Path) -> String {
-    format!("Wrote {}. Reloaded in game", written.display())
+    format!("已写入 {}。已在游戏中重新载入", written.display())
 }
 
 /// The interim message while the reload worker is still typing into the game.
 pub fn reloading_message(written: &Path) -> String {
-    format!("Wrote {}. Reloading in game...", written.display())
+    format!("已写入 {}。正在游戏中重新载入……", written.display())
 }
 
 /// The success message plus the reason no reload was sent; keeps the manual Refresh reminder.
@@ -162,7 +162,7 @@ pub struct FooterActions {
 /// Refusal copy shown after a changed-on-disk refusal, naming every file that changed; RELOAD and
 /// OVERWRITE recover, and their tooltips carry the explanation.
 pub fn changed_on_disk_message(names: &[String]) -> String {
-    format!("Changed on disk since it was loaded: {}.", names.join(", "))
+    format!("文件自加载后已在磁盘上发生更改：{}。", names.join(", "))
 }
 
 /// The start of the Apply message when `styles.json` / `tiers.json` were written ("" when neither
@@ -170,9 +170,9 @@ pub fn changed_on_disk_message(names: &[String]) -> String {
 pub fn config_saved_prefix(styles_written: bool, tiers_written: bool) -> String {
     match (styles_written, tiers_written) {
         (false, false) => String::new(),
-        (true, false) => "Saved styles.json. ".to_string(),
-        (false, true) => "Saved tiers.json. ".to_string(),
-        (true, true) => "Saved styles.json and tiers.json. ".to_string(),
+        (true, false) => "已保存 styles.json。 ".to_string(),
+        (false, true) => "已保存 tiers.json。 ".to_string(),
+        (true, true) => "已保存 styles.json 和 tiers.json。 ".to_string(),
     }
 }
 
@@ -180,38 +180,38 @@ pub fn config_saved_prefix(styles_written: bool, tiers_written: bool) -> String 
 pub fn config_only_message(styles_written: bool, tiers_written: bool) -> String {
     let prefix = config_saved_prefix(styles_written, tiers_written);
     if prefix.is_empty() {
-        "Config already up to date.".to_string()
+        "配置已是最新状态。".to_string()
     } else {
         prefix.trim_end().to_string()
     }
 }
 
 /// Tooltip on RELOAD.
-pub const RELOAD_TOOLTIP: &str = "Discard your edits and load the file from disk.";
+pub const RELOAD_TOOLTIP: &str = "放弃当前编辑并从磁盘重新载入文件。";
 
 /// Tooltip on OVERWRITE.
-pub const OVERWRITE_TOOLTIP: &str = "Replace the file with your edits.";
+pub const OVERWRITE_TOOLTIP: &str = "使用当前编辑内容替换文件。";
 
 /// Status after REVERT.
-pub const REVERTED_MESSAGE: &str = "Reverted to the last applied filter.";
+pub const REVERTED_MESSAGE: &str = "已还原到上次应用的过滤器。";
 
 /// Tooltip on the disabled APPLY button while an enabled rule has a grammar error.
-pub const APPLY_BLOCKED_TOOLTIP: &str = "Fix or disable the rules marked with the red ! first.";
+pub const APPLY_BLOCKED_TOOLTIP: &str = "请先修复或禁用带红色感叹号标记的规则。";
 
 /// The status shown when Apply is refused by the grammar gate.
 pub fn invalid_blocks_message(count: usize, first_rule: usize, first_line: usize) -> String {
     let noun = if count == 1 {
-        "1 enabled rule has a grammar error".to_string()
+        "1 条已启用规则存在语法错误".to_string()
     } else {
-        format!("{count} enabled rules have grammar errors")
+        format!("{count} 条已启用规则存在语法错误")
     };
     format!(
-        "Apply refused: {noun} (first: rule {first_rule}, line {first_line}). Fix them or turn them off."
+        "应用被拒绝：{noun}（首个问题位于规则 {first_rule}，第 {first_line} 行）。请修复这些规则或将其关闭。"
     )
 }
 
 /// The status after + Add rule: the new rule is the first block of the file.
-pub const RULE_ADDED_MESSAGE: &str = "Rule added at the top of the file. Press Apply to save it.";
+pub const RULE_ADDED_MESSAGE: &str = "已在文件顶部添加规则。点击“应用”保存。";
 
 /// The footer's button rules. A missing app root disables everything that touches files; after a
 /// changed-on-disk refusal only RELOAD, OVERWRITE (gated like APPLY) and SYNC remain.
@@ -249,23 +249,21 @@ pub fn footer_actions(
 
 /// The status line for damaged economy markers; also the disabled CONFIG Apply tooltip.
 pub const DAMAGED_MARKERS_MESSAGE: &str =
-    "The economy section markers are damaged. Fix them by hand, then Reload.";
+    "经济区块标记已损坏。请手动修复，然后重新载入。";
 
 /// The overlay's status text for the filter file.
 pub fn filter_state_message(state: FilterState, migrated: bool) -> String {
     let mut text = match state {
-        FilterState::Absent => "The filter does not exist yet. Apply creates it once it has rules \
-             or an economy section."
+        FilterState::Absent => "过滤器文件尚不存在。添加规则或经济区块后，点击“应用”即可创建文件。"
             .to_string(),
-        FilterState::NoSection => "The filter has no economy section.".to_string(),
+        FilterState::NoSection => "过滤器中没有经济区块。".to_string(),
         FilterState::Damaged => DAMAGED_MARKERS_MESSAGE.to_string(),
-        FilterState::HasSection => "Economy section found.".to_string(),
-        FilterState::LoadFailed => "The filter could not be loaded.".to_string(),
+        FilterState::HasSection => "已找到经济区块。".to_string(),
+        FilterState::LoadFailed => "无法加载过滤器。".to_string(),
     };
     if migrated {
         text.push_str(
-            " This is a v0.4 dynamic.filter. It will be converted on the next Apply \
-             (a .ffbak backup of the original is kept).",
+            "这是 v0.4 版本的 dynamic.filter 文件。下次点击“应用”时将自动转换，并保留 .ffbak 原文件备份。"
         );
     }
     text
@@ -279,17 +277,15 @@ pub fn filter_state_message(state: FilterState, migrated: bool) -> String {
 pub fn indicator(state: ApplyState) -> &'static str {
     match state {
         ApplyState::NeverApplied | ApplyState::Unapplied => UNAPPLIED_INDICATOR,
-        ApplyState::Applied => "Filter matches saved rules",
+        ApplyState::Applied => "过滤器与已保存的规则一致",
     }
 }
 
 /// The unapplied indicator's text.
-pub const UNAPPLIED_INDICATOR: &str = "Unapplied changes";
+pub const UNAPPLIED_INDICATOR: &str = "尚未应用的更改";
 
 /// Hover text of the unapplied indicator: what the short message means and what to do.
-pub const UNAPPLIED_INDICATOR_TIP: &str = "The filter on disk does not match these edits yet. \
-     Press Apply to write it; it is then reloaded in game (or use Options > Game > Item Filter > \
-     Refresh).";
+pub const UNAPPLIED_INDICATOR_TIP: &str = "磁盘上的过滤器尚未包含这些更改。点击“应用”写入文件，然后在游戏中重新载入（或使用“选项 > 游戏 > 物品过滤器 > 刷新”）";
 
 /// The hover explanation for an indicator text, if it has one.
 pub fn indicator_tip(text: &str) -> Option<&'static str> {
@@ -297,23 +293,23 @@ pub fn indicator_tip(text: &str) -> Option<&'static str> {
 }
 
 /// Status after REMOVE STYLE: the rule keeps its actions.
-pub const STYLE_REMOVED_STATUS: &str = "Style removed. The actions are now yours to edit.";
+pub const STYLE_REMOVED_STATUS: &str = "样式已移除。现在可以自行编辑这些动作。";
 
 /// Appended to the Apply outcome when styled rules were rewritten (leading space; empty for 0).
 pub fn styled_rules_message(n: usize) -> String {
     match n {
         0 => String::new(),
-        1 => " Updated 1 styled rule.".to_string(),
-        n => format!(" Updated {n} styled rules."),
+        1 => " 已更新 1 条使用样式的规则。".to_string(),
+        n => format!(" 已更新 {n} 条使用样式的规则。"),
     }
 }
 
 /// Footer line for rules whose `# ff:style` names a style that does not exist.
 pub fn unknown_styles_message(count: usize, first_rule: usize) -> String {
     if count == 1 {
-        format!("1 rule uses an unknown style (first: rule {first_rule}).")
+        format!("1 条规则使用了未知样式（首条规则：{first_rule}）。")
     } else {
-        format!("{count} rules use unknown styles (first: rule {first_rule}).")
+        format!("{count} 条规则使用了未知样式（首条规则：{first_rule}）。")
     }
 }
 
@@ -321,11 +317,11 @@ pub fn unknown_styles_message(count: usize, first_rule: usize) -> String {
 pub fn dropped_styles_message(count: usize, first_rule: usize) -> String {
     if count == 1 {
         format!(
-            "Removed the style link from 1 rule whose style no longer exists (first: rule {first_rule})."
+            "已移除 1 条规则的样式关联，因为该样式已不存在（首条规则：{first_rule}）。"
         )
     } else {
         format!(
-            "Removed the style link from {count} rules whose styles no longer exist (first: rule {first_rule})."
+            "已移除 {count} 条规则的样式关联，因为这些样式已不存在（首条规则：{first_rule}）。"
         )
     }
 }
@@ -333,10 +329,10 @@ pub fn dropped_styles_message(count: usize, first_rule: usize) -> String {
 /// Apply-message tail for styled rules whose rewrite was refused; they keep their current actions.
 pub fn failed_styles_message(count: usize, first_rule: usize, err: &str) -> String {
     if count == 1 {
-        format!("Could not update the style of rule {first_rule} ({err}); it keeps its actions.")
+        format!("无法更新规则 {first_rule} 的样式（{err}）；该规则将保留当前动作。")
     } else {
         format!(
-            "Could not update the style of {count} rules (first: rule {first_rule}: {err}); they keep their actions."
+            "无法更新 {count} 条规则的样式（首条规则 {first_rule}：{err}）；这些规则将保留当前动作。"
         )
     }
 }
@@ -344,7 +340,7 @@ pub fn failed_styles_message(count: usize, first_rule: usize, err: &str) -> Stri
 /// Apply refusal when styled rules depend on styles that cannot be read (`styles.json`, or
 /// `styles-default.json` when it is absent; `err` names the file).
 pub fn styles_unavailable_message(err: &str) -> String {
-    format!("The styles could not be read, so styled rules cannot be updated: {err}")
+    format!("无法读取样式文件，因此无法更新使用样式的规则：{err}")
 }
 
 /// Whether anything is waiting for the next Apply: rule edits (or a staged economy op), a style
@@ -406,11 +402,11 @@ pub fn quit_step_shows_confirm(step: QuitStep) -> bool {
     matches!(step, QuitStep::OpenConfirm | QuitStep::KeepConfirm)
 }
 
-pub const QUIT_CONFIRM_TITLE: &str = "Unapplied changes";
-pub const QUIT_APPLY_LABEL: &str = "Apply & quit";
-pub const QUIT_DISCARD_LABEL: &str = "Quit without applying";
-pub const QUIT_CANCEL_LABEL: &str = "Cancel";
-pub const QUIT_DISCARD_TIP: &str = "Unapplied edits are lost";
+pub const QUIT_CONFIRM_TITLE: &str = "尚未应用的更改";
+pub const QUIT_APPLY_LABEL: &str = "应用并退出";
+pub const QUIT_DISCARD_LABEL: &str = "不应用更改并退出";
+pub const QUIT_CANCEL_LABEL: &str = "取消";
+pub const QUIT_DISCARD_TIP: &str = "尚未应用的编辑将会丢失";
 
 /// The RULES footer: APPLY follows the combined state (CONFIG edits alone can make an absent
 /// filter writable), REVERT follows only the rule edits it would discard.
@@ -499,7 +495,7 @@ pub fn tab_label(name: &str, dirty: bool) -> String {
 }
 
 /// Tooltip of the ` *` marker on a tab label.
-pub const OTHER_TAB_DIRTY_TIP: &str = "Unapplied changes on this tab";
+pub const OTHER_TAB_DIRTY_TIP: &str = "此页面有尚未应用的更改";
 
 #[cfg(test)]
 mod tests {
@@ -636,7 +632,7 @@ mod tests {
     fn written_message_has_no_reload_text() {
         let p = Path::new("C:/g/dynamic.filter");
         let m = written_message(p);
-        assert_eq!(m, format!("Wrote {}.", p.display()));
+        assert_eq!(m, format!("已写入 {}。", p.display()));
         assert!(!m.contains("Refresh") && !m.contains("Reload"), "{m}");
     }
 
@@ -645,7 +641,7 @@ mod tests {
         let msg = success_message(Path::new(r"C:\Games\PoE2\dynamic.filter"));
         assert!(msg.contains("dynamic.filter"), "got: {msg}");
         assert!(
-            msg.contains("Options > Game > Item Filter > Refresh"),
+            msg.contains("选项 > 游戏 > 物品过滤器 > 刷新"),
             "the reload instruction must appear verbatim, got: {msg}"
         );
     }
@@ -844,58 +840,58 @@ mod tests {
     fn refusal_and_status_copy() {
         assert_eq!(
             invalid_blocks_message(2, 12, 3),
-            "Apply refused: 2 enabled rules have grammar errors (first: rule 12, line 3). Fix them or turn them off."
+            "应用被拒绝：2 条已启用规则存在语法错误（首个问题位于规则 12，第 3 行）。请修复这些规则或将其关闭。"
         );
-        assert!(invalid_blocks_message(1, 1, 1).contains("1 enabled rule has a grammar error"));
-        assert_eq!(REVERTED_MESSAGE, "Reverted to the last applied filter.");
+        assert!(invalid_blocks_message(1, 1, 1).contains("1 条已启用规则存在语法错误"));
+        assert_eq!(REVERTED_MESSAGE, "已还原到上次应用的过滤器。");
         assert_eq!(
             changed_on_disk_message(&["styles.json".to_string(), "dynamic.filter".to_string()]),
-            "Changed on disk since it was loaded: styles.json, dynamic.filter."
+            "文件自加载后已在磁盘上发生更改：styles.json, dynamic.filter。"
         );
         assert_eq!(config_saved_prefix(false, false), "");
         assert_eq!(
             config_saved_prefix(true, true),
-            "Saved styles.json and tiers.json. "
+            "已保存 styles.json 和 tiers.json。 "
         );
-        assert_eq!(config_only_message(false, true), "Saved tiers.json.");
+        assert_eq!(config_only_message(false, true), "已保存 tiers.json。" );
         assert_eq!(
             config_only_message(false, false),
-            "Config already up to date."
+            "配置已是最新状态。"
         );
-        assert!(RELOAD_TOOLTIP.contains("Discard") && OVERWRITE_TOOLTIP.contains("Replace"));
-        assert!(APPLY_BLOCKED_TOOLTIP.contains("red !"));
+        assert!(RELOAD_TOOLTIP.contains("放弃") && OVERWRITE_TOOLTIP.contains("替换"));
+        assert!(APPLY_BLOCKED_TOOLTIP.contains("红色感叹号"));
         assert_eq!(
             RULE_ADDED_MESSAGE,
-            "Rule added at the top of the file. Press Apply to save it."
+            "已在文件顶部添加规则。点击“应用”保存。"
         );
     }
 
     #[test]
     fn style_messages() {
         assert_eq!(styled_rules_message(0), "");
-        assert_eq!(styled_rules_message(1), " Updated 1 styled rule.");
-        assert_eq!(styled_rules_message(3), " Updated 3 styled rules.");
+        assert_eq!(styled_rules_message(1), " 已更新 1 条使用样式的规则。");
+        assert_eq!(styled_rules_message(3), " 已更新 3 条使用样式的规则。" );
         assert_eq!(
             unknown_styles_message(1, 12),
-            "1 rule uses an unknown style (first: rule 12)."
+            "1 条规则使用了未知样式（首条规则：12）。"
         );
         assert_eq!(
             unknown_styles_message(2, 5),
-            "2 rules use unknown styles (first: rule 5)."
+            "2 条规则使用了未知样式（首条规则：5）。"
         );
         assert_eq!(
             dropped_styles_message(1, 3),
-            "Removed the style link from 1 rule whose style no longer exists (first: rule 3)."
+            "已移除 1 条规则的样式关联，因为该样式已不存在（首条规则：3）。"
         );
         assert_eq!(
             dropped_styles_message(2, 5),
-            "Removed the style link from 2 rules whose styles no longer exist (first: rule 5)."
+            "已移除 2 条规则的样式关联，因为这些样式已不存在（首条规则：5）。"
         );
-        assert!(styles_unavailable_message("x").ends_with(": x"));
+        assert!(styles_unavailable_message("x").ends_with("：x"));
         assert_eq!(
             failed_styles_message(1, 4, "bad header"),
-            "Could not update the style of rule 4 (bad header); it keeps its actions."
+            "无法更新规则 4 的样式（bad header）；该规则将保留当前动作。"
         );
-        assert!(failed_styles_message(2, 3, "e").contains("2 rules (first: rule 3: e)"));
+        assert!(failed_styles_message(2, 3, "e").contains("2 条规则的样式（首条规则 3：e）"));
     }
 }

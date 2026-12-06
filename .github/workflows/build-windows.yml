@@ -1,0 +1,52 @@
+name: Windows x64 build
+
+on:
+  push:
+    branches:
+      - feature/simplified-chinese
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+# Avoid spending runner time on obsolete commits when newer pushes arrive.
+concurrency:
+  group: windows-x64-build-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  build:
+    runs-on: windows-latest
+    timeout-minutes: 90
+    env:
+      CARGO_TERM_COLOR: always
+      CARGO_NET_RETRY: 3
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v4
+
+      - name: Install Rust toolchain
+        # Keep the components declared in rust-toolchain.toml, but skip docs.
+        run: rustup toolchain install --profile minimal
+        shell: bash
+
+      - name: Cache Cargo
+        uses: Swatinem/rust-cache@v2
+        with:
+          cache-targets: true
+
+      - name: Run tests
+        run: cargo test --locked
+        shell: bash
+
+      - name: Build Windows x64
+        run: cargo build --release --locked --bin ff
+        shell: bash
+
+      - name: Upload portable executable
+        uses: actions/upload-artifact@v4
+        with:
+          name: FerrisFilter-Windows-x64-Chinese
+          path: target/release/ff.exe
+          if-no-files-found: error
+          retention-days: 30

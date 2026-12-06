@@ -120,13 +120,13 @@ pub struct OverlayApp {
     /// while currently hidden. Consumed once per frame by [`visibility::advance`].
     toggle_requested: bool,
 
-    /// The tray-Quit confirm ("Unapplied changes") is showing.
+    /// The tray-Quit confirm ("有尚未应用的更改") is showing.
     quit_confirm: bool,
     /// The Quit confirm's only pending work is tier edits Fallback cannot write (refreshed each
     /// frame while it shows): it then offers no Apply & quit.
     quit_tier_edits_only: bool,
 
-    /// The RULES Revert was clicked: the "Discard rule changes?" popup asks first.
+    /// The RULES Revert was clicked: the "放弃规则更改？" popup asks first.
     revert_rules_armed: bool,
 
     /// Apply & quit succeeded; the shutdown runs once the in-game reload worker has finished.
@@ -137,7 +137,7 @@ pub struct OverlayApp {
     /// still get the Unapplied changes popup.
     quit_after_reload: bool,
 
-    /// "Quit without applying" was chosen; the shutdown runs at the top of the next frame.
+    /// "不应用更改并退出" was chosen; the shutdown runs at the top of the next frame.
     quit_next_frame: bool,
 
     /// The show/hide decision -- see `super::visibility` for why this is three states, not two.
@@ -164,7 +164,7 @@ pub struct OverlayApp {
     overwrite_live: bool,
 
     /// The changed-on-disk popup is open. `changed_on_disk` stays non-empty until a reload or an
-    /// overwrite, so "Keep editing" closes the popup through this flag alone; the bottom-bar
+    /// overwrite, so "继续编辑" closes the popup through this flag alone; the bottom-bar
     /// Overwrite slot opens it again.
     changed_popup: bool,
 
@@ -404,14 +404,14 @@ fn fetch_leagues() -> Result<Vec<crate::sync::models::EconomyLeague>, String> {
 /// styles and tiers when loaded (what `apply_all::prepare` will write), else from disk.
 /// Shown when the priced economy body cannot be previewed as a section (nothing is staged).
 const PREVIEW_FAILED_STATUS: &str =
-    "Could not build the economy section preview. Nothing was staged.";
+    "无法生成经济区块预览，未暂存任何更改。";
 
 /// Why a league pick or price-source switch was not saved: the file exists but cannot be used,
 /// and is never replaced (the choice holds for this session).
-const UNUSABLE_SETTINGS_NOT_SAVED: &str = "the file cannot be used, fix or delete it";
+const UNUSABLE_SETTINGS_NOT_SAVED: &str = "无法使用此文件，请修复或删除它";
 
 /// Apply & quit with tier edits pending under Fallback: the window stays open with them kept.
-const UNWRITABLE_TIERS_QUIT_STATUS: &str = "Not quit: tier edits apply only with Live prices. Switch to Live and Apply, or quit without applying.";
+const UNWRITABLE_TIERS_QUIT_STATUS: &str = "未退出：等级调整仅适用于实时价格。请切换到实时价格后点击“应用”，或选择不应用更改并退出。";
 
 fn staged_economy_body(
     root: &Path,
@@ -610,7 +610,7 @@ enum ConfigReload {
     Changed,
 }
 
-/// The load-error view's "Reload from disk" (config failed to load) always retries the config
+/// The load-error view's "从磁盘重新载入" (config failed to load) always retries the config
 /// itself and never touches the filter; the footer RELOAD after a refusal re-reads what changed.
 fn config_reload_plan(config_failed: bool, changed: &[DiskFile]) -> ConfigReload {
     if config_failed || changed.is_empty() {
@@ -672,7 +672,7 @@ fn apply_everything(
     if let Some(c) = config.as_deref_mut()
         && let Err(e) = c.follow_disk()
     {
-        return AllResult::failed(format!("Nothing was applied: {}.", e.trim_end_matches('.')));
+        return AllResult::failed(format!("未应用任何更改：{}。", e.trim_end_matches('.')));
     }
 
     // Styled rules are rewritten on a clone with the pending styles; a failure here happens
@@ -777,11 +777,11 @@ fn apply_everything(
             extras.push_str(" Converted from v0.4.");
         }
         if let Some(backup) = &f.backup {
-            extras.push_str(&format!(" Kept the original as {}.", backup.display()));
+            extras.push_str(&format!(" 原文件已保留为 {}。", backup.display()));
         }
     }
     if let Some(new) = hotkey_saved {
-        extras.push_str(&format!(" Show / hide is now {}.", new.text()));
+        extras.push_str(&format!(" 显示/隐藏快捷键已更改为 {}。", new.text()));
     }
     let filter_written = committed.filter.as_ref().is_some_and(|f| f.written);
     AllResult {
@@ -1094,7 +1094,7 @@ impl EconomyInfo {
             match crate::loader::load_prices_optional(&path.to_string_lossy()) {
                 Ok(Some(p)) if p.items.is_empty() => (
                     0,
-                    Some("prices.json has no priced items.".to_string()),
+                    Some("prices.json 中没有已定价物品。".to_string()),
                     None,
                 ),
                 Ok(Some(p)) => {
@@ -1145,7 +1145,7 @@ fn filter_target(
     match game_dir {
         Some(dir) => Ok(dir.join(name)),
         None => Err(
-            "Cannot find the Documents folder; pick the game folder on the Config tab.".to_string(),
+            "找不到 Documents 文件夹，请在“配置”页选择游戏目录。".to_string(),
         ),
     }
 }
@@ -1238,11 +1238,11 @@ struct PendingReload {
     extras: String,
     /// The interim status line; the result replaces it only while it is still showing.
     interim: String,
-    /// The landed line is a warning whatever the reload result (it carries the "Not quit" note).
+    /// The landed line is a warning whatever the reload result (it carries the "未退出" note).
     warning: bool,
 }
 
-/// Shows the "Not quit" warning of an Apply & quit that stays open for unused tier edits. While a
+/// Shows the "未退出" warning of an Apply & quit that stays open for unused tier edits. While a
 /// reload's interim line is showing, the warning is folded into it and into the line the reload
 /// result will become, so it survives the conceal the reload causes and the result still lands.
 fn show_not_quit_warning(
@@ -1432,7 +1432,7 @@ impl OverlayApp {
                         sha256: String::new(),
                     }));
                 app.update_message = Some((
-                    format!("{version} available, released {date}"),
+                    format!("发现新版本 {version}，发布日期：{date}"),
                     w::StatusKind::Info,
                 ));
             }
@@ -1816,7 +1816,7 @@ impl OverlayApp {
     fn game_folder_missing_text(&self) -> Option<String> {
         let dir = self.game_dir.as_deref()?;
         self.game_dir_missing
-            .then(|| format!("Game folder not found: {}", dir.display()))
+            .then(|| format!("未找到游戏目录：{}", dir.display()))
     }
 
     /// A game folder came back from the dialog. A pick equal to the current folder only re-lists
@@ -1875,7 +1875,7 @@ impl OverlayApp {
         self.refresh_inputs();
         self.refresh_filters();
         if let Some(err) = save_error {
-            self.config_message = Some((format!("Could not save ff-settings.json: {err}"), true));
+            self.config_message = Some((format!("无法保存 ff-settings.json：{err}"), true));
         }
     }
 
@@ -1915,7 +1915,7 @@ impl OverlayApp {
                     }
                     Err(err) => {
                         self.list_status =
-                            Some(format!("Class groups unavailable (config.json): {err}"));
+                            Some(format!("无法读取类别分组（config.json）：{err}"));
                         self.classes = Err(err);
                         self.config_refs.clear();
                     }
@@ -2014,7 +2014,7 @@ impl OverlayApp {
         };
         self.settings = next;
         if let Some(err) = save_error {
-            self.config_message = Some((format!("Could not save ff-settings.json: {err}"), true));
+            self.config_message = Some((format!("无法保存 ff-settings.json：{err}"), true));
         }
     }
 
@@ -2028,7 +2028,7 @@ impl OverlayApp {
         };
         self.settings = next;
         if let Some(err) = save_error {
-            self.config_message = Some((format!("Could not save ff-settings.json: {err}"), true));
+            self.config_message = Some((format!("无法保存 ff-settings.json：{err}"), true));
         }
     }
 
@@ -2069,7 +2069,7 @@ impl OverlayApp {
         };
         self.settings = next;
         if let Some(err) = save_error {
-            self.config_message = Some((format!("Could not save ff-settings.json: {err}"), true));
+            self.config_message = Some((format!("无法保存 ff-settings.json：{err}"), true));
         }
     }
 
@@ -2091,7 +2091,7 @@ impl OverlayApp {
         };
         self.settings = next;
         if let Some(err) = save_error {
-            self.config_message = Some((format!("Could not save ff-settings.json: {err}"), true));
+            self.config_message = Some((format!("无法保存 ff-settings.json：{err}"), true));
         }
     }
 
@@ -3529,7 +3529,7 @@ impl OverlayApp {
                     if let Ok(state) = &mut self.config {
                         state.revert();
                         self.config_ui.reset_for_new_styles();
-                        self.config_message = Some(("Reverted config changes.".to_string(), false));
+                        self.config_message = Some(("已还原配置更改。".to_string(), false));
                     }
                     // Per tab: rule edits survive a CONFIG revert, so the state may stay stale.
                     let rules_dirty = self.working.as_ref().is_some_and(|w| w.is_dirty());
@@ -3544,9 +3544,9 @@ impl OverlayApp {
                         let text = match scope {
                             RevertScope::Styles => {
                                 self.config_ui.reset_for_new_styles();
-                                "Reverted config changes."
+                                "已还原配置更改。"
                             }
-                            RevertScope::Tiers => "Reverted tier changes.",
+                            RevertScope::Tiers => "已还原等级设置更改。",
                         };
                         self.config_message = Some((text.to_string(), false));
                     }
@@ -3611,7 +3611,7 @@ impl OverlayApp {
                         .is_some_and(|list| settings::contains_name(list, &name))
                     {
                         self.config_message =
-                            Some((format!("{name} already exists in the game folder."), true));
+                            Some((format!("游戏目录中已存在 {name}。"), true));
                     } else {
                         // The file is not created here; the first RULES Apply writes it.
                         self.select_filter(name);
@@ -3763,11 +3763,11 @@ impl OverlayApp {
                     )
                 });
                 if entries.is_empty() && !searching {
-                    centered_notice(&mut lui, "No rules yet");
+                    centered_notice(&mut lui, "尚无规则");
                 } else if !has_rules && searching {
                     centered_notice(
                         &mut lui,
-                        &format!("No rules match \"{}\"", self.query.trim()),
+                        &format!("没有匹配“{}”的规则", self.query.trim()),
                     );
                 } else if working.rows().is_empty() && !searching {
                     // Only dividers (and maybe the economy section): list them, then say so.
@@ -3788,7 +3788,7 @@ impl OverlayApp {
                     row_actions.extend(frame.actions);
                     toggled = frame.toggled;
                     if lui.available_height() > 60.0 {
-                        centered_notice(&mut lui, "No rules yet");
+                        centered_notice(&mut lui, "尚无规则");
                     }
                 } else {
                     let frame = rule_list::show_list(
@@ -3804,7 +3804,7 @@ impl OverlayApp {
                 }
             }
             (None, Err(_)) => {
-                centered_notice(&mut lui, "The filter could not be loaded.");
+                centered_notice(&mut lui, "无法加载过滤器。");
             }
             (None, Ok(_)) => {}
         }
@@ -3856,9 +3856,9 @@ pub(crate) fn bottom_bar(
     if let Some(tip) = slot.tip {
         apply = apply.on_hover_text(tip);
     }
-    let reload = w::ff_button_ex(&mut bui, skin, "Reload", 84.0, state.reload, false)
+    let reload = w::ff_button_ex(&mut bui, skin, "重新载入", 84.0, state.reload, false)
         .on_hover_text(state.reload_tip);
-    let revert = w::ff_button_ex(&mut bui, skin, "Revert", 84.0, state.revert, false);
+    let revert = w::ff_button_ex(&mut bui, skin, "还原", 84.0, state.revert, false);
     let status_rect = Rect::from_min_max(
         inner.min,
         pos2((bui.min_rect().min.x - 10.0).max(inner.min.x), inner.max.y),
@@ -4016,7 +4016,7 @@ impl eframe::App for OverlayApp {
         if !quit_requested && self.run_deferred_quit() {
             quit_requested = true;
         }
-        // "Quit without applying" was chosen in the confirm last frame. It runs here, before the
+        // "不应用更改并退出" was chosen in the confirm last frame. It runs here, before the
         // show-request poll below, like every other quit path (WR-08).
         if self.quit_next_frame {
             self.quit_next_frame = false;
@@ -4243,7 +4243,7 @@ impl eframe::App for OverlayApp {
         // (that is tray -> Quit alone).
         let header = Rect::from_min_size(win_rect.min, vec2(win_rect.width(), header_h));
         let close = w::ff_header(ui, &skin, header, shell::header_art(&skin), "FerrisFilter")
-            .on_hover_text(format!("Hide ({})", self.hotkey.shown().text()));
+            .on_hover_text(format!("隐藏（{}）", self.hotkey.shown().text()));
         if let Ok(loaded) = &self.filter {
             // The loaded filter's full path, where the old status block used to print it.
             ui.interact(
@@ -4674,7 +4674,7 @@ mod tests {
 
     #[test]
     fn startup_game_dir_with_an_unresolved_root_uses_documents() {
-        let root = Err("no root".to_string());
+        let root = Err("未找到应用数据目录".to_string());
         let docs = PathBuf::from("D");
         let got = super::startup_game_dir_from(&root, None, || Some(docs.clone()));
         assert_eq!(got, Some(docs.join("My Games").join("Path of Exile 2")));
@@ -4697,7 +4697,7 @@ mod tests {
         assert!(filter_target(Some(dir), "notafilter.txt").is_err());
         assert_eq!(
             filter_target(None, "ssf.filter").unwrap_err(),
-            "Cannot find the Documents folder; pick the game folder on the Config tab."
+            "找不到 Documents 文件夹，请在“配置”页选择游戏目录。"
         );
         assert_eq!(
             filter_target(Some(dir), "ssf.filter").unwrap(),
@@ -4765,10 +4765,10 @@ mod tests {
         );
         // The result still lands and still carries the warning, success or failure.
         let landed = landed_reload_message(Some(&text), &p, &Ok(())).unwrap();
-        assert!(landed.contains("Reloaded in game"), "{landed}");
+        assert!(landed.contains("已在游戏中重新载入"), "{landed}");
         assert!(landed.ends_with(UNWRITABLE_TIERS_QUIT_STATUS), "{landed}");
         let failed = landed_reload_message(Some(&text), &p, &Err("x".to_string())).unwrap();
-        assert!(failed.contains("could not reload in game: x"), "{failed}");
+        assert!(failed.contains("无法在游戏中重新载入：x"), "{failed}");
         assert!(failed.ends_with(UNWRITABLE_TIERS_QUIT_STATUS), "{failed}");
 
         // No reload line showing (already replaced, or no reload at all): the warning alone.
@@ -4795,21 +4795,21 @@ mod tests {
         let p = pending("interim");
         let ok = landed_reload_message(Some("interim"), &p, &Ok(())).unwrap();
         assert!(
-            ok.contains("Reloaded in game") && ok.ends_with(" [x]"),
+            ok.contains("已在游戏中重新载入") && ok.ends_with(" [x]"),
             "{ok}"
         );
         let err = landed_reload_message(
             Some("interim"),
             &p,
-            &Err("the game window did not take focus".to_string()),
+            &Err("游戏窗口未能获得焦点".to_string()),
         )
         .unwrap();
         assert!(
-            err.contains("Options > Game > Item Filter > Refresh"),
+            err.contains("选项 > 游戏 > 物品过滤器 > 刷新"),
             "{err}"
         );
         assert!(
-            err.contains("could not reload in game: the game window did not take focus"),
+            err.contains("无法在游戏中重新载入：游戏窗口未能获得焦点"),
             "{err}"
         );
         assert!(err.ends_with(" [x]"));
@@ -4847,10 +4847,10 @@ mod tests {
     fn a_reload_result_that_lands_while_hidden_is_shown_on_the_next_reveal() {
         use super::{apply_message_after_conceal, landed_reload_message};
         for (result, want) in [
-            (Ok(()), "Reloaded in game"),
+            (Ok(()), "已在游戏中重新载入"),
             (
                 Err("a modifier key (Ctrl, Shift or Alt) was held down".to_string()),
-                "Options > Game > Item Filter > Refresh",
+                "选项 > 游戏 > 物品过滤器 > 刷新",
             ),
         ] {
             let p = pending("interim");
@@ -4877,7 +4877,7 @@ mod tests {
             SkipReason::NoWindow,
         ] {
             let m = skipped_reload_message(path, " [x]", reason);
-            assert!(m.contains("Options > Game > Item Filter > Refresh"), "{m}");
+            assert!(m.contains("选项 > 游戏 > 物品过滤器 > 刷新"), "{m}");
             assert!(m.contains(reason.text()), "{m}");
             assert!(m.ends_with(" [x]"));
         }
@@ -4891,7 +4891,7 @@ mod tests {
         let path = std::path::Path::new("C:/g/dynamic.filter");
         let m = skipped_reload_message(path, " [x]", SkipReason::GameNotRunning);
         assert_eq!(m, format!("{} [x]", apply::written_message(path)));
-        assert!(!m.contains("Options > Game > Item Filter > Refresh"), "{m}");
+        assert!(!m.contains("选项 > 游戏 > 物品过滤器 > 刷新"), "{m}");
         assert!(!m.contains(apply::REASON_GAME_NOT_RUNNING), "{m}");
     }
 
@@ -5482,7 +5482,7 @@ mod tests {
         let filter = std::fs::read(&rig.path).unwrap();
         let r = rig.apply(false);
         match r.outcome {
-            AllOutcome::Failed(m) => assert!(m.starts_with("Apply refused"), "{m}"),
+            AllOutcome::Failed(m) => assert!(m.starts_with("应用被拒绝"), "{m}"),
             other => panic!("{other:?}"),
         }
         assert!(r.changed.is_empty());
@@ -5533,7 +5533,7 @@ mod tests {
     #[test]
     fn config_load_error_reload_retries_the_config_and_spares_the_filter() {
         use super::{ConfigReload, config_reload_plan};
-        // Config failed to load, the filter was refused as changed on disk: "Reload from disk"
+        // Config failed to load, the filter was refused as changed on disk: "从磁盘重新载入"
         // retries the config and must not reload the filter (which would drop RULES edits).
         assert_eq!(
             config_reload_plan(true, &[DiskFile::Filter]),
@@ -5803,7 +5803,7 @@ mod tests {
         let mut working = WorkingFilter::from_text(loaded.text());
         let (outcome, _, reload) = apply_working(dir.path(), &mut loaded, &mut working);
         match outcome {
-            ApplyOutcome::Failed(m) => assert!(m.starts_with("Apply refused"), "{m}"),
+            ApplyOutcome::Failed(m) => assert!(m.starts_with("应用被拒绝"), "{m}"),
             other => panic!("{other:?}"),
         }
         assert!(!reload);
@@ -5947,7 +5947,7 @@ mod tests {
         let mut working = working_with_styles(root.path(), loaded.text());
         let (outcome, extras, _) = apply_working(root.path(), &mut loaded, &mut working);
         assert!(matches!(outcome, ApplyOutcome::Written(_)), "{outcome:?}");
-        assert!(extras.contains("Updated 1 styled rule."), "{extras}");
+        assert!(extras.contains("已更新 1 条使用样式的规则。"), "{extras}");
         let written = std::fs::read_to_string(&path).unwrap();
         assert!(written.contains("SetFontSize 37") && !written.contains("SetFontSize 20"));
         assert!(written.contains("\nShow\n"), "{written}");
@@ -5975,7 +5975,7 @@ mod tests {
         assert!(working.style_rewrite_pending());
         let (outcome, extras, _) = apply_working(root.path(), &mut loaded, &mut working);
         assert!(matches!(outcome, ApplyOutcome::Written(_)), "{outcome:?}");
-        assert!(extras.contains("Updated 1 styled rule."), "{extras}");
+        assert!(extras.contains("已更新 1 条使用样式的规则。"), "{extras}");
         assert!(
             std::fs::read_to_string(&path)
                 .unwrap()
@@ -5991,9 +5991,7 @@ mod tests {
         let mut working = working_with_styles(root.path(), loaded.text());
         let (_, extras, _) = apply_working(root.path(), &mut loaded, &mut working);
         assert!(
-            extras.contains(
-                "Removed the style link from 1 rule whose style no longer exists (first: rule 2)."
-            ),
+            extras.contains("已移除 1 条规则的样式关联，因为该样式已不存在（首条规则：2）。"),
             "{extras}"
         );
         let written = std::fs::read_to_string(&path).unwrap();
@@ -6016,7 +6014,7 @@ mod tests {
         let (outcome, _, reload) = apply_working(root.path(), &mut loaded, &mut working);
         match outcome {
             ApplyOutcome::Failed(m) => assert!(
-                m.starts_with("The styles could not be read, so styled rules")
+                m.starts_with("无法读取样式文件")
                     && m.contains("styles.json"),
                 "{m}"
             ),
@@ -6278,7 +6276,7 @@ Hide
         assert_eq!(list.editing_section, Some(working.sections()[0].ordinal));
         assert_eq!(
             status.as_deref(),
-            Some("Section added at the top. Press Apply to save it.")
+            Some("已在顶部添加分组。点击“应用”保存。")
         );
         // Removing it ends the rename.
         let ord = working.sections()[0].ordinal;
@@ -6559,7 +6557,7 @@ Hide
         let spec = app.popup_spec_for(Popup::ChangedOnDisk);
         assert!(
             spec.body
-                .contains("Fix the tier errors to overwrite instead."),
+                .contains("请先修复等级错误，再进行覆盖。"),
             "{}",
             spec.body
         );
@@ -6578,7 +6576,7 @@ Hide
             app.apply_state,
             crate::overlay::apply::ApplyState::Unapplied
         );
-        let added = "Section added at the top. Press Apply to save it.";
+        let added = "已在顶部添加分组。点击“应用”保存。";
         assert_eq!(app.list_status.as_deref(), Some(added));
         // The name box commits its default name on Enter or a click away.
         app.run_row_actions(vec![RowAction::RenameSection {
@@ -6624,13 +6622,13 @@ Hide
     #[test]
     fn conceal_and_rule_edits_clear_stale_event_messages() {
         let (mut app, _ctx) = popup_app(RULES);
-        app.config_message = Some(("Reverted config changes.".to_string(), false));
+        app.config_message = Some(("已还原配置更改。".to_string(), false));
         app.list_status = Some("Class groups unavailable (config.json): x".to_string());
         app.clear_events_on_conceal();
         assert_eq!(app.config_message, None);
         assert_eq!(app.list_status, None);
 
-        app.config_message = Some(("Reverted config changes.".to_string(), false));
+        app.config_message = Some(("已还原配置更改。".to_string(), false));
         app.run_row_actions(vec![RowAction::AddRule]);
         assert_eq!(app.config_message, None);
     }
@@ -7165,7 +7163,7 @@ Hide
         d.click();
         let (text, kind) = d.msg().unwrap();
         assert_eq!(kind, w::StatusKind::Ok, "{text}");
-        assert_eq!(text, "Auto Detect: 3 styles, 6 rules tagged");
+        assert_eq!(text, "自动检测：新增 3 个样式，为 6 条规则添加了样式标记");
         assert_eq!(
             std::fs::read(d.dir.path().join("styles.json")).unwrap(),
             before
@@ -7195,7 +7193,7 @@ Hide
         d.click();
         assert_eq!(
             d.msg(),
-            Some(("Auto Detect: nothing new".to_string(), w::StatusKind::Info))
+            Some(("自动检测：没有发现新内容".to_string(), w::StatusKind::Info))
         );
         assert_eq!(d.app.working.as_ref().unwrap().text(), text);
         assert_eq!(d.names(), names);
@@ -7765,8 +7763,8 @@ Hide
             Some(Popup::DiscardConfig)
         );
         let spec = app.popup_spec_for(Popup::DiscardConfig);
-        assert_eq!(spec.title, "Discard economy changes?");
-        assert_eq!(spec.body, "Discard the staged economy section change?");
+        assert_eq!(spec.title, "放弃经济设置更改？");
+        assert_eq!(spec.body, "放弃暂存的经济区块更改？");
         // Keep editing keeps it.
         app.dispatch_popup(&ctx, Popup::DiscardConfig, 1);
         assert!(!app.config_ui.revert_armed);
@@ -7798,7 +7796,7 @@ Hide
             Some(Popup::DiscardRules)
         );
         let spec = app.popup_spec_for(Popup::DiscardRules);
-        assert_eq!(spec.title, "Discard rule changes?");
+        assert_eq!(spec.title, "放弃规则更改？");
         assert_eq!(spec.buttons.len(), 2);
         assert!(
             app.working.as_ref().unwrap().is_dirty(),
@@ -7999,7 +7997,7 @@ Hide
         assert_eq!(app.settings.saved_league(), Some("Runes of Aldur"));
         let (msg, problem) = app.config_message.clone().unwrap();
         assert!(
-            msg.starts_with("Could not save ff-settings.json: "),
+            msg.starts_with("无法保存 ff-settings.json："),
             "{msg}"
         );
         assert!(problem);
@@ -8219,7 +8217,7 @@ Hide
         assert!(app.game_dir_missing);
         assert_eq!(
             app.game_folder_missing_text(),
-            Some(format!("Game folder not found: {}", gone.display()))
+            Some(format!("未找到游戏目录：{}", gone.display()))
         );
         app.game_dir = Some(home.path().to_path_buf());
         app.refresh_filters();
@@ -8871,7 +8869,7 @@ Hide
         assert!(
             app.config_message
                 .as_ref()
-                .is_some_and(|(m, err)| *err && m.starts_with("Could not save ff-settings.json"))
+                .is_some_and(|(m, err)| *err && m.starts_with("无法保存 ff-settings.json"))
         );
         app.set_price_source(false);
         assert_eq!(
@@ -8932,7 +8930,7 @@ Hide
         app.leagues.inject(ListState::Loaded(six_leagues()));
         assert_eq!(
             ended(&app).as_deref(),
-            Some("Fate of the Vaal is no longer on poe.ninja; pick a league")
+            Some("Fate of the Vaal 已不再出现在 poe.ninja，请重新选择赛季")
         );
         app.settings.price_source = Some("fallback".to_string());
         assert_eq!(ended(&app), None);
@@ -9092,7 +9090,7 @@ Hide
             Some("Ctrl+Alt+K")
         );
         assert!(
-            r.extras.ends_with(" Show / hide is now Ctrl+Alt+K."),
+            r.extras.ends_with("显示/隐藏快捷键已更改为 Ctrl+Alt+K。"),
             "{}",
             r.extras
         );
@@ -9245,7 +9243,7 @@ Hide
         assert_eq!(app.hotkey_base(), Some(crate::overlay::chord::DEFAULT));
         let (text, _) = app.apply_message.clone().unwrap();
         assert!(
-            text.ends_with(" Show / hide is now Ctrl+Shift+Z."),
+            text.ends_with("显示/隐藏快捷键已更改为 Ctrl+Shift+Z。"),
             "{text}"
         );
 

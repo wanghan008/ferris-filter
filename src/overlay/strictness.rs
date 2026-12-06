@@ -52,12 +52,12 @@ impl Strictness {
     pub fn caption_lines(self) -> &'static [&'static str] {
         match self {
             Strictness::Custom => &["Custom"],
-            Strictness::FlatBroke => &["Flat", "Broke"],
-            Strictness::Scrounging => &["Scrounging"],
-            Strictness::GettingBy => &["Getting", "By"],
-            Strictness::Comfy => &["Comfy"],
-            Strictness::Loaded => &["Loaded"],
-            Strictness::DivFarmer => &["Div", "Farmer"],
+            Strictness::FlatBroke => &["贫困", ""],
+            Strictness::Scrounging => &["拾荒"],
+            Strictness::GettingBy => &["过渡", "阶段"],
+            Strictness::Comfy => &["舒适"],
+            Strictness::Loaded => &["富裕"],
+            Strictness::DivFarmer => &["神圣", "农夫"],
         }
     }
 
@@ -163,7 +163,7 @@ mod tests {
             "Hides tiers E and F.\n\nApplies to the tier styles S to F used by the FF economy \
              section, and to every rule of yours that uses them."
         );
-        assert_eq!(Strictness::DivFarmer.caption_lines(), ["Div", "Farmer"]);
+        assert_eq!(Strictness::DivFarmer.caption_lines(), ["神圣", "农夫"]);
         assert_eq!(Strictness::ALL[0], Strictness::Custom);
     }
 }

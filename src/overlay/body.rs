@@ -69,10 +69,10 @@ fn pick_dropdown<T: PartialEq + Clone>(
     }
 }
 
-const NO_CONDITIONS: &str = "No conditions: this rule matches every item.";
-const BAD_TEXT_HINT: &str = "Values cannot contain quotes or control characters";
-const WHOLE_NUMBER_HINT: &str = "Enter a whole number";
-const MIN_GT_MAX_HINT: &str = "min > max";
+const NO_CONDITIONS: &str = "没有条件：此规则匹配所有物品。";
+const BAD_TEXT_HINT: &str = "值中不能包含引号或控制字符";
+const WHOLE_NUMBER_HINT: &str = "请输入整数";
+const MIN_GT_MAX_HINT: &str = "最小值不能大于最大值";
 
 /// Everything the body needs about the expanded row, borrowed for one frame.
 pub struct BodyCtx<'a> {
@@ -482,8 +482,8 @@ pub fn conditions_group(
     let present = conditions::present_entries(&lines, &pending_kws, any_pending_defences(list, id));
     let mut picked = None;
     let skin = crate::skin::of(ui.ctx());
-    widgets_skin::ff_field_row(ui, 0, "Conditions", None, |ui| {
-        let btn = widgets_skin::ff_button_ex(ui, &skin, "+ condition", 132.0, ctx.editable, false);
+    widgets_skin::ff_field_row(ui, 0, "条件", None, |ui| {
+        let btn = widgets_skin::ff_button_ex(ui, &skin, "+ 添加条件", 132.0, ctx.editable, false);
         picked = picker_popup(
             ui,
             &btn,
@@ -534,7 +534,7 @@ pub fn conditions_group(
         && defence_lines.is_empty();
     if lines.is_empty() && pending.is_empty() && !pending_defences && !pending_simple {
         ui.label(
-            RichText::new("No conditions")
+            RichText::new("无条件")
                 .font(regular(15.0))
                 .color(pal::MUTED),
         )
@@ -1074,11 +1074,11 @@ fn between_sliders(
     // Strict `>` / `<` bounds exclude their own value, so the clamps and the hint account for them.
     let (lo_clamp, hi_clamp) = conditions::bound_clamps(lower.op, lo, upper.op, hi);
     ui.horizontal(|ui| {
-        bound_label(ui, "Min");
+        bound_label(ui, "最小值");
         bound_control(ui, id, kw, lower, lo, lo_clamp, actions);
     });
     ui.horizontal(|ui| {
-        bound_label(ui, "Max");
+        bound_label(ui, "最大值");
         bound_control(ui, id, kw, upper, hi, hi_clamp, actions);
     });
     if !conditions::between_ok(lower.op, lo, upper.op, hi) {
@@ -1201,7 +1201,7 @@ pub(crate) fn picker_entries(query: &str) -> Groups {
 }
 
 /// Tooltip on a picker entry that is already on the rule.
-const ALREADY_ON_RULE: &str = "Already on this rule";
+const ALREADY_ON_RULE: &str = "已存在于此规则中";
 
 /// Picker sections start closed (UAT3-07); only a search opens the matching ones.
 const PICKER_SECTION_DEFAULT_OPEN: bool = false;
@@ -1295,8 +1295,8 @@ pub(crate) fn picker_popup(
     let width = (ui.clip_rect().width() - 16.0).clamp(240.0, 440.0);
     let ctx = ui.ctx().clone();
     let hint_text = match groups.first().and_then(|g| g.1.first()) {
-        Some(ConditionEntry::Keyword(k)) if k.kind == Kind::Action => "Find an action\u{2026}",
-        _ => "Find a condition\u{2026}",
+        Some(ConditionEntry::Keyword(k)) if k.kind == Kind::Action => "查找动作\u{2026}",
+        _ => "查找条件\u{2026}",
     };
     let inner = egui::Popup::from_toggle_button_response(button)
         .close_behavior(egui::PopupCloseBehavior::CloseOnClickOutside)
@@ -1586,7 +1586,7 @@ fn pending_card(
         focus_flash(ui, framed.response.rect, ui.id().with("flash"), focus);
         framed
             .response
-            .on_hover_text("Add an entry to create this condition");
+            .on_hover_text("添加一项以创建此条件");
     });
     // A picked operator is kept on the pending row (matched by block + keyword, whatever its
     // current operator) and used by this frame's first entry; nothing is written for it.
@@ -1816,7 +1816,7 @@ fn bool_yes_no(ui: &mut egui::Ui, effective: bool) -> Option<bool> {
     let skin = crate::skin::of(ui.ctx());
     let mut idx = if effective { 0 } else { 1 };
     let r = crate::skin::editor::ff_segmented(ui, &skin, &mut idx, &["Yes", "No"], 132.0)
-        .on_hover_text("Remove the condition to match either.");
+        .on_hover_text("移除此条件后即可匹配任意一项。");
     (r.changed() && (idx == 0) != effective).then_some(idx == 0)
 }
 
@@ -2199,8 +2199,8 @@ fn class_picker(
                         .font(regular(15.0))
                         .color(pal::MUTED),
                 )
-                .on_hover_text("Not in config.json's class list; kept as written.");
-                if widgets::remove_x_button(ui, &format!("Remove {c}")).clicked() {
+                .on_hover_text("不在 config.json 的类别列表中；将按原样保留。");
+                if widgets::remove_x_button(ui, &format!("移除 {c}")).clicked() {
                     result = Some(class_toggle(selected, c, false));
                 }
             }
@@ -2286,7 +2286,7 @@ fn count_names_control(
             };
             ui.label(RichText::new(lead).size(14.0).color(pal::VALUE));
             let (lo, hi, _) = grammar::slider_range("Sockets");
-            // Leave room for the trailing "of these:" label.
+            // Leave room for the trailing "以下项目：" label.
             let (s, n) = ui
                 .scope(|ui| {
                     ui.set_max_width((ui.available_width() - 80.0).max(180.0));
@@ -2301,7 +2301,7 @@ fn count_names_control(
                 })
                 .inner;
             changed = s.changed() || n.response.changed();
-            ui.label(RichText::new("of these:").size(14.0).color(pal::VALUE));
+            ui.label(RichText::new("以下项目：").size(14.0).color(pal::VALUE));
         });
         if changed && v != c {
             new_count = Some(v);
@@ -3238,10 +3238,10 @@ pub(crate) fn shows_action_rows(state: &StyleState) -> bool {
     !matches!(state, StyleState::Known(_))
 }
 
-const STYLE_UNKNOWN_TIP: &str = "No style with this name exists. This rule keeps its current actions, and its style link is removed on the next Apply.";
+const STYLE_UNKNOWN_TIP: &str = "不存在此名称的样式。此规则将保留当前动作，并在下次点击“应用”时移除样式关联。";
 const STYLE_UNCHECKED_TIP: &str =
     "The styles could not be read; this style is not applied until they load.";
-const STYLE_KNOWN_TIP: &str = "Actions come from this style; Apply rewrites them.";
+const STYLE_KNOWN_TIP: &str = "此规则的动作来自该样式；点击“应用”时会重新写入。";
 
 /// The picker: Custom first, then every preset with a swatch of its text colour.
 fn style_picker(ui: &mut egui::Ui, ctx: &BodyCtx) -> Option<StylePick> {
@@ -3255,7 +3255,7 @@ fn style_picker(ui: &mut egui::Ui, ctx: &BodyCtx) -> Option<StylePick> {
         StyleState::Unchecked(_) => (Some(pal::WARN), Some(STYLE_UNCHECKED_TIP)),
     };
     let names = ctx.working.style_names();
-    let mut labels: Vec<&str> = vec!["Custom"];
+    let mut labels: Vec<&str> = vec!["自定义"];
     labels.extend(names.iter().map(String::as_str));
     let start = match tag {
         None => 0,
@@ -3305,7 +3305,7 @@ pub fn style_section(
     let show_rows = shows_action_rows(&ctx.row.style);
     let skin = crate::skin::of(ui.ctx());
     let mut row_idx = 0;
-    widgets_skin::ff_field_row(ui, row_idx, "Style", None, |ui| {
+    widgets_skin::ff_field_row(ui, row_idx, "样式", None, |ui| {
         ui.add_enabled_ui(ctx.editable, |ui| {
             if let Some(p) = style_picker(ui, ctx)
                 && let Some(a) = style_pick_action(id, &ctx.row.style, p)
@@ -3323,12 +3323,12 @@ pub fn style_section(
         ui.add_enabled_ui(ctx.editable, |ui| {
             // A style never owns `Continue`, so the check stays editable on a styled rule.
             let mut cont = ctx.row.has_continue;
-            let tip = "Matching goes on to the rules below";
-            let changed = widgets_skin::ff_check(ui, &skin, &mut cont, "Continue to later rules")
+            let tip = "继续匹配下方规则";
+            let changed = widgets_skin::ff_check(ui, &skin, &mut cont, "继续匹配后续规则")
                 .on_hover_text(tip)
                 .changed();
             ui.label(
-                RichText::new("Continue to later rules")
+                RichText::new("继续匹配后续规则")
                     .font(crate::skin::fonts::small_caps(17.0))
                     .color(pal::LABEL),
             )
@@ -3374,7 +3374,7 @@ fn action_card(
                         widgets::badge(
                             ui,
                             "from style",
-                            &format!("Set by style \"{name}\". Remove the style to edit it."),
+                            &format!("由样式“{name}”设置。请移除样式后再编辑。"),
                         );
                     }
                     Some((name, false)) => {
@@ -3588,7 +3588,7 @@ fn custom_sound_control(
     ui.horizontal(|ui| {
         caption(ui, "File");
         let (r, c) = draft_field(ui, tid, file, 160.0, list, key);
-        resp = Some(r.on_hover_text("The file must be in the game folder."));
+        resp = Some(r.on_hover_text("文件必须位于游戏目录中。"));
         commit = c;
     });
     if let Some(text) = commit {
@@ -3717,7 +3717,7 @@ fn effect_control(ui: &mut egui::Ui, card: &Card, e: &Effect, actions: &mut Vec<
         let changed = ui
             .add_enabled_ui(!none, |ui| {
                 let c = widgets::circular_toggle(ui, &mut t).changed();
-                ui.label(RichText::new("Temporary").size(14.0).color(pal::VALUE));
+                ui.label(RichText::new("临时").size(14.0).color(pal::VALUE));
                 c
             })
             .inner;
@@ -3741,7 +3741,7 @@ fn optional_bool_control(ui: &mut egui::Ui, card: &Card, actions: &mut Vec<RowAc
     let mut changed = false;
     ui.horizontal(|ui| {
         changed = widgets::circular_toggle(ui, &mut on).changed();
-        ui.label(RichText::new("On").size(14.0).color(pal::VALUE));
+        ui.label(RichText::new("开启").size(14.0).color(pal::VALUE));
     });
     if changed && let Some(a) = optional_bool_edit(card.id, card.entry, on) {
         actions.push(a);
@@ -4275,7 +4275,7 @@ mod tests {
         );
         for (name, label) in conditions::DEFENCES {
             assert!(
-                ["Armour", "Evasion", "Energy Shield"].contains(&label),
+                ["护甲", "闪避值", "能量护盾"].contains(&label),
                 "{name}"
             );
         }
@@ -4285,7 +4285,7 @@ mod tests {
     fn section_heads_use_skin_buttons() {
         let src = include_str!("body.rs");
         let prod = &src[..src.find("mod tests").unwrap()];
-        assert!(prod.contains("\"+ condition\", 132.0"));
+        assert!(prod.contains("\"+ 添加条件\", 132.0"));
         assert!(!prod.contains("\"+ style\""));
         assert!(!prod.contains("caption(ui, \"CONDITIONS\")"));
         assert!(!prod.contains("caption(ui, \"STYLE\")"));
@@ -4673,7 +4673,7 @@ mod tests {
     #[test]
     fn picker_is_greyed_but_clickable_for_present_entries() {
         let production = include_str!("body.rs").split("mod tests {").next().unwrap();
-        assert!(production.contains("Already on this rule"));
+        assert!(production.contains("已存在于此规则中"));
         // Present entries are only greyed: only a `disabled` reason blocks the click.
         assert!(production.contains("greyed, reason.is_none())"));
     }
@@ -5665,7 +5665,7 @@ mod tests {
         let (_, id, e) = entries_of("Show\n    CustomAlertSound \"uwu.mp3\" 300\n");
         assert_eq!(
             custom_sound_edit(id, &e[0], "bad\"name.mp3", Some(300)),
-            Err("Values cannot contain quotes or control characters".to_string())
+            Err("值中不能包含引号或控制字符".to_string())
         );
         assert_eq!(
             values_of(custom_sound_edit(id, &e[0], "alert.mp3", Some(300)).unwrap()).as_deref(),
@@ -5859,7 +5859,7 @@ mod tests {
             };
             assert_eq!(style_picker(ui, &bctx), None);
         });
-        let mut want = vec!["Custom".to_string()];
+        let mut want = vec!["自定义".to_string()];
         want.extend(names);
         assert_eq!(texts, want);
     }
@@ -6454,7 +6454,7 @@ mod tests {
             seen = rendered_text(&ctx, &wf, &mut list);
         }
         assert!(seen.contains("Between"), "{seen}");
-        assert!(!seen.contains("min > max"), "{seen}");
+        assert!(!seen.contains("最小值不能大于最大值"), "{seen}");
     }
 
     #[test]
@@ -6464,8 +6464,8 @@ mod tests {
         for _ in 0..3 {
             seen = rendered_text(&ctx, &wf, &mut list);
         }
-        let min = seen.find("Min").expect("Min label");
-        let max = seen.find("Max").expect("Max label");
+        let min = seen.find("最小值").expect("Min label");
+        let max = seen.find("最大值").expect("Max label");
         assert!(min < max, "{seen}");
     }
 
@@ -6499,7 +6499,7 @@ mod tests {
             assert!(click_step(&ctx, &mut wf, &mut list, &cat, None).is_empty());
             seen = rendered_text(&ctx, &wf, &mut list);
         }
-        assert!(seen.contains("min > max"), "{seen}");
+        assert!(seen.contains("最小值不能大于最大值"), "{seen}");
         assert_eq!(wf.text(), before);
     }
 

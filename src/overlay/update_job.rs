@@ -37,10 +37,10 @@ impl UpdateState {
     /// The button caption.
     pub fn caption(&self) -> String {
         match self {
-            Self::Idle => "Check for updates".to_string(),
-            Self::Checking => "Checking…".to_string(),
-            Self::Downloading { .. } => "Downloading…".to_string(),
-            Self::Ready(r) => format!("Install {} and quit", r.version),
+            Self::Idle => "检查更新".to_string(),
+            Self::Checking => "正在检查…".to_string(),
+            Self::Downloading { .. } => "正在下载…".to_string(),
+            Self::Ready(r) => format!("安装 {} 并退出", r.version),
         }
     }
 
@@ -52,10 +52,10 @@ impl UpdateState {
     /// The button tooltip.
     pub fn tooltip(&self) -> &'static str {
         match self {
-            Self::Idle => "Look for a newer version on GitHub.",
-            Self::Checking => "Asking GitHub.",
-            Self::Downloading { .. } => "Downloading and checking the installer.",
-            Self::Ready(_) => "Closes FerrisFilter and starts the installer.",
+            Self::Idle => "在 GitHub 上检查是否有新版本。",
+            Self::Checking => "正在查询 GitHub。",
+            Self::Downloading { .. } => "正在下载并验证安装程序。",
+            Self::Ready(_) => "关闭 FerrisFilter 并启动安装程序。",
         }
     }
 }
@@ -347,30 +347,30 @@ mod tests {
     fn fresh_job_is_idle_with_check_caption() {
         let job = UpdateJob::new();
         assert_eq!(job.state(), &UpdateState::Idle);
-        assert_eq!(job.caption(), "Check for updates");
+        assert_eq!(job.caption(), "检查更新");
         assert!(job.enabled());
-        assert_eq!(job.tooltip(), "Look for a newer version on GitHub.");
+        assert_eq!(job.tooltip(), "在 GitHub 上检查是否有新版本。");
     }
 
     #[test]
     fn state_tables_match_the_spec() {
         let checking = UpdateState::Checking;
-        assert_eq!(checking.caption(), "Checking…");
+        assert_eq!(checking.caption(), "正在检查…");
         assert!(!checking.enabled());
-        assert_eq!(checking.tooltip(), "Asking GitHub.");
+        assert_eq!(checking.tooltip(), "正在查询 GitHub。");
         let dl = UpdateState::Downloading {
             version: "0.8.0".into(),
         };
-        assert_eq!(dl.caption(), "Downloading…");
+        assert_eq!(dl.caption(), "正在下载…");
         assert!(!dl.enabled());
-        assert_eq!(dl.tooltip(), "Downloading and checking the installer.");
+        assert_eq!(dl.tooltip(), "正在下载并验证安装程序。");
         let td = tempfile::tempdir().unwrap();
         let ready = UpdateState::Ready(ready_in(td.path()));
-        assert_eq!(ready.caption(), "Install 0.8.0 and quit");
+        assert_eq!(ready.caption(), "安装 0.8.0 并退出");
         assert!(ready.enabled());
         assert_eq!(
             ready.tooltip(),
-            "Closes FerrisFilter and starts the installer."
+            "关闭 FerrisFilter 并启动安装程序。"
         );
     }
 

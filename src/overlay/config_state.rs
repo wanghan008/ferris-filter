@@ -26,10 +26,10 @@ use crate::overlay::strictness::{Strictness, TIER_LETTERS, strictness_of};
 const DISPLAY_ORDER: [&str; 7] = ["S", "A", "B", "C", "D", "E", "F"];
 
 /// Shown beside a tier row whose text is not a finite number >= 0.
-const ENTER_A_NUMBER: &str = "Enter a number";
+const ENTER_A_NUMBER: &str = "请输入数字";
 
 /// Tooltip on a disabled Apply button while tier errors exist.
-pub const APPLY_BLOCKED_TOOLTIP: &str = "Fix the tier errors first.";
+pub const APPLY_BLOCKED_TOOLTIP: &str = "请先修复等级设置中的错误。";
 
 /// Which of a style's three colour slots an edit targets.
 #[derive(Debug, Clone, Copy, PartialEq, Eq)]
@@ -442,7 +442,7 @@ impl ConfigState {
                 errors
                     .row
                     .entry(curr.clone())
-                    .or_insert_with(|| format!("Must be higher than {prev} ({prev_min})."));
+                    .or_insert_with(|| format!("必须高于 {prev}（{prev_min}）。"));
                 errors.edges = vec![prev, curr];
             }
             Err(e @ TierValidationError::MissingTiers(_)) => {
@@ -896,24 +896,24 @@ pub fn config_style_refs(config: &Config) -> BTreeSet<String> {
 pub fn delete_confirm_text(name: &str, users: usize) -> String {
     let prefix = match users {
         0 => String::new(),
-        1 => "1 rule uses this style. ".to_string(),
-        n => format!("{n} rules use this style. "),
+        1 => "1 条规则使用此样式。 ".to_string(),
+        n => format!("{n} 条规则使用此样式。 "),
     };
     format!(
-        "{prefix}Rules using \"{name}\" keep their current actions but lose their style link on the next Apply."
+        "{prefix}使用样式“{name}”的规则将保留当前动作，但会在下次点击“应用”时解除样式关联。"
     )
 }
 
 /// Extra warning when `config.json` itself references the style being deleted.
 pub fn config_warning(name: &str) -> String {
     format!(
-        "config.json uses \"{name}\", so ferrisfilter generate will fail until you add the style back or change those rules."
+        "config.json 使用了样式“{name}”，因此在重新添加该样式或修改相关规则之前，ferrisfilter generate 将无法运行。"
     )
 }
 
 pub fn not_applied_message(reason: &str) -> String {
     format!(
-        "Config not applied: {}. Nothing was changed on disk.",
+        "配置未应用：{}。磁盘文件未发生任何更改。",
         reason.trim_end_matches('.')
     )
 }
@@ -1517,7 +1517,7 @@ mod tests {
         s.set_tier_text("S", "5");
         let rows = s.tier_rows();
         let srow = &rows[0];
-        assert_eq!(srow.error.as_deref(), Some("Must be higher than A (20)."));
+        assert_eq!(srow.error.as_deref(), Some("必须高于 A（20）。"));
         assert!(srow.edge && rows[1].edge);
         assert!(!rows[2].edge);
         assert!(!s.can_apply());
@@ -1533,7 +1533,7 @@ mod tests {
             let (_d, mut s) = loaded();
             s.set_tier_text("D", bad);
             let row = s.tier_rows().into_iter().find(|r| r.tier == "D").unwrap();
-            assert_eq!(row.error.as_deref(), Some("Enter a number"), "{bad:?}");
+            assert_eq!(row.error.as_deref(), Some("请输入数字"), "{bad:?}");
             assert_eq!(s.tiers.iter().find(|e| e.tier == "D").unwrap().min, 2.0);
             assert!(!s.can_apply());
             assert_eq!(s.dirty_count(), 1, "{bad:?}");
@@ -1655,7 +1655,7 @@ mod tests {
         s.set_tier_text("S", "5");
         let e = s.prepare_write().unwrap_err();
         assert!(matches!(e, ConfigApplyError::Invalid(_)));
-        assert!(e.message().starts_with("Config not applied: "));
+        assert!(e.message().starts_with("配置未应用："));
         assert_eq!(fs::read(dir.path().join("tiers.json")).unwrap(), before);
     }
 
@@ -1708,17 +1708,17 @@ mod tests {
     fn message_copy() {
         assert_eq!(
             delete_confirm_text("kite", 0),
-            "Rules using \"kite\" keep their current actions but lose their style link on the next Apply."
+            "使用样式“kite”的规则将保留当前动作，但会在下次点击“应用”时解除样式关联。"
         );
-        assert!(delete_confirm_text("kite", 3).starts_with("3 rules use this style. Rules using"));
-        assert!(delete_confirm_text("kite", 1).starts_with("1 rule uses this style. Rules using"));
+        assert!(delete_confirm_text("kite", 3).starts_with("3 条规则使用此样式。"));
+        assert!(delete_confirm_text("kite", 1).starts_with("1 条规则使用此样式。"));
         assert_eq!(
             config_warning("kite"),
-            "config.json uses \"kite\", so ferrisfilter generate will fail until you add the style back or change those rules."
+            "config.json 使用了样式“kite”，因此在重新添加该样式或修改相关规则之前，ferrisfilter generate 将无法运行。"
         );
         assert_eq!(
             not_applied_message("x"),
-            "Config not applied: x. Nothing was changed on disk."
+            "配置未应用：x。磁盘文件未发生任何更改。"
         );
     }
 

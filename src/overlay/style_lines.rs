@@ -151,35 +151,35 @@ pub enum StyleIntent {
     DropSound(Option<DropSound>),
 }
 
-pub(crate) const FONT_TIP: &str = "Font size override; off uses the game default";
+pub(crate) const FONT_TIP: &str = "字体大小覆盖设置；关闭时使用游戏默认值";
 /// Hover text of the Font size check and its dimmed slider while the override is off.
-pub(crate) const FONT_OFF_TIP: &str = "Off: the game's default size. Tick to set a size.";
+pub(crate) const FONT_OFF_TIP: &str = "关闭：使用游戏默认大小。勾选后可设置字体大小。";
 /// Hover text of the Font size check while the override is on.
-pub(crate) const FONT_ON_TIP: &str = "On: this size. Untick for the game's default size.";
+pub(crate) const FONT_ON_TIP: &str = "开启：使用当前大小。取消勾选则恢复游戏默认大小。";
 /// The value text of the dimmed Font size slider while the override is off.
-pub(crate) const FONT_OFF_VALUE: &str = "Default";
+pub(crate) const FONT_OFF_VALUE: &str = "默认";
 /// Hover texts of the group checks (on, off).
-pub(crate) const MINIMAP_ON_TIP: &str = "On: this icon. Untick to write no minimap line.";
-pub(crate) const MINIMAP_OFF_TIP: &str = "Off: no minimap line. Tick to set an icon.";
-pub(crate) const BEAM_ON_TIP: &str = "On: this beam. Untick to write no beam line.";
-pub(crate) const BEAM_OFF_TIP: &str = "Off: no beam line. Tick to set a beam.";
-pub(crate) const SOUND_ON_TIP: &str = "On: this alert sound. Untick to write no alert sound line.";
-pub(crate) const SOUND_OFF_TIP: &str = "Off: no alert sound line. Tick to set a sound.";
+pub(crate) const MINIMAP_ON_TIP: &str = "开启：使用此小地图图标。取消勾选则不写入小地图图标行。";
+pub(crate) const MINIMAP_OFF_TIP: &str = "关闭：不设置小地图图标。勾选后可选择图标。";
+pub(crate) const BEAM_ON_TIP: &str = "开启：使用此光束效果。取消勾选则不写入光束效果行。";
+pub(crate) const BEAM_OFF_TIP: &str = "关闭：不设置光束效果。勾选后可选择光束。";
+pub(crate) const SOUND_ON_TIP: &str = "开启：使用此提示音。取消勾选则不写入提示音行。";
+pub(crate) const SOUND_OFF_TIP: &str = "关闭：不设置提示音。勾选后可选择声音。";
 pub(crate) const DROP_ON_TIP: &str =
-    "On: Silent or Normal drop sound. Untick to write no drop sound line.";
+    "开启：使用静音或普通掉落音效。取消勾选则不写入掉落音效行。";
 pub(crate) const DROP_OFF_TIP: &str =
-    "Off: no drop sound line (the game default). Tick to set Silent or Normal.";
+    "关闭：不设置掉落音效（使用游戏默认值）。勾选后可选择静音或普通音效。";
 /// Hover texts of the `/` tiles (the filter's cancel values).
-pub(crate) const MINIMAP_CANCEL_TIP: &str = "None: hide the icon (MinimapIcon -1)";
-pub(crate) const BEAM_CANCEL_TIP: &str = "None: no beam (PlayEffect None)";
-pub(crate) const SOUND_CANCEL_TIP: &str = "None: no alert sound (PlayAlertSound None)";
+pub(crate) const MINIMAP_CANCEL_TIP: &str = "无：隐藏图标（MinimapIcon -1）";
+pub(crate) const BEAM_CANCEL_TIP: &str = "无：不使用光束效果（PlayEffect None）";
+pub(crate) const SOUND_CANCEL_TIP: &str = "无：不使用提示音（PlayAlertSound None）";
 pub(crate) const POSITIONAL_TIP: &str =
-    "Play the alert from the item's position (PlayAlertSoundPositional)";
-pub(crate) const POSITIONAL_FILE_TIP: &str = "Sound files have no positional form";
+    "从物品所在位置播放提示音（PlayAlertSoundPositional）";
+pub(crate) const POSITIONAL_FILE_TIP: &str = "声音文件不支持位置参数";
 /// The Minimap size segments, in `MinimapIcon` size order (0 = Large).
-pub(crate) const MINIMAP_SIZES: [&str; 3] = ["Large", "Medium", "Small"];
+pub(crate) const MINIMAP_SIZES: [&str; 3] = ["大", "中", "小"];
 /// The header of the sound files section of the Alert sound dropdown.
-pub(crate) const FOLDER_HEADER: &str = "Filter folder";
+pub(crate) const FOLDER_HEADER: &str = "过滤器文件夹";
 /// The font size a tick brings back when none is remembered.
 const FONT_DEFAULT: i64 = 32;
 
@@ -271,7 +271,7 @@ pub fn show(
     let mut out = Vec::new();
     ui.spacing_mut().item_spacing = vec2(0.0, 0.0);
 
-    ff_field_row_line(ui, n, "Visibility", None, |ui| {
+    ff_field_row_line(ui, n, "显示状态", None, |ui| {
         let mut sel = match view.visibility {
             Vis::Show => 0,
             Vis::Hide => 1,
@@ -280,7 +280,7 @@ pub fn show(
         if view.visibility == Vis::Minimal {
             ui.spacing_mut().item_spacing.x = 8.0;
             ui.label(
-                RichText::new("Minimal")
+                RichText::new("极简")
                     .font(regular(15.0))
                     .color(pal::MUTED),
             );
@@ -295,10 +295,10 @@ pub fn show(
         }
     });
 
-    ff_field_row_line(ui, n, "Label", None, |ui| {
+    ff_field_row_line(ui, n, "标签", None, |ui| {
         let (rect, _) =
             ui.allocate_exact_size(vec2(ui.available_width(), 44.0), egui::Sense::hover());
-        ed::ff_item_label(ui.painter(), rect, "Item Name", label_look(view, true));
+        ed::ff_item_label(ui.painter(), rect, "物品名称", label_look(view, true));
     });
 
     ff_field_row_line(ui, n, "", None, |ui| {
@@ -307,11 +307,11 @@ pub fn show(
             .floor()
             .clamp(60.0, 110.0);
         for (tag, label, slot, seed) in [
-            ("text", "Text", ColourSlot::Text, [248, 248, 242]),
-            ("border", "Border", ColourSlot::Border, [248, 248, 242]),
+            ("text", "文本", ColourSlot::Text, [248, 248, 242]),
+            ("border", "边框", ColourSlot::Border, [248, 248, 242]),
             (
                 "background",
-                "Background",
+                "背景",
                 ColourSlot::Background,
                 [40, 42, 54],
             ),
@@ -355,10 +355,10 @@ fn font_line(
     n: &mut usize,
     out: &mut Vec<StyleIntent>,
 ) {
-    ff_field_row_line(ui, n, "Font size", Some(FONT_TIP), |ui| {
+    ff_field_row_line(ui, n, "字体大小", Some(FONT_TIP), |ui| {
         ui.spacing_mut().item_spacing.x = 8.0;
         let mut on = view.font.is_some();
-        let check = crate::skin::widgets::ff_check(ui, skin, &mut on, "Font size");
+        let check = crate::skin::widgets::ff_check(ui, skin, &mut on, "字体大小");
         probe("ed-font-check", check.rect);
         let check = check.on_hover_text(if view.font.is_some() {
             FONT_ON_TIP
@@ -389,7 +389,7 @@ fn font_line(
                         &mut v,
                         1.0..=45.0,
                         1.0,
-                        "Font size",
+                        "字体大小",
                         |v| format!("{v:.0}"),
                     )
                 })
@@ -402,7 +402,7 @@ fn font_line(
                 r.on_hover_text(msg);
             }
         } else {
-            // Off keeps the line's shape: the slider stays, dimmed and inert, reading "Default"
+            // Off keeps the line's shape: the slider stays, dimmed and inert, reading "默认"
             // at the size a tick would bring back, so the line never shows a lone circle.
             let mut v = recall::<i64>(ui, memo, "font").unwrap_or(FONT_DEFAULT) as f64;
             let rest = (ui.max_rect().right() - ui.next_widget_position().x).max(120.0);
@@ -486,7 +486,7 @@ fn cancel_tile(
     width: f32,
     tip: &str,
 ) -> egui::Response {
-    let r = ed::ff_swatch(ui, None, selected, vec2(width, 24.0), "None").on_hover_text(tip);
+    let r = ed::ff_swatch(ui, None, selected, vec2(width, 24.0), "无").on_hover_text(tip);
     probe(tag, r.rect);
     r
 }
@@ -739,7 +739,7 @@ fn beam_group(
 #[derive(Debug, Clone, PartialEq, Eq)]
 pub(crate) enum SoundItem {
     Alert(u8),
-    /// The "Filter folder" section header.
+    /// The "过滤器文件夹" section header.
     Header,
     /// A sound file found in the filter folder.
     File(String),
@@ -753,7 +753,7 @@ pub(crate) enum SoundItem {
 impl SoundItem {
     fn label(&self) -> String {
         match self {
-            SoundItem::Alert(k) => format!("Alert {k}"),
+            SoundItem::Alert(k) => format!("提示音 {k}"),
             SoundItem::Header => FOLDER_HEADER.to_string(),
             SoundItem::File(f) | SoundItem::Missing(f) | SoundItem::Unlisted(f) => f.clone(),
         }
@@ -915,16 +915,16 @@ fn sound_group(
                 ui,
                 crate::skin::icons::FlagIcon::GrammarWarning,
                 pal::WARN,
-                "sound file missing",
+                "声音文件缺失",
                 &format!(
-                    "{file} is not in the filter folder {dir}; the game plays no sound until it is there"
+                    "{file} 不在过滤器文件夹 {dir} 中；将其放入该文件夹后游戏才能播放声音"
                 ),
             );
             probe("ed-sound-missing", r.rect);
         }
         if !cancel && let Some(SoundItem::Unlisted(file)) = items.get(selected) {
             pick.response.clone().on_hover_text(format!(
-                "The filter folder could not be listed, so whether {file} is there is unknown"
+                "无法读取过滤器文件夹，因此无法确认其中是否存在 {file}"
             ));
         }
     });
@@ -936,7 +936,7 @@ fn sound_group(
             if cancel {
                 ui.disable();
             }
-            inline_label(ui, "Volume");
+            inline_label(ui, "音量");
             let mut v = f64::from(shown.vol);
             let rest = (ui.max_rect().right() - ui.next_widget_position().x).max(120.0);
             let r = ui
@@ -947,7 +947,7 @@ fn sound_group(
                         &mut v,
                         0.0..=300.0,
                         1.0,
-                        "Volume",
+                        "音量",
                         |v| format!("{v:.0}"),
                     )
                 })
@@ -971,9 +971,9 @@ fn sound_group(
             if cancel || file {
                 ui.disable();
             }
-            inline_label(ui, "Positional");
+            inline_label(ui, "位置音效");
             let mut on = !cancel && !file && shown.positional;
-            let r = crate::skin::widgets::ff_check(ui, skin, &mut on, "Positional");
+            let r = crate::skin::widgets::ff_check(ui, skin, &mut on, "位置音效");
             probe("ed-sound-positional", r.rect);
             let r = if file {
                 r.on_disabled_hover_text(POSITIONAL_FILE_TIP)
@@ -1006,7 +1006,7 @@ fn drop_group(
         skin,
         g,
         "ed-drop-check",
-        "Drop sound",
+        "掉落音效",
         view.drop_sound.is_some(),
         (DROP_ON_TIP, DROP_OFF_TIP),
         |ui| {
@@ -1018,7 +1018,7 @@ fn drop_group(
                 DropSound::Normal => 1,
             };
             let width = 192.0f32.min(ui.available_width());
-            let r = ed::ff_segmented(ui, skin, &mut sel, &["Silent", "Normal"], width);
+            let r = ed::ff_segmented(ui, skin, &mut sel, &["静音", "普通"], width);
             probe("ed-drop", r.rect);
             if r.changed() {
                 switched = Some(if sel == 0 {

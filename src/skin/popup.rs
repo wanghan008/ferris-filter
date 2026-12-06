@@ -222,17 +222,17 @@ mod tests {
 
     const BUTTONS: [PopupButton; 3] = [
         PopupButton {
-            label: "Apply",
+            label: "应用",
             danger: false,
             tip: None,
         },
         PopupButton {
-            label: "Quit",
+            label: "退出",
             danger: true,
-            tip: Some("Quit without applying"),
+            tip: Some("不应用更改并退出"),
         },
         PopupButton {
-            label: "Cancel",
+            label: "取消",
             danger: false,
             tip: None,
         },
@@ -245,8 +245,8 @@ mod tests {
                 ctx,
                 skin,
                 Id::new("t"),
-                "Quit?",
-                "Unapplied changes.",
+                "退出？",
+                "尚未应用的更改。",
                 &BUTTONS,
             );
         })

@@ -516,7 +516,7 @@ pub fn ff_colour_picker(
     let tile = TILE.min(((CONTENT_W - (tiles - 1) as f32 * TILE_GAP) / tiles as f32).floor());
     let mut none_tile = |ui: &mut Ui| {
         let r = ff_swatch(ui, None, false, vec2(tile, tile), "No colour")
-            .on_hover_text("No colour (game default)");
+            .on_hover_text("无颜色（游戏默认）");
         probe("none", r.rect);
         if r.clicked() {
             res.none = true;
@@ -547,7 +547,7 @@ pub fn ff_colour_picker(
     // Footer.
     ui.add_space(12.0);
     ui.with_layout(Layout::right_to_left(Align::Min), |ui| {
-        let r = ff_button(ui, skin, "Use colour", 112.0);
+        let r = ff_button(ui, skin, "使用颜色", 112.0);
         probe("use", r.rect);
         if r.clicked() {
             res.done = true;

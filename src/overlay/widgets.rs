@@ -94,7 +94,7 @@ pub fn arrow_button(ui: &mut egui::Ui, direction: ArrowDirection, enabled: bool)
 }
 
 /// A 16px painted X inside a 24x24 click target, with a tooltip and accessible name `label`
-/// (for example "Remove this condition"). Painted, not a glyph: the fonts have no coverage for it.
+/// (for example "移除此条件"). Painted, not a glyph: the fonts have no coverage for it.
 pub fn remove_x_button(ui: &mut egui::Ui, label: &str) -> egui::Response {
     crate::skin::widgets::ff_x_button(ui, label)
 }
@@ -293,7 +293,7 @@ pub fn number_field(
 
 /// `R {r} G {g} B {b} A {a}` — the swatch caption and tooltip.
 pub fn rgba_caption(rgba: [u8; 4]) -> String {
-    format!("R {} G {} B {} A {}", rgba[0], rgba[1], rgba[2], rgba[3])
+    format!("红 {} 绿 {} 蓝 {} 透明度 {}", rgba[0], rgba[1], rgba[2], rgba[3])
 }
 
 /// A 34x22 colour chip that opens the skinned picker below it. The chip carries no caption (the
@@ -311,7 +311,7 @@ fn colour_chip(
     let probe_id = egui::Id::new(("ff-colour-chip-open", ui.next_auto_id()));
     let open = ui.data(|d| d.get_temp::<bool>(probe_id)).unwrap_or(false);
     let chip =
-        ff_swatch(ui, Some(colour), open, egui::vec2(34.0, 22.0), "Colour").on_hover_text(caption);
+        ff_swatch(ui, Some(colour), open, egui::vec2(34.0, 22.0), "颜色").on_hover_text(caption);
     let popup_id = egui::Popup::default_response_id(&chip);
     // CR-02: live edits can change the line's form (an alpha edit turns `1 2 3` into
     // `1 2 3 128`), so the form is captured while the picker is closed and kept while it is open.
@@ -374,7 +374,7 @@ pub fn colour_slot_rgba(
         open,
         tip.as_deref(),
     );
-    let name = format!("{label} colour");
+    let name = format!("{label} 颜色");
     card.widget_info(|| egui::WidgetInfo::labeled(egui::WidgetType::Button, true, &name));
     let popup_id = egui::Popup::default_response_id(&card);
     let form_id = popup_id.with("had-alpha");
@@ -408,7 +408,7 @@ pub struct ChipListOutcome {
     pub rejected: Option<String>,
 }
 
-const CHIP_REJECT_MESSAGE: &str = "Values cannot contain quotes or control characters";
+const CHIP_REJECT_MESSAGE: &str = "值中不能包含引号或控制字符";
 
 /// True when every `"` in `draft` belongs to a closed quoted span and nothing but whitespace sits
 /// outside those spans, i.e. it is either quote-free or a clean quoted paste
@@ -445,7 +445,7 @@ pub fn chip_list(
 
     let count = items.len();
     ui.label(
-        egui::RichText::new(format!("{count} item{}", if count == 1 { "" } else { "s" }))
+        egui::RichText::new(format!("{count} 件物品"))
             .size(crate::skin::fonts::SUMMARY_SIZE)
             .color(pal::LABEL),
     );
@@ -470,7 +470,7 @@ pub fn chip_list(
                                 .font(regular(15.0))
                                 .color(pal::VALUE),
                         );
-                        let label = format!("Remove {item}");
+                        let label = format!("移除 {item}");
                         if remove_x_button_with_id(ui, id.with(("x", index)), &label).clicked() {
                             outcome.removed = Some(index);
                         }
@@ -538,7 +538,7 @@ pub fn string_list(
                     // Also in a disabled Ui (a read-only economy rule), where the full name is the
                     // only way to read a cut entry.
                     row.on_hover_text(item).on_disabled_hover_text(item);
-                    let label = format!("Remove {item}");
+                    let label = format!("移除 {item}");
                     ui.scope_builder(egui::UiBuilder::new().max_rect(x_rect), |ui| {
                         if remove_x_button_with_id(ui, id.with(("x", index)), &label).clicked() {
                             outcome.removed = Some(index);
@@ -572,7 +572,7 @@ fn add_field(ui: &mut egui::Ui, id: egui::Id, hint: &str) -> (Vec<String>, Optio
         // The button is at least 84pt, wider when its caption needs it (see `ff_button_ex`).
         let caption_w = ui.fonts_mut(|f| {
             f.layout_no_wrap(
-                "+ Add".to_owned(),
+                "+ 添加".to_owned(),
                 crate::skin::fonts::small_caps(17.0),
                 egui::Color32::WHITE,
             )
@@ -584,7 +584,7 @@ fn add_field(ui: &mut egui::Ui, id: egui::Id, hint: &str) -> (Vec<String>, Optio
         let response =
             crate::skin::widgets::ff_text_field_id(ui, field_id, &mut draft, hint, width);
         enter = response.lost_focus() && ui.input(|i| i.key_pressed(egui::Key::Enter));
-        if crate::skin::widgets::ff_button(ui, &skin, "+ Add", button_w).clicked() {
+        if crate::skin::widgets::ff_button(ui, &skin, "+ 添加", button_w).clicked() {
             commit = true;
         }
     });
@@ -841,7 +841,7 @@ mod tests {
         let ctx = headless_ctx();
         let mut rect = egui::Rect::NOTHING;
         ctx.run_ui(RawInput::default(), |ui| {
-            let r = remove_x_button(ui, "Remove this condition");
+            let r = remove_x_button(ui, "移除此条件");
             assert!(!r.clicked());
             rect = r.rect;
         })
@@ -849,7 +849,7 @@ mod tests {
         assert_eq!(rect.size(), egui::vec2(24.0, 24.0));
         let mut clicked = false;
         ctx.run_ui(click_at(rect.center()), |ui| {
-            clicked = remove_x_button(ui, "Remove this condition").clicked();
+            clicked = remove_x_button(ui, "移除此条件").clicked();
         })
         .drop_without_applying_deltas();
         assert!(clicked);
@@ -1041,7 +1041,7 @@ mod tests {
         .drop_without_applying_deltas();
         assert!(
             ctx.memory(|m| m.has_focus(id)),
-            "the field keeps its salted id for focus"
+            "输入框会保留其独立 ID 以维持焦点"
         );
     }
 
@@ -1146,7 +1146,7 @@ mod tests {
                 ctx.run_ui(RawInput::default(), |ui| {
                     let had = current.is_some_and(|c: [u8; 4]| c[3] != 255);
                     let out =
-                        colour_slot_rgba(ui, "text", "Text", current, had, [1, 2, 3, 255], 100.0);
+                        colour_slot_rgba(ui, "text", "文本", current, had, [1, 2, 3, 255], 100.0);
                     assert_eq!(out, SlotRgba::Unchanged);
                 })
                 .drop_without_applying_deltas();
@@ -1183,7 +1183,7 @@ mod tests {
     fn rgba_caption_formats_all_four_channels() {
         assert_eq!(
             rgba_caption([255, 121, 198, 128]),
-            "R 255 G 121 B 198 A 128"
+            "红 255 绿 121 蓝 198 透明度 128"
         );
     }
 
@@ -1198,7 +1198,7 @@ mod tests {
         let ctx = headless_ctx();
         let items = chip_items();
         ctx.run_ui(RawInput::default(), |ui| {
-            let out = chip_list(ui, "chips", &items, "Add a base type", 160.0);
+            let out = chip_list(ui, "chips", &items, "添加基底类型", 160.0);
             assert_eq!(out, ChipListOutcome::default());
         })
         .drop_without_applying_deltas();
@@ -1209,10 +1209,10 @@ mod tests {
     fn add_field_shows_the_callers_hint() {
         let ctx = headless_ctx();
         let items = chip_items();
-        let hint = "Type a whole number, press Enter";
+        let hint = "输入整数并按 Enter";
         let mut full = ctx.run_ui(RawInput::default(), |ui| {
             chip_list(ui, "chips", &items, hint, 160.0);
-            string_list(ui, "list", &items, "Type a mod, press Enter", 7);
+            string_list(ui, "list", &items, "输入词缀并按 Enter", 7);
         });
         full.textures_delta.clear();
         let texts: Vec<String> = full
@@ -1224,8 +1224,8 @@ mod tests {
             })
             .collect();
         assert!(texts.iter().any(|t| t == hint), "{texts:?}");
-        assert!(texts.iter().any(|t| t == "Type a mod, press Enter"));
-        assert!(!texts.iter().any(|t| t == "Type a name, press Enter"));
+        assert!(texts.iter().any(|t| t == "输入词缀并按 Enter"));
+        assert!(!texts.iter().any(|t| t == "输入名称并按 Enter"));
     }
 
     #[test]
@@ -1421,9 +1421,9 @@ mod tests {
     }
     #[test]
     fn chip_list_counter_pluralises() {
-        for (n, expected) in [(14usize, "14 items"), (1, "1 item")] {
+        for (n, expected) in [(14usize, "14 件物品"), (1, "1 件物品")] {
             let ctx = headless_ctx();
-            let items: Vec<String> = (0..n).map(|i| format!("Base {i}")).collect();
+            let items: Vec<String> = (0..n).map(|i| format!("基底 {i}")).collect();
             let mut found = false;
             let out = ctx.run_ui(RawInput::default(), |ui| {
                 chip_list(ui, "chips", &items, "hint", 160.0);
@@ -1555,7 +1555,7 @@ mod tests {
             out = colour_slot_rgba(
                 ui,
                 "text",
-                "Text",
+                "文本",
                 current,
                 true,
                 [248, 248, 242, 255],

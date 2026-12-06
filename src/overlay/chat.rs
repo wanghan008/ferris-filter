@@ -232,7 +232,7 @@ pub fn with_owner<G, O>(
 }
 
 /// The failure reason for a held modifier, from either modifier check.
-pub const MODIFIER_HELD: &str = "a modifier key (Ctrl, Shift or Alt) was held down";
+pub const MODIFIER_HELD: &str = "检测到修饰键（Ctrl、Shift 或 Alt）仍处于按下状态";
 
 /// Reported when the worker dies without sending a result.
 pub const WORKER_STOPPED: &str = "the reload worker stopped unexpectedly";
@@ -776,7 +776,7 @@ mod tests {
             apply::REASON_GAME_NOT_RUNNING
         );
         assert_eq!(SkipReason::NoWindow.text(), apply::REASON_NO_WINDOW);
-        assert!(apply::REASON_NO_WINDOW.is_ascii());
+        assert_eq!(apply::REASON_NO_WINDOW, "覆盖层窗口尚未就绪");
     }
 
     #[test]
