@@ -18,10 +18,13 @@ fn normalize(s: &str) -> String {
 /// Windows runners may briefly lock checked-out fixture files (for example, while
 /// antivirus/indexing scans them). Retry only the corresponding OS errors; surface
 /// all other failures immediately so genuine test problems are not hidden.
-fn copy_with_retry(src: impl AsRef<std::path::Path>, dst: impl AsRef<std::path::Path>) -> std::io::Result<u64> {
+fn copy_with_retry(
+    src: impl AsRef<std::path::Path>,
+    dst: impl AsRef<std::path::Path>,
+) -> std::io::Result<u64> {
     let mut last_error = None;
     for attempt in 0..10 {
-        match copy_with_retry(src.as_ref(), dst.as_ref()) {
+        match fs::copy(src.as_ref(), dst.as_ref()) {
             Ok(bytes) => return Ok(bytes),
             Err(error) if matches!(error.raw_os_error(), Some(32 | 33)) => {
                 last_error = Some(error);
