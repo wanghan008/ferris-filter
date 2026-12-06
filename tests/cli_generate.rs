@@ -13,6 +13,26 @@ fn normalize(s: &str) -> String {
     s.replace("\r\n", "\n")
 }
 
+/// Copy a fixture while tolerating transient Windows sharing violations.
+///
+/// Windows runners may briefly lock checked-out fixture files (for example, while
+/// antivirus/indexing scans them). Retry only the corresponding OS errors; surface
+/// all other failures immediately so genuine test problems are not hidden.
+fn copy_with_retry(src: impl AsRef<std::path::Path>, dst: impl AsRef<std::path::Path>) -> std::io::Result<u64> {
+    let mut last_error = None;
+    for attempt in 0..10 {
+        match copy_with_retry(src.as_ref(), dst.as_ref()) {
+            Ok(bytes) => return Ok(bytes),
+            Err(error) if matches!(error.raw_os_error(), Some(32 | 33)) => {
+                last_error = Some(error);
+                std::thread::sleep(std::time::Duration::from_millis(50 * (attempt + 1)));
+            }
+            Err(error) => return Err(error),
+        }
+    }
+    Err(last_error.expect("copy retry loop always records a sharing violation"))
+}
+
 /// Run `generate` hermetically against the committed seed fixture.
 ///
 /// Copies the committed inputs (config/currency/tiers) plus `tests/fixtures/seed-prices.json`
@@ -35,9 +55,9 @@ fn generate_on_seed() -> String {
         ("tiers-default.json", "tiers.json"),
         ("tests/fixtures/seed-styles.json", "styles.json"),
     ] {
-        fs::copy(manifest.join(src), dir.join(dst)).unwrap_or_else(|e| panic!("copy {src}: {e}"));
+        copy_with_retry(manifest.join(src), dir.join(dst)).unwrap_or_else(|e| panic!("copy {src}: {e}"));
     }
-    fs::copy(
+    copy_with_retry(
         manifest.join("tests/fixtures/seed-prices.json"),
         dir.join("prices.json"),
     )
@@ -75,7 +95,7 @@ fn generate_early_game() -> String {
         ("prices-fallback.json", "prices-fallback.json"),
         ("tiers-fallback.json", "tiers-fallback.json"),
     ] {
-        fs::copy(manifest.join(src), dir.join(dst)).unwrap_or_else(|e| panic!("copy {src}: {e}"));
+        copy_with_retry(manifest.join(src), dir.join(dst)).unwrap_or_else(|e| panic!("copy {src}: {e}"));
     }
 
     let out_path = dir.join("out.filter");
@@ -222,14 +242,14 @@ fn generate_config_flag_reads_alternate_path() {
     ));
     fs::create_dir_all(&dir).expect("create temp cfg-flag dir");
     // config.json copied under a non-default name; default name deliberately absent.
-    fs::copy(manifest.join("config.json"), dir.join("custom-config.json"))
+    copy_with_retry(manifest.join("config.json"), dir.join("custom-config.json"))
         .expect("copy config.json as custom-config.json");
     for (src, dst) in [
         ("tests/fixtures/seed-styles.json", "styles.json"),
         ("prices-fallback.json", "prices-fallback.json"),
         ("tiers-fallback.json", "tiers-fallback.json"),
     ] {
-        fs::copy(manifest.join(src), dir.join(dst)).unwrap_or_else(|e| panic!("copy {src}: {e}"));
+        copy_with_retry(manifest.join(src), dir.join(dst)).unwrap_or_else(|e| panic!("copy {src}: {e}"));
     }
 
     let out_path = dir.join("out.filter");
@@ -517,7 +537,7 @@ fn cap_is_rule_driven() {
         ("prices-fallback.json", "prices-fallback.json"),
         ("tiers-fallback.json", "tiers-fallback.json"),
     ] {
-        std::fs::copy(manifest.join(src), dir.join(dst))
+        copy_with_retry(manifest.join(src), dir.join(dst))
             .unwrap_or_else(|e| panic!("copy {src}: {e}"));
     }
 
@@ -635,7 +655,7 @@ fn early_game_dir(tag: &str) -> std::path::PathBuf {
     ));
     fs::create_dir_all(&dir).expect("create temp dir");
     for f in ["config.json", "prices-fallback.json", "tiers-fallback.json"] {
-        fs::copy(manifest.join(f), dir.join(f)).unwrap_or_else(|e| panic!("copy {f}: {e}"));
+        copy_with_retry(manifest.join(f), dir.join(f)).unwrap_or_else(|e| panic!("copy {f}: {e}"));
     }
     dir
 }
@@ -688,7 +708,7 @@ fn new_style_in_styles_json_is_emitted_with_no_code_change() {
 fn generate_styles_flag_reads_alternate_path() {
     let manifest = std::path::Path::new(env!("CARGO_MANIFEST_DIR"));
     let dir = early_game_dir("styles_flag");
-    fs::copy(
+    copy_with_retry(
         manifest.join("tests/fixtures/seed-styles.json"),
         dir.join("alt-styles.json"),
     )
@@ -749,9 +769,9 @@ fn seed_dir_with_defaults(tag: &str) -> std::path::PathBuf {
         ("tests/fixtures/seed-styles.json", "styles-default.json"),
         ("tiers-default.json", "tiers-default.json"),
     ] {
-        fs::copy(manifest.join(src), dir.join(dst)).unwrap_or_else(|e| panic!("copy {src}: {e}"));
+        copy_with_retry(manifest.join(src), dir.join(dst)).unwrap_or_else(|e| panic!("copy {src}: {e}"));
     }
-    fs::copy(
+    copy_with_retry(
         manifest.join("tests/fixtures/seed-prices.json"),
         dir.join("prices.json"),
     )
